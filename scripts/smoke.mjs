@@ -36,6 +36,8 @@ try {
 
   await page.click('#tab-governance');
   check(await page.locator('#gateReadiness tbody tr').count() === 9, 'stage-gate readiness for 9 programmes');
+  check(await page.locator('#vendorSection tbody tr').count() === 8, 'supplier and contract view lists 8 contracts');
+  check(await page.locator('#viewCanvas abbr.gloss-abbr').count() > 5, 'glossary tooltips on abbreviations');
   await page.click('text=＋ Add item');
   await page.fill('#raidTitle', 'Smoke test risk');
   await page.click('#raidModal button[type=submit]');

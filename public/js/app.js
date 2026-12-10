@@ -818,6 +818,7 @@ function renderGovernanceView(canvas) {
         </div>
       </div>
       ${renderDecisionLog(sel)}
+      ${renderVendors(sel)}
     </div>`;
 }
 
@@ -1383,6 +1384,7 @@ const GLOSSARY = [
   // Governance & delivery
   { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
   { t: 'Benefits realisation', full: 'Benefits realisation management', cat: 'gov', def: 'Tracking the outcomes a programme was funded for (savings, faster close, fewer outages) against the targets in its business case, with a named owner and a way to measure each one. Delivering on time and on budget is not success if the benefits never arrive.', where: 'Portfolio view, Steering pack' },
+  { t: 'Service credit', full: 'Service credit', cat: 'gov', def: 'A fee reduction a supplier owes when it misses an agreed service level (SLA). The supplier view flags contracts whose SLA is at risk, that are nearly spent, or that end within 90 days.', where: 'RAID & E-Sign tab (Suppliers and contracts)' },
   { t: 'Decision log', full: 'Decision log', cat: 'gov', def: 'A dated record of each significant decision: what was decided, by which forum or person, why, which options were rejected, and which risks or change requests it links to. It stops the same question being reopened and shows auditors who approved what.', where: 'RAID & E-Sign tab' },
   { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
   { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
@@ -1718,6 +1720,7 @@ function agentSnapshot(scope) {
     }),
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
     benefits: scopeBenefits(scope).map(b => ({ programme: b.progId, benefit: b.name, unit: b.unit, target: b.target, forecast: b.forecast, realisedToDate: b.realised, owner: b.owner, measure: b.measure, status: benefitHealth(b) })),
+    suppliers: scopeVendors(scope).map(v => ({ supplier: v.name, role: v.role, programmes: v.progs, contractValue: v.value, spentToDate: v.spent, contractEnd: new Date((todayDay() + v.endIn) * DAY_MS).toISOString().slice(0, 10), sla: v.sla, flags: vendorFlags(v), note: v.note })),
     decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
@@ -2335,6 +2338,58 @@ document.addEventListener('click', e => {
   if (a && e.altKey) { e.preventDefault(); openHelp('glossary', a.textContent); }
 });
 // ==================== GLOSSARY-TIPS END ====================
+
+// ==================== VENDORS START: suppliers and contracts ====================
+// Fictional suppliers. Values in €M; contract end is days from today so the demo never goes stale.
+const VENDORS = [
+  { name: 'Norvane Systems', role: 'S/4HANA system integrator', progs: ['p1'], value: 4.8, spent: 3.9, endIn: 210, sla: 'At Risk', note: 'Dry-run defects above the agreed threshold; service credits under review.' },
+  { name: 'Plantwyre OT Services', role: 'OT network and MES integration', progs: ['p2'], value: 1.9, spent: 1.2, endIn: 300, sla: 'On Track', note: '' },
+  { name: 'Merrow & Vale Advisory', role: 'Carve-out and TSA advisers', progs: ['p3', 'p8'], value: 0.9, spent: 0.84, endIn: 45, sla: 'On Track', note: 'Extension decision needed before the Day 1 operating model is agreed (DEC-06).' },
+  { name: 'Flowstead Automation', role: 'Workflow platform licences and build', progs: ['p4'], value: 1.1, spent: 0.6, endIn: 400, sla: 'On Track', note: '' },
+  { name: 'Quarrent Analytics', role: 'Data platform and AI pilot partner', progs: ['p5'], value: 1.6, spent: 0.9, endIn: 260, sla: 'On Track', note: '' },
+  { name: 'Helixa MDR', role: '24/7 SOC and managed detection (MDR)', progs: ['p6'], value: 1.3, spent: 0.3, endIn: 1050, sla: 'At Risk', note: 'Onboarding of plant OT log sources is 3 weeks late (DEP-01).' },
+  { name: 'Carbonlyte', role: 'Carbon accounting SaaS', progs: ['p7'], value: 0.4, spent: 0.25, endIn: 75, sla: 'On Track', note: 'Renewal due; compare with the data platform option.' },
+  { name: 'Tallowmere Workplace', role: 'M365 migration and adoption partner', progs: ['p9'], value: 2.2, spent: 1.5, endIn: 180, sla: 'On Track', note: 'Wave-based fixed price; adoption KPIs linked to 10% of fees.' }
+];
+const vendorFlags = v => {
+  const f = [];
+  if (v.endIn <= 90) f.push(`ends in ${v.endIn}d`);
+  if (v.spent / v.value >= 0.85) f.push(`${Math.round(v.spent / v.value * 100)}% of value spent`);
+  if (v.sla !== 'On Track') f.push(`SLA ${v.sla}`);
+  return f;
+};
+const scopeVendors = scope => VENDORS.filter(v => scope === 'all' || v.progs.includes(scope));
+
+function renderVendors(sel) {
+  const list = scopeVendors(sel);
+  if (!list.length) return '';
+  const tot = list.reduce((a, v) => ({ value: a.value + v.value, spent: a.spent + v.spent }), { value: 0, spent: 0 });
+  const prog = id => programmes.find(p => p.id === id);
+  return `
+    <div id="vendorSection">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Suppliers and contracts</h3>
+        <span class="text-[11px] text-slate-600">${list.length} contracts · ${fmtM(tot.spent, 1)} spent of ${fmtM(tot.value, 1)} committed · ${list.filter(v => vendorFlags(v).length).length} need attention</span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Supplier</th><th class="py-2 px-3">Programmes</th><th class="py-2 px-3 w-44">Spent / contract value</th><th class="py-2 px-3">Contract end</th><th class="py-2 px-3">SLA</th><th class="py-2 px-3">Attention</th></tr></thead>
+          <tbody>${list.sort((a, b) => vendorFlags(b).length - vendorFlags(a).length).map(v => {
+            const pct = Math.round(Math.min(1, v.spent / v.value) * 100), flags = vendorFlags(v);
+            return `<tr class="border-t border-slate-100 align-top">
+              <td class="py-2 px-3 min-w-[180px]"><div class="font-semibold text-slate-900">${esc(v.name)}</div><div class="text-[10px] text-slate-500">${esc(v.role)}</div></td>
+              <td class="py-2 px-3 text-[11px] whitespace-nowrap">${v.progs.map(id => prog(id) ? `${prog(id).num}. ${esc(prog(id).short)}` : '').join('<br>')}</td>
+              <td class="py-2 px-3"><div class="flex items-center gap-2"><span class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full ${pct >= 85 ? 'bg-amber-500' : 'bg-brand-500'}" style="width:${pct}%"></span></span><span class="font-mono text-[11px] whitespace-nowrap">${fmtM(v.spent, 2)} / ${fmtM(v.value, 1)}</span></div></td>
+              <td class="py-2 px-3 whitespace-nowrap ${v.endIn <= 90 ? 'text-amber-800 font-semibold' : ''}">${fmtDate(todayDay() + v.endIn)}</td>
+              <td class="py-2 px-3 whitespace-nowrap font-semibold ${v.sla === 'On Track' ? 'text-emerald-700' : 'text-amber-700'}">${v.sla === 'On Track' ? '✓' : '▲'} ${esc(v.sla)}</td>
+              <td class="py-2 px-3 text-[11px] text-slate-700 min-w-[200px]">${flags.length ? `<span class="font-semibold text-amber-800">${esc(flags.join(' · '))}</span>` : '<span class="text-slate-500">None</span>'}${v.note ? `<div class="text-slate-600">${esc(v.note)}</div>` : ''}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+// ==================== VENDORS END ====================
 
 // ==================== INIT ====================
 (function stampBuild() {
