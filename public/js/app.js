@@ -1938,6 +1938,9 @@ function renderPack() {
 
 // ==================== ROLE-SWITCHER START: view the demo as a different stakeholder ====================
 const ROLES = {
+  visitor: { label: 'First-time visitor', icon: '👋', guide: 'visitor',
+    tip: 'New here? Take the 60-second tour, or pick a role under "View as" to see the tool through that person\'s eyes.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'portfolio'; } },
   exec: { label: 'Executive sponsor', icon: '🏛️', guide: 'exec',
     tip: 'Start with the portfolio tiles and anything ▲ At Risk or ✕ Off Track, then open the 📄 Steering pack for the decisions waiting for you.',
     land: () => { state.ui.prog = 'all'; state.ui.view = 'portfolio'; } },
@@ -1954,7 +1957,7 @@ const ROLES = {
     tip: 'CR-042 is waiting for a decision. Read its cost and schedule impact and the linked RISK-02, then sign with a recorded meaning.',
     land: () => { state.ui.prog = 'p1'; state.ui.view = 'governance'; } }
 };
-const currentRole = () => ROLES[state.ui.role] ? state.ui.role : 'director';
+const currentRole = () => ROLES[state.ui.role] ? state.ui.role : 'visitor';
 const roleOwners = () => [...new Set(liveTasks().map(t => t.owner))].sort();
 
 function setRole(id) {
@@ -1971,6 +1974,18 @@ function setMe(name) { state.ui.me = name; saveState(); renderAll(); }
 
 function renderRoleUI() {
   const role = currentRole(), r = ROLES[role];
+  // HERO-COMPACT: the full banner is for first-time visitors; everyone else gets one line.
+  const first = role === 'visitor';
+  document.getElementById('heroFull').classList.toggle('hidden', !first);
+  document.getElementById('heroCredit').classList.toggle('hidden', !first);
+  document.getElementById('heroCompact').classList.toggle('hidden', first);
+  const nudge = document.getElementById('tourNudge'); if (nudge) nudge.classList.toggle('hidden', !first);
+  document.getElementById('heroSection').classList.toggle('pt-8', first);
+  document.getElementById('heroSection').classList.toggle('pt-4', !first);
+  document.getElementById('heroSection').classList.toggle('pb-6', first);
+  document.getElementById('heroSection').classList.toggle('pb-3', !first);
+  document.getElementById('heroCompactRole').textContent = `${r.icon} Viewing as ${r.label}`;
+  document.getElementById('heroCompactDate').textContent = fmtDate(todayDay());
   const sel = document.getElementById('roleSelect');
   sel.innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === role ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
   const owner = role === 'owner'
