@@ -2291,6 +2291,12 @@ function renderGateReadiness(sel) {
 // ==================== GATE-CRITERIA END ====================
 
 // ==================== INIT ====================
+(function stampBuild() {
+  const m = document.querySelector('meta[name="stratapm-build"]');
+  const label = m && !m.content.startsWith('%') ? m.content : 'single-file prototype';
+  const el = document.getElementById('buildStamp');
+  if (el) el.textContent = label;
+})();
 state = loadState();
 saveState();
 renderAll();

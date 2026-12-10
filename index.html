@@ -7,6 +7,7 @@
   <meta name="description" content="An interactive PMO workspace: a 9-programme transformation portfolio with EVM (CPI/SPI), RAID registers, stage-gates, Kanban and roadmap views. A portfolio showcase by Evgenii Zherebetskii." />
   <meta name="author" content="Evgenii Zherebetskii" />
   <meta name="theme-color" content="#4f46e5" />
+  <meta name="stratapm-build" content="%VITE_BUILD_LABEL%" />
   <!-- GUESS: subdomain. Change SITE_URL here and in public/robots.txt + public/sitemap.xml. -->
   <link rel="canonical" href="https://pm.ezherebetskii.com/" />
 
@@ -384,7 +385,7 @@
   <!-- ABOUT-PANEL START: footer -->
   <footer id="aboutFooter" class="border-t border-slate-200 bg-white">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-      <p>StrataPM is a portfolio demo by <span class="font-semibold text-slate-700">Evgenii Zherebetskii</span>. Not a commercial product; all programme data is illustrative.</p>
+      <p>StrataPM is a portfolio demo by <span class="font-semibold text-slate-700">Evgenii Zherebetskii</span>. Not a commercial product; all programme data is illustrative. <span id="buildStamp" class="block sm:inline text-[10px] text-slate-500 font-mono"></span></p>
       <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-semibold">
         <button type="button" onclick="openModal('aboutModal')" class="hover:text-brand-600">About this demo</button>
         <!-- HELP-PANEL START: footer link --><button type="button" onclick="openHelp()" class="hover:text-brand-600">Help &amp; glossary</button><!-- HELP-PANEL END -->
