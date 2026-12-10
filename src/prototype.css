@@ -12,6 +12,17 @@
 #tourCard { position: fixed; z-index: 71; transition: top .35s ease, left .35s ease; }
 #tourProgressFill { transition: width .35s ease; }
 /* ABOUT-PANEL END */
+/* STEERING-PACK START: print only the steering pack */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.printing-pack > *:not(#packModal) { display: none !important; }
+  body.printing-pack #packModal { position: static !important; display: block !important; background: none !important; padding: 0 !important; backdrop-filter: none !important; }
+  body.printing-pack .pack-sheet { height: auto !important; max-width: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+  body.printing-pack .pack-body { overflow: visible !important; padding: 0 !important; }
+  body.printing-pack .no-print { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* STEERING-PACK END */
 :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 60; background: #fff; padding: .5rem .75rem; border-radius: .5rem; }

@@ -19,7 +19,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StrataPM" />
   <meta property="og:title" content="StrataPM — Enterprise PMO & Digital Transformation Suite" />
-  <meta property="og:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates and an 18-month roadmap." />
+  <meta property="og:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates, a steering pack and AI-assisted analysis." />
   <meta property="og:url" content="https://pm.ezherebetskii.com/" />
   <meta property="og:image" content="https://pm.ezherebetskii.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -27,10 +27,12 @@
   <meta property="og:image:alt" content="StrataPM portfolio dashboard" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="StrataPM — Enterprise PMO & Digital Transformation Suite" />
-  <meta name="twitter:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates and an 18-month roadmap." />
+  <meta name="twitter:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates, a steering pack and AI-assisted analysis." />
   <meta name="twitter:image" content="https://pm.ezherebetskii.com/og-image.png" />
 
   <link rel="stylesheet" href="/src/main.css" />
+  <!-- AI agent connect: loads the Anthropic SDK on demand (see src/agent.js) -->
+  <script type="module" src="/src/agent.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
   <noscript>
@@ -56,8 +58,8 @@
 
       <nav id="showcaseNav" aria-label="Page sections" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 whitespace-nowrap">
         <a href="#workspaceSection" class="hover:text-brand-600 transition">Interactive App</a>
-        <a href="#roadmapSection" class="hover:text-brand-600 transition">18-Month Build Plan</a>
-        <a href="#complianceSection" class="hover:text-brand-600 transition">Governance & Pricing</a>
+        <a href="#methodSection" class="hover:text-brand-600 transition">How I Run a Portfolio</a>
+        <a href="#complianceSection" class="hover:text-brand-600 transition">Standards</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -69,12 +71,17 @@
           <span aria-hidden="true">👤</span> <span class="hidden sm:inline">About this demo</span><span class="sm:hidden">About</span>
         </button>
         <!-- ABOUT-PANEL END -->
+        <!-- HELP-PANEL START: header button -->
+        <button type="button" id="helpBtn" onclick="openHelp()" aria-keyshortcuts="?" title="Help: glossary and how-to guides (press ?)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <span aria-hidden="true" class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">?</span> <span class="hidden sm:inline">Help</span><span class="sr-only sm:hidden">Help</span>
+        </button>
+        <!-- HELP-PANEL END -->
         <button type="button" onclick="openModal('resetModal')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
           <span aria-hidden="true">↺</span> Reset demo
         </button>
-        <button id="demoModeBtn" aria-pressed="false" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
+        <button id="demoModeBtn" aria-pressed="false" aria-label="Full-screen demo" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
           <span id="demoModeIcon" aria-hidden="true">⛶</span>
-          <span id="demoModeLabel">Full-Screen Demo</span>
+          <span id="demoModeLabel" class="hidden sm:inline">Full-Screen Demo</span>
         </button>
       </div>
     </div>
@@ -92,7 +99,7 @@
           Enterprise PMO & Digital Transformation Suite
         </h1>
         <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
-          Explore an interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, post-merger integration, cybersecurity, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI) calculated from task data, RAID registers, e-signature stage-gates, and a human-in-the-loop assistant pattern.
+          A working PMO workspace for a fictional nine-programme transformation portfolio: earned value (CPI/SPI), RAID, signed stage gates, a one-page steering pack and AI analysis with a human in the loop. Everything is clickable.
         </p>
         <p class="mt-2 text-xs text-slate-400">All companies, people and figures are fictional. Dates are relative to today, and your changes are saved only in this browser.</p>
         <p id="staleNotice" class="hidden mt-2 text-xs text-amber-200"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
@@ -106,7 +113,7 @@
         <button type="button" id="heroPortfolioBtn" onclick="selectProgramme('all'); switchView('portfolio')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-bold text-white shadow-md transition">
           Portfolio Roll-Up
         </button>
-        <button onclick="selectProgramme('p9'); switchView('list')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">
+        <button type="button" id="heroCoreBtn" onclick="selectProgramme(coreProg().id); switchView('list')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">
           ★ Digital Workplace (Core Expertise)
         </button>
       </div>
@@ -153,6 +160,12 @@
               <span>🗑️ Trash</span>
               <span class="sr-only">items:</span><span id="trashCount" class="text-[10px] text-slate-300">0</span>
             </button>
+            <!-- AGENT-CONNECT START: sidebar button -->
+            <button type="button" id="agentBtn" onclick="openAgent()" class="col-span-2 flex items-center justify-between px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-100 transition">
+              <span>🤖 Connect AI agent</span>
+              <span class="text-[9px] text-emerald-200">analyse</span>
+            </button>
+            <!-- AGENT-CONNECT END -->
           </div>
 
           <!-- Portfolio Roll-up Button -->
@@ -171,8 +184,12 @@
         <!-- Sidebar Footer Status -->
         <div class="p-3.5 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 space-y-1">
           <div class="flex items-center justify-between">
-            <span>Demo role:</span>
-            <span class="text-emerald-400 font-semibold">Programme Director</span>
+            <label for="roleSelect">View as:</label>
+            <select id="roleSelect" onchange="setRole(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-emerald-700 rounded px-1.5 py-0.5 text-[11px] text-emerald-300 font-semibold"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="coreSelect">★ Core programme:</label>
+            <select id="coreSelect" onchange="setCoreProgramme(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200 font-semibold"></select>
           </div>
           <div class="flex items-center justify-between">
             <span>Base Currency:</span>
@@ -196,6 +213,7 @@
           </div>
 
           <!-- View Switcher Tabs -->
+          <!-- STEERING-PACK START: button --><button type="button" id="packBtn" onclick="openPack()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"><span aria-hidden="true">📄</span> Steering pack</button><!-- STEERING-PACK END -->
           <div id="viewTabs" class="flex flex-wrap items-center bg-slate-200/70 p-1 rounded-xl text-xs font-semibold gap-0.5" role="tablist" aria-label="Workspace views">
             <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('portfolio')" id="tab-portfolio" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">Portfolio</button>
             <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('list')" id="tab-list" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">List / Grid</button>
@@ -205,6 +223,7 @@
           </div>
         </div>
 
+        <!-- ROLE-SWITCHER START: role tip strip --><div id="roleTip" class="px-4 sm:px-5 py-2 border-b border-brand-100 bg-brand-50/60 text-[11px] text-brand-900"></div><!-- ROLE-SWITCHER END -->
         <!-- Dynamic View Canvas -->
         <div id="viewCanvas" role="tabpanel" tabindex="0" class="flex-1 p-4 sm:p-5 overflow-auto custom-scroll">
           <!-- Populated dynamically by JS -->
@@ -229,6 +248,7 @@
               <span class="px-1.5 py-0.5 rounded bg-indigo-700 text-white text-[9px] uppercase">HITL</span>
             </div>
             <div class="text-indigo-800">Answers are built from the live demo data. Proposed actions wait for your approval and are logged.</div>
+            <!-- AGENT-CONNECT START: assistant link --><button type="button" onclick="openAgent()" class="font-semibold text-indigo-900 underline">Want a real AI analysis? Connect an AI agent →</button><!-- AGENT-CONNECT END -->
           </div>
 
           <!-- Pre-built Executive Prompts -->
@@ -236,7 +256,7 @@
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Executive Prompts</div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="runAIPrompt('risks')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
-                Summarise risks: Turkey integration & new plants
+                Summarise risks: M&amp;A studies & new plants
               </button>
               <button type="button" onclick="runAIPrompt('erp')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
                 Propose mitigation for ERP cost overrun
@@ -253,7 +273,7 @@
           <!-- Free-text AI Input -->
           <form onsubmit="handleCustomAI(event)" class="flex gap-1.5 mb-3">
             <label for="aiCustomInput" class="sr-only">Ask the demo assistant</label>
-            <input id="aiCustomInput" type="text" maxlength="200" placeholder="Search the demo, e.g. NIS2 or Turkey..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
+            <input id="aiCustomInput" type="text" maxlength="200" placeholder="Search the demo, e.g. NIS2 or carve-out..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
             <button type="submit" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Send</button>
           </form>
 
@@ -269,76 +289,67 @@
     </div>
   </section>
 
-  <!-- 18-Month Phased Build Roadmap (Hidden in Full-Screen Demo Mode) -->
-  <section id="roadmapSection" class="py-14 bg-slate-900 text-white px-4 sm:px-6">
+  <!-- METHOD START: How I run a transformation portfolio (Hidden in Full-Screen Demo Mode) -->
+  <section id="methodSection" class="py-14 bg-slate-900 text-white px-4 sm:px-6" aria-labelledby="methodTitle">
     <div class="max-w-[1440px] mx-auto">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">18-Month Delivery Plan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Phased Build Roadmap (MVP → Enterprise)</h2>
+          <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">The method behind the tool</span>
+          <h2 id="methodTitle" class="text-2xl sm:text-3xl font-extrabold mt-1">How I run a transformation portfolio</h2>
         </div>
-        <p class="text-slate-400 text-sm max-w-lg">Front-loads multi-homing, centralized ACLs, and event-sourced audit logs in Sprint 0 so enterprise governance and AI plug in cleanly.</p>
+        <p class="text-slate-400 text-sm max-w-lg">One governance rhythm across every programme, so status, risks and decisions live in one place instead of a dozen spreadsheets and decks.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="bg-slate-800/80 border border-brand-500/60 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-brand-600 text-xs font-bold">Phase 1: MVP</span>
-            <span class="text-xs text-slate-400">Months 1–4</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Core Execution & Fast Start</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>List & Kanban views + WebSocket sync</li>
-            <li>Unified Inbox, Global Search (⌘K)</li>
-            <li>30-Day Trash/Restore & Archiving</li>
-            <li>Guided CSV Importer + Rollback</li>
-            <li>MFA, Base RBAC & WCAG 2.2 AA target</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Weekly</span>
+          <h3 class="font-bold text-sm mb-2">Workstream rhythm</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Owners update % complete and blockers</li>
+            <li>Overdue and over-WIP items reviewed first</li>
+            <li>RAID scored as probability × impact</li>
           </ul>
+          <button type="button" onclick="selectProgramme('all'); switchView('kanban'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Kanban →</button>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-xs font-bold">Phase 2: V1</span>
-            <span class="text-xs text-slate-400">Months 5–8</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Scheduling, Agile & Ecosystem</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>Gantt, FS/SS/FF/SF Dependencies & CPM</li>
-            <li>Agile Sprints, Velocity & Git Sync</li>
-            <li>Unlimited Custom Fields & Time Logs</li>
-            <li>Native Asana & Jira Importers</li>
-            <li>No-Code Automations & AI Summaries</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Monthly</span>
+          <h3 class="font-bold text-sm mb-2">Steering committee</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>One-page pack: RAG, CPI/SPI, EAC vs budget</li>
+            <li>Decisions needed, not status theatre</li>
+            <li>CIO reporting on budget, KPIs and roadmap</li>
           </ul>
+          <button type="button" onclick="openPack('all')" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Steering pack →</button>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-xs font-bold">Phase 3: V2</span>
-            <span class="text-xs text-slate-400">Months 9–13</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Portfolios, Budgets & Approvals</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>Portfolios, OKRs & Workload Heatmaps</li>
-            <li>Multi-Currency Budgets & FX Locking</li>
-            <li>Sequential/Parallel Approvals & Proofing</li>
-            <li>MS Project (.mpp) Importer & Mobile</li>
-            <li>Admin Adoption Analytics & Semantic AI</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Every phase</span>
+          <h3 class="font-bold text-sm mb-2">Stage gates and go/no-go</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Exit criteria checked before the next phase</li>
+            <li>UAT, pilot waves, then cutover with hypercare</li>
+            <li>Every gate decision signed and recorded</li>
           </ul>
+          <button type="button" onclick="selectProgramme('p9'); switchView('list'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Digital Workplace →</button>
         </div>
-        <div class="bg-slate-800/50 border border-emerald-500/40 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-xs font-bold">Phase 4: V3</span>
-            <span class="text-xs text-slate-400">Months 14–18</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Enterprise PMO & AI Governance</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>RAID Logs, Change Control & Stage-Gates</li>
-            <li>Multi-Baseline & EVM (CPI / SPI)</li>
-            <li>E-signatures designed for 21 CFR Part 11 / eIDAS</li>
-            <li>SSO/SCIM, RTL, VPAT & SOC 2 audit readiness</li>
-            <li>HITL AI Agents, SIEM Logs & EU AI Act</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Always</span>
+          <h3 class="font-bold text-sm mb-2">Change control</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Change requests carry cost and schedule impact</li>
+            <li>Change board approves in sequence</li>
+            <li>A new baseline never overwrites the old one</li>
           </ul>
+          <button type="button" onclick="selectProgramme('p1'); switchView('governance'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: CR-042 →</button>
         </div>
+      </div>
+      <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">Numbers over colours.</strong> <span class="text-slate-400">Health comes from CPI and SPI, not self-reported green.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">One register.</strong> <span class="text-slate-400">Risks, issues and dependencies across all workstreams.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">Decisions on record.</strong> <span class="text-slate-400">Approvals and sign-offs land in an audit log.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">AI advises, people decide.</strong> <span class="text-slate-400">Every AI suggestion waits for a human.</span></div>
       </div>
     </div>
   </section>
+  <!-- METHOD END -->
 
   <!-- Enterprise Readiness & Compliance Strip (Hidden in Full-Screen Demo Mode) -->
   <section id="complianceSection" class="py-12 px-4 sm:px-6 max-w-[1440px] mx-auto" aria-labelledby="complianceTitle">
@@ -363,8 +374,8 @@
           <div class="text-[11px] text-slate-600 mt-0.5">Part 11 / eIDAS signing flow and EU AI Act human oversight, modelled in the demo</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 col-span-2 md:col-span-1">
-          <div class="text-lg font-extrabold text-brand-600">4 Pricing Tiers</div>
-          <div class="text-[11px] text-slate-600 mt-0.5">Packaging concept: Free → Pro → Business → Enterprise</div>
+          <div class="text-lg font-extrabold text-brand-600">Privacy by design</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">No backend: demo data and changes stay in your browser</div>
         </div>
       </div>
     </div>
@@ -374,8 +385,9 @@
   <footer id="aboutFooter" class="border-t border-slate-200 bg-white">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
       <p>StrataPM is a portfolio demo by <span class="font-semibold text-slate-700">Evgenii Zherebetskii</span>. Not a commercial product; all programme data is illustrative.</p>
-      <div class="flex items-center gap-4 font-semibold">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-semibold">
         <button type="button" onclick="openModal('aboutModal')" class="hover:text-brand-600">About this demo</button>
+        <!-- HELP-PANEL START: footer link --><button type="button" onclick="openHelp()" class="hover:text-brand-600">Help &amp; glossary</button><!-- HELP-PANEL END -->
         <button type="button" onclick="openModal('resetModal')" class="hover:text-brand-600">Reset demo</button>
         <a href="https://ezherebetskii.com" class="hover:text-brand-600">← Back to ezherebetskii.com</a>
         <a href="https://www.linkedin.com/in/evgenii-zherebetskii" target="_blank" rel="noopener" class="hover:text-brand-600">LinkedIn</a>
@@ -480,6 +492,171 @@
     </div>
   </div>
   <!-- ABOUT-PANEL END -->
+
+  <!-- HELP-PANEL START: Help modal (glossary + role guides). Content is rendered by the HELP-PANEL script section. -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="helpTitle" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[min(88vh,820px)] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 pt-5 pb-3 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Help</p>
+            <h2 id="helpTitle" class="text-lg font-extrabold text-slate-900 leading-tight">How to read and use StrataPM</h2>
+          </div>
+          <button type="button" data-close onclick="closeModal('helpModal')" aria-label="Close help" class="text-slate-500 hover:text-slate-700 text-lg leading-none">✕</button>
+        </div>
+        <div role="tablist" aria-label="Help sections" class="mt-3 inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-0.5">
+          <button type="button" role="tab" id="helpTab-roles" aria-controls="helpPanel-roles" onclick="helpShowTab('roles')" class="px-3 py-1.5 rounded-lg">How to use it, by role</button>
+          <button type="button" role="tab" id="helpTab-glossary" aria-controls="helpPanel-glossary" onclick="helpShowTab('glossary')" class="px-3 py-1.5 rounded-lg">Glossary <span id="helpGlossaryCount" class="font-normal text-slate-500"></span></button>
+        </div>
+      </div>
+
+      <!-- Role guides -->
+      <div id="helpPanel-roles" role="tabpanel" aria-labelledby="helpTab-roles" class="flex-1 min-h-0 flex flex-col md:flex-row">
+        <nav aria-label="Roles" class="md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/70 p-3 overflow-x-auto md:overflow-y-auto custom-scroll">
+          <ul id="helpRoleList" class="flex md:flex-col gap-1.5 text-xs"></ul>
+        </nav>
+        <div id="helpRoleBody" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-5 sm:p-6 text-sm text-slate-700" tabindex="-1"></div>
+      </div>
+
+      <!-- Glossary -->
+      <div id="helpPanel-glossary" role="tabpanel" aria-labelledby="helpTab-glossary" class="hidden flex-1 min-h-0 flex flex-col">
+        <div class="px-5 sm:px-6 py-3 border-b border-slate-100 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <label for="helpGlossarySearch" class="sr-only">Filter the glossary</label>
+            <input id="helpGlossarySearch" type="search" maxlength="60" placeholder="Filter, e.g. CPI, NIS2, baseline…" oninput="renderGlossary()" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
+          </div>
+          <div id="helpGlossaryCats" class="flex flex-wrap gap-1.5" role="group" aria-label="Glossary categories"></div>
+        </div>
+        <div id="helpGlossaryList" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-5 sm:px-6 py-4"></div>
+      </div>
+
+      <div class="px-5 sm:px-6 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+        <span>Shortcuts: <kbd class="px-1 rounded bg-white border">?</kbd> help · <kbd class="px-1 rounded bg-white border">Ctrl/⌘ K</kbd> search · <kbd class="px-1 rounded bg-white border">Esc</kbd> close</span>
+        <button type="button" onclick="closeModal('helpModal'); startTour()" class="font-semibold text-brand-700 hover:underline">▶ Prefer a quick tour? Take the 60-second tour</button>
+      </div>
+    </div>
+  </div>
+  <!-- HELP-PANEL END -->
+
+  <!-- AGENT-CONNECT START: AI agent connect modal (analysis pack for any AI agent + run with your own Claude API key) -->
+  <div id="agentModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="agentTitle" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[min(90vh,860px)] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 pt-5 pb-3 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">AI agent connect</p>
+            <h2 id="agentTitle" class="text-lg font-extrabold text-slate-900 leading-tight">Let an AI agent analyse programmes and projects</h2>
+            <p class="text-xs text-slate-600 mt-1">The agent gets a structured snapshot of the live demo data: EVM figures, health, overdue work, RAID and pending changes. Its findings are advice only; nothing in the plan changes without you.</p>
+          </div>
+          <button type="button" data-close onclick="closeModal('agentModal')" aria-label="Close AI agent connect" class="text-slate-500 hover:text-slate-700 text-lg leading-none">✕</button>
+        </div>
+        <div class="mt-3 grid sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="agentScope" class="block text-[11px] font-semibold text-slate-700 mb-1">What to analyse</label>
+            <select id="agentScope" onchange="agentRefresh()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label for="agentTask" class="block text-[11px] font-semibold text-slate-700 mb-1">Analysis</label>
+            <select id="agentTask" onchange="agentRefresh()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+        </div>
+        <div role="tablist" aria-label="How to connect" class="mt-3 inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold gap-0.5">
+          <button type="button" role="tab" id="agentTab-run" aria-controls="agentPanel-run" onclick="agentShowTab('run')" class="px-3 py-1.5 rounded-lg">Run with Claude (your API key)</button>
+          <button type="button" role="tab" id="agentTab-pack" aria-controls="agentPanel-pack" onclick="agentShowTab('pack')" class="px-3 py-1.5 rounded-lg">Copy for any AI agent</button>
+        </div>
+      </div>
+
+      <!-- Run with your own Claude API key -->
+      <div id="agentPanel-run" role="tabpanel" aria-labelledby="agentTab-run" class="flex-1 min-h-0 flex flex-col">
+        <form onsubmit="agentRun(event)" class="px-5 sm:px-6 py-3 border-b border-slate-100 space-y-2">
+          <div class="flex flex-wrap items-end gap-2">
+            <div class="flex-1 min-w-[220px]">
+              <label for="agentKey" class="block text-[11px] font-semibold text-slate-700 mb-1">Anthropic API key</label>
+              <input id="agentKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono" />
+            </div>
+            <button type="submit" id="agentRunBtn" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">✨ Run analysis</button>
+            <button type="button" id="agentStopBtn" onclick="agentStop()" class="hidden px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Stop</button>
+          </div>
+          <p class="text-[11px] text-slate-600">Your key goes straight from this browser to api.anthropic.com for this one request. It is not saved, logged or sent to this site, and usage is billed to your Anthropic account. Model: <span id="agentModelName" class="font-mono">Claude</span>.</p>
+        </form>
+        <div class="flex-1 min-h-0 overflow-y-auto custom-scroll px-5 sm:px-6 py-4">
+          <div id="agentStatus" role="status" aria-live="polite" class="text-[11px] text-slate-600 mb-2"></div>
+          <div id="agentOutput" class="text-xs text-slate-800 leading-relaxed space-y-2"></div>
+          <div id="agentDecision" class="hidden mt-4 p-3 rounded-xl border border-amber-200 bg-amber-50/60 text-xs">
+            <p class="font-semibold text-amber-900 mb-2">Human in the loop: record what you decide about this analysis.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="agentDecide(true)" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Accept for SteerCo pack</button>
+              <button type="button" onclick="agentDecide(false)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold">Discard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy / download for any agent -->
+      <div id="agentPanel-pack" role="tabpanel" aria-labelledby="agentTab-pack" class="hidden flex-1 min-h-0 flex flex-col">
+        <div class="px-5 sm:px-6 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[11px] text-slate-600 max-w-md">Paste this into ChatGPT, Claude, Copilot or your own agent. It contains the instructions and the data, so any agent can do the same analysis without access to this site.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="agentCopy()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Copy prompt + data</button>
+            <button type="button" onclick="agentDownload()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold">Download JSON</button>
+          </div>
+        </div>
+        <label for="agentPackText" class="sr-only">Analysis pack</label>
+        <textarea id="agentPackText" readonly class="flex-1 min-h-0 m-4 p-3 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-xl resize-none custom-scroll"></textarea>
+      </div>
+    </div>
+  </div>
+  <!-- AGENT-CONNECT END -->
+
+  <!-- STEERING-PACK START: one-page steering report, printable / save as PDF -->
+  <div id="packModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="packTitle" class="pack-sheet bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[min(92vh,980px)] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="no-print px-5 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs">
+          <label for="packScope" class="font-semibold text-slate-700">Steering pack for</label>
+          <select id="packScope" onchange="renderPack()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"></select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printPack()" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">🖨️ Print / save as PDF</button>
+          <button type="button" data-close onclick="closeModal('packModal')" aria-label="Close steering pack" class="text-slate-500 hover:text-slate-700 text-lg leading-none px-1">✕</button>
+        </div>
+      </div>
+      <div id="packBody" class="pack-body flex-1 min-h-0 overflow-y-auto custom-scroll px-6 sm:px-8 py-6 text-slate-800"></div>
+    </div>
+  </div>
+  <!-- STEERING-PACK END -->
+
+  <!-- RAID-EDIT START: add / edit a RAID item -->
+  <div id="raidModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <form role="dialog" aria-modal="true" aria-labelledby="raidFormTitle" onsubmit="saveRaid(event)" novalidate class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 text-xs">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="raidFormTitle" class="font-bold text-base text-slate-900">Add RAID item</h2>
+        <button type="button" data-close onclick="closeModal('raidModal')" aria-label="Close" class="text-slate-500 hover:text-slate-800">✕</button>
+      </div>
+      <input type="hidden" id="raidId" />
+      <div class="grid grid-cols-2 gap-3">
+        <div><label for="raidType" class="block font-semibold text-slate-700 mb-1">Type</label>
+          <select id="raidType" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>Risk</option><option>Issue</option><option>Assumption</option><option>Dependency</option></select></div>
+        <div><label for="raidProg" class="block font-semibold text-slate-700 mb-1">Programme</label>
+          <select id="raidProg" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"></select></div>
+        <div class="col-span-2"><label for="raidTitle" class="block font-semibold text-slate-700 mb-1">Description <span aria-hidden="true">*</span></label>
+          <input id="raidTitle" type="text" maxlength="160" required data-autofocus aria-describedby="raidError" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          <p id="raidError" class="hidden text-[11px] text-rose-700 mt-1">Describe the item.</p></div>
+        <div><label for="raidProb" class="block font-semibold text-slate-700 mb-1">Probability (1–5)</label>
+          <select id="raidProb" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="raidImpact" class="block font-semibold text-slate-700 mb-1">Impact (1–5)</label>
+          <select id="raidImpact" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="raidOwner" class="block font-semibold text-slate-700 mb-1">Owner</label>
+          <input id="raidOwner" type="text" maxlength="40" list="raidOwnerList" class="w-full px-3 py-2 border border-slate-300 rounded-lg" /><datalist id="raidOwnerList"></datalist></div>
+        <div><label for="raidStatus" class="block font-semibold text-slate-700 mb-1">Status</label>
+          <input id="raidStatus" type="text" maxlength="40" class="w-full px-3 py-2 border border-slate-300 rounded-lg" /></div>
+        <div class="col-span-2"><label for="raidMitigation" class="block font-semibold text-slate-700 mb-1">Mitigation / response</label>
+          <textarea id="raidMitigation" rows="2" maxlength="300" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea></div>
+      </div>
+      <button type="submit" class="mt-4 w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700">Save</button>
+    </form>
+  </div>
+  <!-- RAID-EDIT END -->
 
   <!-- Slide-Over Task Detail Drawer -->
   <div id="taskDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">

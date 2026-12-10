@@ -6,7 +6,7 @@
 // SEED_REF lands on the day the demo is first opened (see buildSeedState).
 // =====================================================================
 const SEED_REF = '2026-02-15';
-const STORAGE_KEY = 'stratapm-demo-state-v2';
+const STORAGE_KEY = 'stratapm-demo-state-v3';
 const STALE_AFTER_DAYS = 30;
 
 const SEED_PROGRAMMES = [
@@ -37,15 +37,15 @@ const SEED_PROGRAMMES = [
     ]
   },
   {
-    id: 'p3', num: 3, name: 'Anatolia Minerals (Turkey) Integration', short: 'Turkey Integration',
-    seedCpi: 0.96, seedSpi: 0.89, gate: 'Gate 2 – Integration Design', region: 'Turkey / EMEA', coreExpertise: false,
+    id: 'p3', num: 3, name: 'M&A & Carve-out Studies', short: 'M&A & Carve-outs',
+    seedCpi: 0.96, seedSpi: 0.89, gate: 'Gate 2 – Feasibility', region: 'Global / EMEA', coreExpertise: false,
     workstreams: [
-      { title: 'IT due diligence & post-merger integration roadmap', status: 'Done', priority: 'High', owner: 'E. Aydin', due: '2026-01-10', budget: 0.3, region: 'Turkey', compliance: 'M&A Gov' },
-      { title: 'Email & identity migration into group M365/Entra tenant', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-02-25', budget: 0.5, region: 'Turkey', compliance: 'Entra ID' },
-      { title: 'Finance reporting link to group consolidation + Turkish e-Fatura & e-Defter compliance', status: 'In Progress', priority: 'Critical', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.8, region: 'Turkey', compliance: 'e-Fatura' },
-      { title: 'Connecting to / rolling out group ERP', status: 'Backlog', priority: 'High', owner: 'P. Hartley', due: '2026-07-15', budget: 1.0, region: 'Turkey', compliance: 'SAP Std' },
-      { title: 'Bringing cybersecurity posture up to group baseline', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-05', budget: 0.5, region: 'Turkey', compliance: 'ISO 27001' },
-      { title: 'Aligning policies & ways of working (change management workstream)', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Turkey', compliance: 'HR / IT' }
+      { title: 'Acquisition target screening & IT due diligence playbook', status: 'Done', priority: 'High', owner: 'E. Aydin', due: '2026-01-10', budget: 0.3, region: 'Global', compliance: 'M&A Gov' },
+      { title: 'Carve-out feasibility study: IT separation options & TSA scope', status: 'In Progress', priority: 'Critical', owner: 'P. Hartley', due: '2026-03-10', budget: 0.6, region: 'EMEA', compliance: 'TSA' },
+      { title: 'Entanglement analysis of shared applications, data, licences & contracts', status: 'In Review / Gate', priority: 'Critical', owner: 'I. Sandberg', due: '2026-02-25', budget: 0.5, region: 'EMEA', compliance: 'Contracts' },
+      { title: 'Standalone IT cost model & Day-1 readiness assessment', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.4, region: 'EMEA', compliance: 'Deal Model' },
+      { title: 'Virtual data room & clean-team data sharing', status: 'Backlog', priority: 'Critical', owner: 'O. Dahl', due: '2026-06-15', budget: 0.4, region: 'Global', compliance: 'M&A VDR' },
+      { title: 'Integration playbook & synergy tracking for future acquisitions', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Global', compliance: 'PMI Std' }
     ]
   },
   {
@@ -60,19 +60,21 @@ const SEED_PROGRAMMES = [
     ]
   },
   {
-    id: 'p5', num: 5, name: 'Data & Analytics', short: 'Data & Analytics',
+    id: 'p5', num: 5, name: 'Data, Analytics & AI', short: 'Data, Analytics & AI',
     seedCpi: 1.01, seedSpi: 0.99, gate: 'Gate 3 – Platform Build', region: 'Global', coreExpertise: false,
     workstreams: [
       { title: 'Snowflake / Databricks data platform fed from SAP & Salesforce', status: 'In Progress', priority: 'Critical', owner: 'W. Tan', due: '2026-03-25', budget: 1.4, region: 'Global', compliance: 'SOC 2' },
       { title: 'Standard Power BI reporting suite (sales, margin, inventory, plant performance)', status: 'In Review / Gate', priority: 'High', owner: 'W. Tan', due: '2026-02-28', budget: 0.8, region: 'Global', compliance: 'BI Gov' },
       { title: 'Master data governance & data quality programme', status: 'In Progress', priority: 'High', owner: 'P. Hartley', due: '2026-04-10', budget: 0.7, region: 'Global', compliance: 'DAMA' },
       { title: 'Pricing analytics to support passing inflation to customers', status: 'Done', priority: 'High', owner: 'C. Moreau', due: '2026-01-18', budget: 0.5, region: 'Global', compliance: 'Commercial' },
-      { title: 'Screening & governing AI use cases', status: 'In Progress', priority: 'High', owner: 'K. Brooks', due: '2026-03-15', budget: 0.4, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'AI use-case intake, risk screening & EU AI Act register', status: 'In Progress', priority: 'High', owner: 'K. Brooks', due: '2026-03-15', budget: 0.4, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'Generative AI pilots with human-in-the-loop controls (quality reports, document search)', status: 'In Progress', priority: 'High', owner: 'W. Tan', due: '2026-04-20', budget: 0.5, region: 'Global', compliance: 'HITL' },
+      { title: 'AI acceptable-use policy & responsible-AI training', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.1, region: 'Global', compliance: 'EU AI Act' },
       { title: 'Customer digital services (refractory lining wear analytics)', status: 'Backlog', priority: 'Medium', owner: 'P. Nowicki', due: '2026-07-30', budget: 0.7, region: 'Global', compliance: 'IoT Sec' }
     ]
   },
   {
-    id: 'p6', num: 6, name: 'Cybersecurity & AI Controls', short: 'Cybersecurity & AI',
+    id: 'p6', num: 6, name: 'Cybersecurity', short: 'Cybersecurity',
     seedCpi: 0.99, seedSpi: 1.03, gate: 'Gate 4 – Hardening', region: 'Global / EU', coreExpertise: false,
     workstreams: [
       { title: 'Maturity assessment against ISO 27001 / NIST', status: 'Done', priority: 'High', owner: 'K. Brooks', due: '2026-01-12', budget: 0.3, region: 'Global', compliance: 'ISO 27001' },
@@ -80,7 +82,8 @@ const SEED_PROGRAMMES = [
       { title: 'Separating plant control networks (OT) from office IT', status: 'In Progress', priority: 'Critical', owner: 'Y. Al-Mansour', due: '2026-04-15', budget: 0.9, region: 'Global Plants', compliance: 'IEC 62443' },
       { title: 'EDR/XDR, vulnerability management & outsourced SOC/MDR', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-02-20', budget: 0.8, region: 'Global', compliance: '24/7 SOC' },
       { title: 'Backup, disaster recovery & ransomware resilience tests', status: 'In Progress', priority: 'High', owner: 'O. Dahl', due: '2026-03-22', budget: 0.5, region: 'Global', compliance: 'DRP / BCP' },
-      { title: 'Security awareness training & AI acceptable-use policy', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.2, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'Security awareness & phishing simulation programme', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.1, region: 'Global', compliance: 'ISO 27001' },
+      { title: 'Security baseline checks for acquired & divested entities', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-05', budget: 0.5, region: 'Global', compliance: 'ISO 27001' },
       { title: 'NIS2 readiness for EU entities', status: 'In Progress', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-31', budget: 0.5, region: 'EU Entities', compliance: 'NIS2' }
     ]
   },
@@ -98,34 +101,44 @@ const SEED_PROGRAMMES = [
   },
   {
     id: 'p8', num: 8, name: 'Cost Reduction & Sale Readiness', short: 'Cost & Sale Readiness',
-    seedCpi: 1.08, seedSpi: 0.93, gate: 'Gate 3 – Carve-Out Prep', region: 'Global / Central Europe', coreExpertise: false,
+    seedCpi: 1.08, seedSpi: 0.93, gate: 'Gate 3 – Savings Delivery', region: 'Global / Central Europe', coreExpertise: false,
     workstreams: [
       { title: 'Procurement spend analytics & source-to-pay tool', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.6, region: 'Global', compliance: 'Procure' },
       { title: 'IT cost optimisation (app rationalisation, licence/vendor consolidation, cloud FinOps)', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-04-10', budget: 0.5, region: 'Global', compliance: 'FinOps' },
       { title: 'Shared-services build-out (Finance / IT hub in Central Europe)', status: 'In Review / Gate', priority: 'Critical', owner: 'Z. Farkas', due: '2026-03-01', budget: 0.9, region: 'Central Europe', compliance: 'SSC Gov' },
-      { title: 'Faster month-end close & audit-ready standalone reporting', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-04-25', budget: 0.5, region: 'Global', compliance: 'Big-4 Audit' },
-      { title: 'Virtual data room & regional carve-out readiness', status: 'Backlog', priority: 'Critical', owner: 'P. Hartley', due: '2026-06-15', budget: 0.4, region: 'Global', compliance: 'M&A VDR' }
+      { title: 'Faster month-end close & audit-ready standalone reporting', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-04-25', budget: 0.5, region: 'Global', compliance: 'Big-4 Audit' }
     ]
   },
   {
-    id: 'p9', num: 9, name: 'Digital Workplace & Business Applications', short: 'Digital Workplace ★',
+    id: 'p9', num: 9, name: 'Digital Workplace & Business Applications', short: 'Digital Workplace',
     seedCpi: 1.03, seedSpi: 1.04, gate: 'Gate 4 – Global Rollout', region: 'Global (30+ Countries)', coreExpertise: true,
     workstreams: [
       { title: 'M365 & Teams standardisation + global device refresh', status: 'Done', priority: 'High', owner: 'D. Kovac', due: '2026-01-22', budget: 1.4, region: 'Global', compliance: 'Intune Std' },
       { title: 'Consolidating ITSM tools & global service desk', status: 'In Review / Gate', priority: 'Critical', owner: 'D. Kovac', due: '2026-02-28', budget: 1.0, region: 'Global', compliance: 'ITIL v4' },
       { title: 'Rolling out the EHS (health & safety) platform & group learning academy', status: 'In Progress', priority: 'High', owner: 'S. Kaya', due: '2026-03-18', budget: 0.9, region: 'Global', compliance: 'ISO 45001' },
-      { title: 'Moving to a single global identity system (Entra ID) for multi-country workforce', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-03-05', budget: 0.8, region: 'Global', compliance: 'Entra / SSO' }
+      { title: 'Moving to a single global identity system (Entra ID) for multi-country workforce', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-03-05', budget: 0.8, region: 'Global', compliance: 'Entra / SSO' },
+      { title: 'Exchange Online mailbox migration in waves (4,000+ mailboxes, pilot → regional waves → cutover)', status: 'In Progress', priority: 'Critical', owner: 'M. Varga', due: '2026-03-25', budget: 0.7, region: 'Global', compliance: 'GDPR' },
+      { title: 'Intune & Autopilot zero-touch device provisioning (11,000 devices)', status: 'In Progress', priority: 'High', owner: 'T. Novak', due: '2026-04-15', budget: 1.1, region: 'Global', compliance: 'Intune Std' },
+      { title: 'M365 Copilot: 90-user pilot to 800-user scale-up with monthly adoption KPIs', status: 'In Progress', priority: 'High', owner: 'M. Varga', due: '2026-05-20', budget: 0.6, region: 'EMEA / US', compliance: 'EU AI Act' },
+      { title: 'Teams & SharePoint governance (lifecycle, sensitivity labels, external sharing)', status: 'In Review / Gate', priority: 'High', owner: 'S. Kaya', due: '2026-02-26', budget: 0.3, region: 'Global', compliance: 'Purview' },
+      { title: 'Adoption & change network (champions, training, usage analytics)', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Global', compliance: 'ADKAR' },
+      { title: 'Digital employee experience monitoring & service desk shift-left', status: 'Backlog', priority: 'Medium', owner: 'T. Novak', due: '2026-07-10', budget: 0.4, region: 'Global', compliance: 'ITIL v4' }
     ]
   }
 ];
+const DEFAULT_CORE = 'p9'; // Digital Workplace; visitors can switch the core programme in the sidebar
+const isCore = p => p.id === ((state && state.ui && state.ui.core) || DEFAULT_CORE);
+const coreProg = () => programmes.find(isCore) || programmes.find(p => p.id === DEFAULT_CORE);
 const programmes = SEED_PROGRAMMES; // static programme metadata; live figures come from tasks
 
 const SEED_RAID = [
   { id: 'RISK-01', progId: 'p2', type: 'Risk', title: 'India GST & Saudi ZATCA e-invoicing regulatory deadline at the India and Saudi plants', prob: 4, impact: 5, owner: 'S. Menon', status: 'Mitigating', mitigation: 'Dedicated local tax integrator engaged; Phase 2 XML dry-run scheduled.' },
   { id: 'RISK-02', progId: 'p1', type: 'Risk', title: 'Westmark (Americas) chart of accounts mapping conflict delaying S/4HANA consolidation', prob: 4, impact: 5, owner: 'L. Ferreira', status: 'Mitigating', mitigation: 'CR-042 submitted to CCB for +5d dry-run buffer and external SAP FI specialist.' },
-  { id: 'RISK-03', progId: 'p3', type: 'Risk', title: 'Turkish e-Fatura & e-Defter cutover risk during group consolidation link', prob: 4, impact: 4, owner: 'E. Aydin', status: 'Mitigating', mitigation: 'Parallel statutory ledger run for 2 closing cycles prior to switchover.' },
+  { id: 'RISK-03', progId: 'p3', type: 'Risk', title: 'Carve-out entanglement: shared ERP instance and enterprise licences may not separate before the TSA ends', prob: 4, impact: 4, owner: 'P. Hartley', status: 'Mitigating', mitigation: 'App-by-app entanglement map; TSA exit criteria and licence novation plan agreed with Legal and Procurement.' },
   { id: 'ISS-01', progId: 'p2', type: 'Issue', title: 'OT/IT network segmentation planned downtime window constrained at the Saudi plant', prob: 5, impact: 4, owner: 'K. Brooks', status: 'Active', mitigation: 'Aligning firewall cutover with scheduled kiln maintenance window.' },
-  { id: 'DEP-01', progId: 'p6', type: 'Dependency', title: 'NIS2 EU entity readiness depends on SOC/MDR onboarding & Turkey security baseline', prob: 3, impact: 5, owner: 'K. Brooks', status: 'Tracking', mitigation: 'Weekly joint sync between Cybersecurity and Turkey Integration leads.' },
+  { id: 'DEP-01', progId: 'p6', type: 'Dependency', title: 'NIS2 EU entity readiness depends on SOC/MDR onboarding & plant OT network separation', prob: 3, impact: 5, owner: 'K. Brooks', status: 'Tracking', mitigation: 'Weekly joint sync between Cybersecurity and plant OT leads.' },
+  { id: 'RISK-04', progId: 'p9', type: 'Risk', title: 'Copilot adoption plateaus after the first 300 users because licences go to low-usage roles', prob: 3, impact: 4, owner: 'M. Varga', status: 'Mitigating', mitigation: 'Monthly usage review; reassign idle licences after 30 days; champions run role-based prompt clinics.' },
+  { id: 'DEP-02', progId: 'p9', type: 'Dependency', title: 'Mailbox migration waves 3–5 depend on Entra ID consolidation finishing for the affected countries', prob: 3, impact: 4, owner: 'D. Kovac', status: 'Tracking', mitigation: 'Wave plan sequenced by identity readiness; go/no-go per wave in the weekly cutover call.' },
   { id: 'ASM-01', progId: 'p8', type: 'Assumption', title: 'Shared-services hub hiring completes next quarter to support month-end close', prob: 3, impact: 4, owner: 'Z. Farkas', status: 'Monitoring', mitigation: 'Interim contractor bridge approved in FinOps budget.' }
 ];
 
@@ -206,7 +219,7 @@ function buildSeedState() {
     });
   });
   return {
-    version: 2,
+    version: 3,
     seededDay: today,
     tasks,
     raid: SEED_RAID.map(r => ({ ...r })),
@@ -214,7 +227,7 @@ function buildSeedState() {
     hitlDefault: null,
     inboxRead: false,
     audit: [{ ts: now, msg: 'Demo workspace created with fictional data.' }],
-    ui: { prog: 'all', view: 'portfolio', baseline: 'v1' }
+    ui: { prog: 'all', view: 'portfolio', baseline: 'v1', core: DEFAULT_CORE }
   };
 }
 
@@ -223,7 +236,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && s.version === 2 && Array.isArray(s.tasks)) return s;
+      if (s && s.version === 3 && Array.isArray(s.tasks)) return s;
     }
   } catch (e) { /* storage blocked or corrupt: fall back to seed */ }
   return buildSeedState();
@@ -290,7 +303,7 @@ const openRaid = () => state.raid.filter(r => r.status !== 'Closed');
 const highRisks = () => openRaid().filter(r => r.prob * r.impact >= 15).length;
 
 function getFilteredTasks() {
-  return liveTasks().filter(t => state.ui.prog === 'all' || t.progId === state.ui.prog);
+  return liveTasks().filter(t => (state.ui.prog === 'all' || t.progId === state.ui.prog) && (currentRole() !== 'owner' || t.owner === state.ui.me));
 }
 
 // ==================== BADGES (text + icon + colour, never colour alone) ====================
@@ -330,6 +343,7 @@ let isFullScreen = false;
 // ==================== TOP-LEVEL RENDER ====================
 function renderAll() {
   renderHero();
+  renderRoleUI();
   renderSidebar();
   updateTabStyles();
   renderView();
@@ -343,6 +357,7 @@ function renderHero() {
   const n = programmes.length;
   document.getElementById('heroBadgeText').textContent = `Interactive simulation • fictional company • ${n} programmes • ${fmtM(r.bac)} simulated budget`;
   document.getElementById('heroPortfolioBtn').textContent = `Portfolio Roll-Up (${fmtM(r.bac)})`;
+  document.getElementById('heroCoreBtn').textContent = `★ ${coreProg().short} (Core Expertise)`;
   const age = todayDay() - state.seededDay;
   const stale = document.getElementById('staleNotice');
   if (age > STALE_AFTER_DAYS) {
@@ -362,6 +377,8 @@ function renderSidebar() {
   allBtn.setAttribute('aria-current', sel === 'all' ? 'true' : 'false');
   allBtn.querySelector('span:last-child').textContent = liveTasks().length;
 
+  const coreSel = document.getElementById('coreSelect');
+  coreSel.innerHTML = programmes.map(p => `<option value="${p.id}" ${isCore(p) ? 'selected' : ''}>${p.num}. ${esc(p.short)}</option>`).join('');
   list.innerHTML = programmes.map(p => {
     const r = progRollup(p.id);
     const h = health(r);
@@ -374,7 +391,7 @@ function renderSidebar() {
           <span class="sr-only">(${h})</span>
         </span>
         <span class="flex items-center gap-1 shrink-0">
-          ${p.coreExpertise ? '<span class="px-1.5 py-0.2 rounded bg-brand-500/30 text-brand-200 text-[9px] font-bold">CORE</span>' : ''}
+          ${isCore(p) ? '<span class="px-1.5 py-0.2 rounded bg-brand-500/30 text-brand-200 text-[9px] font-bold">CORE</span>' : ''}
           <span class="text-[10px] text-slate-400 font-mono">${r.count}<span class="sr-only"> workstreams</span></span>
         </span>
       </button>`;
@@ -394,11 +411,19 @@ function renderSidebar() {
   } else {
     const p = programmes.find(x => x.id === sel);
     const r = progRollup(p.id);
-    titleEl.innerHTML = `${p.num}. ${esc(p.name)} ${p.coreExpertise ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">★ Core Expertise</span>' : ''}`;
+    titleEl.innerHTML = `${p.num}. ${esc(p.name)} ${isCore(p) ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">★ Core Expertise</span>' : ''}`;
     badgeEl.innerHTML = ragBadge(health(r));
     badgeEl.className = '';
     gateEl.textContent = `${p.gate} • ${fmtM(r.bac)}`;
   }
+}
+
+function setCoreProgramme(id) {
+  state.ui.core = id;
+  logAudit(`Core expertise programme set to ${programmes.find(p => p.id === id).short}.`);
+  saveState();
+  renderAll();
+  showToast(`★ ${programmes.find(p => p.id === id).short} is now the core programme.`);
 }
 
 function selectProgramme(id) {
@@ -484,12 +509,12 @@ function renderPortfolioView(canvas) {
         const h = health(pr);
         const pct = Math.round(pr.pct);
         return `
-        <button type="button" onclick="selectProgramme('${p.id}')" class="text-left group bg-white rounded-2xl border ${p.coreExpertise ? 'border-brand-400 ring-1 ring-brand-200' : 'border-slate-200'} hover:border-brand-500 hover:shadow-md p-4 transition flex flex-col justify-between">
+        <button type="button" onclick="selectProgramme('${p.id}')" class="text-left group bg-white rounded-2xl border ${isCore(p) ? 'border-brand-400 ring-1 ring-brand-200' : 'border-slate-200'} hover:border-brand-500 hover:shadow-md p-4 transition flex flex-col justify-between">
           <span class="block w-full">
             <span class="flex items-start justify-between gap-2 mb-2">
               <span class="text-[11px] font-bold text-slate-500">PROG #${p.num}</span>
               <span class="flex items-center gap-1.5">
-                ${p.coreExpertise ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white">★ Core Expertise</span>' : ''}
+                ${isCore(p) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white">★ Core Expertise</span>' : ''}
                 ${ragBadge(h)}
               </span>
             </span>
@@ -659,7 +684,7 @@ function renderGanttView(canvas) {
       ${tile('Forecast (EAC)', fmtM(r.eac, 2), 'text-brand-700')}
     </div>
     <details class="mb-5 text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-      <summary class="cursor-pointer font-semibold text-slate-800">How these numbers are calculated</summary>
+      <summary class="cursor-pointer font-semibold text-slate-800">How these numbers are calculated <button type="button" onclick="event.preventDefault(); openHelp('glossary', 'EVM')" class="ml-2 font-normal text-brand-700 underline">EVM glossary</button></summary>
       <ul class="mt-2 space-y-1 list-disc list-inside">
         <li><strong>BAC</strong> is each workstream's budget. <strong>PV</strong> = BAC × share of the baseline schedule elapsed as of today (${fmtDate(today)}).</li>
         <li><strong>EV</strong> = BAC × % complete (edit % complete in any workstream's details). <strong>AC</strong> is the cost booked so far; progress accrues cost at the workstream's historic cost rate.</li>
@@ -715,7 +740,9 @@ function renderGanttView(canvas) {
 // 5. GOVERNANCE (RAID, change control, e-sign)
 function renderGovernanceView(canvas) {
   const sel = state.ui.prog;
-  const items = state.raid.filter(r => sel === 'all' || r.progId === sel);
+  const scoped = state.raid.filter(r => sel === 'all' || r.progId === sel);
+  const items = scoped.filter(r => (state.ui.raidShowClosed || r.status !== 'Closed') && (!state.ui.raidCell || `${r.prob}-${r.impact}` === state.ui.raidCell))
+    .sort((a, b) => b.prob * b.impact - a.prob * a.impact);
   const cr = state.cr042;
   canvas.innerHTML = `
     <div class="space-y-6">
@@ -742,16 +769,23 @@ function renderGovernanceView(canvas) {
       </div>
 
       <div>
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</h3>
-          <span class="text-[11px] text-slate-600">Probability × Impact (1–5 each)</span>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+            <span>Probability × Impact (1–5 each) · <button type="button" onclick="openHelp('glossary', 'RAID')" class="text-brand-700 underline">What is RAID?</button></span>
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${state.ui.raidShowClosed ? 'checked' : ''} onchange="state.ui.raidShowClosed = this.checked; saveState(); renderView()" class="accent-brand-600" /> Show closed</label>
+            <button type="button" onclick="openRaidForm()" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold">＋ Add item</button>
+          </div>
         </div>
+        <div class="flex flex-col sm:flex-row gap-4">
+        ${raidHeatmap(scoped)}
+        <div class="flex-1 min-w-0">
         <div class="space-y-2.5">
-          ${items.length === 0 ? '<p class="text-xs text-slate-600 italic">No open RAID items for this programme. Switch to "All Programmes" to view the full register.</p>' : items.map(r => {
+          ${items.length === 0 ? '<p class="text-xs text-slate-600 italic">No RAID items match. Clear the cell filter, show closed items, or add one.</p>' : items.map(r => {
             const score = r.prob * r.impact;
             const high = score >= 15;
             return `
-              <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 ${r.status === 'Closed' ? 'bg-slate-50 opacity-70' : 'bg-white'} flex flex-wrap items-center justify-between gap-3">
                 <div class="max-w-2xl">
                   <div class="flex flex-wrap items-center gap-2 mb-1">
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.type === 'Issue' ? 'bg-rose-100 text-rose-800' : r.type === 'Risk' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${esc(r.type)}</span>
@@ -760,11 +794,17 @@ function renderGovernanceView(canvas) {
                   </div>
                   <div class="text-[11px] text-slate-700"><strong>Mitigation:</strong> ${esc(r.mitigation)} • <strong>Owner:</strong> ${esc(r.owner)} • <strong>Status:</strong> ${esc(r.status)}</div>
                 </div>
-                ${r.type === 'Risk'
+                <div class="flex flex-wrap gap-1.5">
+                ${r.type === 'Risk' && r.status !== 'Closed'
                   ? `<button type="button" onclick="promoteRisk('${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Promote Risk → Issue</button>`
                   : ''}
+                  <button type="button" onclick="openRaidForm('${r.id}')" aria-label="Edit ${r.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold">Edit</button>
+                  <button type="button" onclick="toggleRaidClosed('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold">${r.status === 'Closed' ? 'Reopen' : 'Close'}</button>
+                </div>
               </div>`;
           }).join('')}
+        </div>
+        </div>
         </div>
       </div>
     </div>`;
@@ -919,7 +959,7 @@ function addComment(e, taskId) {
   const text = input.value.trim().slice(0, 500);
   if (!text) return;
   const t = state.tasks.find(x => x.id === taskId);
-  t.comments.push({ author: 'You (Programme Director)', ts: Date.now(), text });
+  t.comments.push({ author: `You (${ROLES[currentRole()].label})`, ts: Date.now(), text });
   saveState();
   openTaskDrawer(taskId, true);
   document.getElementById('newCommentInput').focus();
@@ -1017,12 +1057,12 @@ function runAIPrompt(type) {
     const p3 = progRollup('p3'), p2 = progRollup('p2');
     const top = openRaid().filter(r => r.progId === 'p2' || r.progId === 'p3').sort((a, b) => b.prob * b.impact - a.prob * a.impact);
     html = `<div class="bg-white rounded-xl border border-slate-200 p-3 text-xs text-slate-700 space-y-1.5">
-      <div class="font-bold text-slate-900">Risk summary: Turkey integration & new plants</div>
-      <p>• <strong>Turkey integration:</strong> CPI ${fmtIdx(p3.cpi)}, SPI ${fmtIdx(p3.spi)}, ${p3.overdue} overdue workstream(s) → ${health(p3)}.</p>
+      <div class="font-bold text-slate-900">Risk summary: M&A & carve-out studies and new plants</div>
+      <p>• <strong>M&A & carve-out studies:</strong> CPI ${fmtIdx(p3.cpi)}, SPI ${fmtIdx(p3.spi)}, ${p3.overdue} overdue workstream(s) → ${health(p3)}.</p>
       <p>• <strong>New plants:</strong> CPI ${fmtIdx(p2.cpi)}, SPI ${fmtIdx(p2.spi)} → ${health(p2)}.</p>
       ${top.slice(0, 3).map(r => `<p>• ${r.id} (score ${r.prob * r.impact}): ${esc(r.title)}</p>`).join('')}
     </div>`;
-    logText = 'Assistant: risk summary for Turkey integration and new plants.';
+    logText = 'Assistant: risk summary for M&A studies and new plants.';
   } else if (type === 'erp') {
     const r = progRollup('p1');
     html = hitlCard(id, `ERP CPI ${fmtIdx(r.cpi)} (EAC ${fmtM(r.eac, 2)} vs BAC ${fmtM(r.bac, 2)}):`,
@@ -1059,7 +1099,7 @@ function handleCustomAI(e) {
       <div class="font-bold text-brand-700 mb-1">You asked: "${esc(q)}"</div>
       ${hits.length
         ? `<p class="mb-1">Closest matching workstreams (keyword match):</p>${hits.map(({ t }) => `<p>• <button type="button" class="underline text-left" onclick="openTaskDrawer('${t.id}')">${t.id}: ${esc(t.title)}</button> — ${esc(t.status)}, ${t.pct}%</p>`).join('')}`
-        : '<p>No matching workstreams. This demo assistant is scripted and only searches the demo data; try "ERP", "NIS2" or "Turkey".</p>'}
+        : '<p>No matching workstreams. This demo assistant is scripted and only searches the demo data; try "ERP", "NIS2" or "carve-out".</p>'}
     </div>`);
   logAudit(`Assistant query: "${q.slice(0, 40)}"`);
   saveState();
@@ -1085,7 +1125,7 @@ function renderSearchResults(q) {
   const box = document.getElementById('globalSearchResults');
   const term = (q || '').toLowerCase();
   const pname = t => programmes.find(p => p.id === t.progId).short;
-  const matchedTasks = liveTasks().filter(t => (t.title + ' ' + pname(t) + ' ' + t.compliance + ' ' + t.id).toLowerCase().includes(term)).slice(0, 8);
+  const matchedTasks = liveTasks().filter(t => (t.title + ' ' + pname(t) + ' ' + t.compliance + ' ' + t.owner + ' ' + t.id).toLowerCase().includes(term)).slice(0, 8);
   const matchedRaid = state.raid.filter(r => (r.title + ' ' + r.id).toLowerCase().includes(term)).slice(0, 4);
   box.innerHTML = [
     ...matchedTasks.map(t => `<li><button type="button" onclick="closeModal('searchModal'); selectProgramme('${t.progId}'); switchView('list'); openTaskDrawer('${t.id}')" class="w-full text-left p-2 rounded-lg hover:bg-slate-100 focus:bg-slate-100 flex justify-between gap-2"><span><span aria-hidden="true">📋</span> <strong>${t.id}</strong> ${esc(t.title)}</span><span class="text-[10px] text-slate-600 shrink-0">${esc(pname(t))}</span></button></li>`),
@@ -1107,7 +1147,7 @@ function simulateImport(source) {
 // ==================== FULL-SCREEN MODE ====================
 function toggleFullScreenDemo() {
   isFullScreen = !isFullScreen;
-  ['heroSection', 'roadmapSection', 'complianceSection'].forEach(id => document.getElementById(id).classList.toggle('hidden', isFullScreen));
+  ['heroSection', 'methodSection', 'complianceSection'].forEach(id => document.getElementById(id).classList.toggle('hidden', isFullScreen));
   document.getElementById('showcaseNav').classList.toggle('lg:flex', !isFullScreen);
   document.getElementById('demoModeLabel').textContent = isFullScreen ? 'Exit Demo Mode' : 'Full-Screen Demo';
   document.getElementById('demoModeBtn').setAttribute('aria-pressed', String(isFullScreen));
@@ -1116,8 +1156,9 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal'];
 const dialogReturn = {};
+const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
 const isOpen = id => !document.getElementById(id).classList.contains('hidden');
 
@@ -1125,6 +1166,8 @@ function openModal(id) {
   const el = document.getElementById(id);
   if (!isOpen(id)) dialogReturn[id] = document.activeElement;
   el.classList.remove('hidden');
+  const at = dialogStack.indexOf(id); if (at >= 0) dialogStack.splice(at, 1);
+  dialogStack.push(id);
   if (id === 'searchModal') { const i = document.getElementById('globalSearchInput'); i.value = ''; renderSearchResults(''); }
   if (id === 'inboxDrawer' && !state.inboxRead) { state.inboxRead = true; saveState(); renderInboxBadge(); }
   if (id === 'importModal') document.getElementById('importDryRunBox').classList.add('hidden');
@@ -1136,6 +1179,7 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el.classList.contains('hidden')) return;
   el.classList.add('hidden');
+  const at = dialogStack.indexOf(id); if (at >= 0) dialogStack.splice(at, 1);
   const back = dialogReturn[id];
   if (back && document.body.contains(back) && back.offsetParent !== null) back.focus();
   else document.getElementById('viewCanvas').focus(); // opener was re-rendered: land on the current view
@@ -1143,7 +1187,7 @@ function closeModal(id) {
 const openDrawer = openModal;
 const closeDrawer = closeModal;
 
-function topDialog() { return [...DIALOGS].reverse().find(isOpen); }
+function topDialog() { return [...dialogStack].reverse().find(isOpen) || [...DIALOGS].reverse().find(isOpen); }
 
 DIALOGS.forEach(id => {
   const el = document.getElementById(id);
@@ -1202,7 +1246,7 @@ const tourSteps = [
     text: 'StrataPM simulates a portfolio of nine transformation programmes. Everything here is clickable, and all data is illustrative.',
     before: () => { if (aiPanelOpen()) toggleAI(); } },
   { el: '#programmeSidebarList', title: 'One portfolio, nine programmes',
-    text: 'Each programme carries its own RAG status, budget and stage gate. The roll-up above them is what a steering committee sees.',
+    text: 'Each programme carries its own RAG status, budget and stage gate. The roll-up above them is what a steering committee sees. Pick which one is your ★ core programme in the sidebar footer.',
     before: () => { selectProgramme('all'); switchView('portfolio'); } },
   { el: '#viewCanvas', title: 'Portfolio roll-up',
     text: 'Budget, health and stage gates across the whole portfolio in one view, the conversation I used to rebuild from spreadsheets every month.',
@@ -1213,14 +1257,17 @@ const tourSteps = [
   { el: '#viewCanvas', title: 'Risks that escalate, gates that get signed',
     text: 'The RAID register lets a risk be promoted to an issue, and stage gates need a recorded e-signature before work moves on.',
     before: () => switchView('governance') },
-  { el: '#viewCanvas', title: '★ Digital Workplace: my home turf',
-    text: 'M365 migration, Intune, Autopilot and Copilot adoption, the kind of programme I led for 11,000 devices. Try dragging a card.',
-    before: () => { selectProgramme('p9'); switchView('kanban'); } },
+  { el: '#viewCanvas',
+    title: () => coreProg().id === 'p9' ? '★ Digital Workplace: my home turf' : `★ ${coreProg().short}: the core programme`,
+    text: () => coreProg().id === 'p9'
+      ? 'M365 migration, Intune, Autopilot and Copilot adoption, the kind of programme I led for 11,000 devices. Try dragging a card.'
+      : 'The programme marked as core expertise. You can switch it in the sidebar footer. Try dragging a card.',
+    before: () => { selectProgramme(coreProg().id); switchView('kanban'); } },
   { el: '#aiPanel', title: 'AI with a human in the loop',
     text: 'The assistant drafts status reports and flags risks, but asks for approval before it changes anything.',
     before: () => { if (!aiPanelOpen()) toggleAI(); } },
   { el: '#aboutBtn', title: 'Who built this',
-    text: 'Read the story behind StrataPM, or get in touch. Thanks for taking the tour!',
+    text: 'Read the story behind StrataPM, or get in touch. New to an acronym or a role? The Help button next to it has a glossary and step-by-step guides. Thanks for taking the tour!',
     before: () => { if (aiPanelOpen()) toggleAI(); selectProgramme('all'); switchView('portfolio'); } },
 ];
 
@@ -1247,8 +1294,8 @@ function showTourStep() {
   const s = tourSteps[tourIndex];
   if (s.before) s.before();
   document.getElementById('tourStepLabel').textContent = `Step ${tourIndex + 1} of ${tourSteps.length} · ~60 sec`;
-  document.getElementById('tourTitle').textContent = s.title;
-  document.getElementById('tourText').textContent = s.text;
+  document.getElementById('tourTitle').textContent = typeof s.title === 'function' ? s.title() : s.title;
+  document.getElementById('tourText').textContent = typeof s.text === 'function' ? s.text() : s.text;
   document.getElementById('tourProgressFill').style.width = `${((tourIndex + 1) / tourSteps.length) * 100}%`;
   document.getElementById('tourBack').style.visibility = tourIndex === 0 ? 'hidden' : 'visible';
   document.getElementById('tourNext').textContent = tourIndex === tourSteps.length - 1 ? 'Finish' : 'Next →';
@@ -1294,6 +1341,682 @@ window.addEventListener('scroll', () => { if (tourActive) requestAnimationFrame(
   document.body.appendChild(n);
 })();
 // ==================== ABOUT-PANEL END ====================
+
+// ==================== HELP-PANEL START: glossary + role guides ====================
+// Every abbreviation that appears in the demo, grouped by category. `full` is the expansion,
+// `def` a plain-English definition, `where` (optional) where to see it in StrataPM.
+const GLOSSARY_CATS = {
+  evm: 'Performance & EVM',
+  gov: 'Governance & delivery',
+  sys: 'Business systems',
+  sec: 'Security, risk & compliance',
+  esg: 'ESG & sustainability',
+  org: 'Finance, regions & roles'
+};
+const GLOSSARY = [
+  // Performance & EVM
+  { t: 'EVM', full: 'Earned Value Management', cat: 'evm', def: 'A way of measuring project performance by comparing the value of work actually completed with the plan and with what it cost. It answers "are we on time and on budget?" with numbers rather than opinion.', where: 'Gantt & EVM tab' },
+  { t: 'BAC', full: 'Budget at Completion', cat: 'evm', def: 'The total approved budget for a workstream, programme or portfolio. In StrataPM it is the budget of each workstream, summed upwards.', where: 'Task details, Portfolio tiles' },
+  { t: 'PV', full: 'Planned Value', cat: 'evm', def: 'The budgeted value of the work that should have been done by today, according to the baseline schedule. PV = BAC × share of the baseline period elapsed.', where: 'Gantt & EVM tab, task details' },
+  { t: 'EV', full: 'Earned Value', cat: 'evm', def: 'The budgeted value of the work actually completed. EV = BAC × % complete. Moving the % complete slider changes it.', where: 'Gantt & EVM tab, task details' },
+  { t: 'AC', full: 'Actual Cost', cat: 'evm', def: 'What has actually been spent on the work done so far. In the demo, progress accrues cost at each workstream\'s historic cost rate.', where: 'Gantt & EVM tab, task details' },
+  { t: 'CPI', full: 'Cost Performance Index', cat: 'evm', def: 'EV ÷ AC. Above 1.00 means you get more than €1 of work for every €1 spent (under budget); below 1.00 means over budget. StrataPM flags below 0.95 as At Risk and below 0.85 as Off Track.', where: 'Portfolio cards, Gantt & EVM tab' },
+  { t: 'SPI', full: 'Schedule Performance Index', cat: 'evm', def: 'EV ÷ PV. Above 1.00 means ahead of schedule, below 1.00 means behind. Same thresholds as CPI: below 0.95 is At Risk, below 0.85 is Off Track.', where: 'Portfolio cards, Gantt & EVM tab' },
+  { t: 'EAC', full: 'Estimate at Completion', cat: 'evm', def: 'The forecast total cost if current cost efficiency continues. StrataPM uses EAC = BAC ÷ CPI. If EAC is higher than BAC, the programme is heading for an overspend.', where: 'Portfolio tile, Gantt & EVM tab' },
+  { t: 'RAG', full: 'Red / Amber / Green', cat: 'evm', def: 'Traffic-light status used in status reports. Here it is shown as On Track (green ✓), At Risk (amber ▲) and Off Track (red ✕), always with an icon and text, never colour alone.', where: 'Sidebar dots, programme cards' },
+  { t: 'KPI', full: 'Key Performance Indicator', cat: 'evm', def: 'A measurable value that shows whether an objective is being met, for example CPI, SPI, open high risks or adoption rate.' },
+  { t: 'Baseline', full: 'Approved plan snapshot', cat: 'evm', def: 'The approved version of scope, schedule and budget that progress is measured against. A signed change request can create a new baseline (v2) without losing the original (v1).', where: 'Gantt & EVM → "Compare against"' },
+  { t: 'Forecast', full: 'Expected finish date', cat: 'evm', def: 'Where the work is now expected to finish. The gap between forecast and baseline is the slip, shown as "+Nd" on the Gantt.', where: 'Gantt & EVM tab' },
+
+  // Governance & delivery
+  { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
+  { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
+  { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
+  { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
+  { t: 'SteerCo', full: 'Steering Committee', cat: 'gov', def: 'The senior group that sponsors a programme, takes escalated decisions and reviews status, usually monthly.' },
+  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue.', where: 'Context bar, programme cards' },
+  { t: 'AI agent', full: 'AI model working on a task', cat: 'gov', def: 'An AI model given data and a goal, such as "find the programmes that need recovery plans". In StrataPM it only advises: a person accepts or discards its analysis, and that decision is logged.', where: 'Sidebar → Connect AI agent' },
+  { t: 'API key', full: 'Application Programming Interface key', cat: 'sys', def: 'A secret that lets software call a paid service. In StrataPM you can paste your own Anthropic key to run an analysis; it is sent only to Anthropic and never stored.', where: 'Connect AI agent' },
+  { t: 'HITL', full: 'Human-in-the-Loop', cat: 'gov', def: 'A design rule that an automated or AI system proposes actions but a named person must approve them, and the decision is logged.', where: 'Assistant panel' },
+  { t: 'WIP', full: 'Work in Progress (limit)', cat: 'gov', def: 'The maximum number of items allowed in a Kanban column at once. Going over it (▲) signals a bottleneck: finish work before starting more.', where: 'Kanban tab' },
+  { t: 'Kanban', full: 'Visual flow board', cat: 'gov', def: 'A board with columns for each stage of work (Backlog → In Progress → In Review / Gate → Done). Cards move right as work progresses.', where: 'Kanban tab' },
+  { t: 'Gantt', full: 'Gantt chart', cat: 'gov', def: 'A timeline with one bar per piece of work. StrataPM shows the baseline bar (thin, grey) above the forecast bar (thick), so slippage is visible at a glance.', where: 'Gantt & EVM tab' },
+  { t: 'WBS', full: 'Work Breakdown Structure', cat: 'gov', def: 'A hierarchical breakdown of all the work in a project into manageable pieces. Mentioned as an import source for MS Project files.', where: 'Importer' },
+  { t: 'UAT', full: 'User Acceptance Testing', cat: 'gov', def: 'Testing by business users to confirm a solution works for them before go-live.', where: 'Task subtasks' },
+  { t: 'Cutover', full: 'Switch to the new system', cat: 'gov', def: 'The planned, time-boxed move from the old system to the new one, run from a step-by-step runbook with a go/no-go decision.', where: 'Task subtasks' },
+  { t: 'Hypercare', full: 'Intensive post-go-live support', cat: 'gov', def: 'A period after go-live with extra support staff and fast fixes, before handover to normal operations.', where: 'Task subtasks' },
+  { t: 'SOP', full: 'Standard Operating Procedure', cat: 'gov', def: 'A documented, repeatable way of doing a task.' },
+  { t: 'SLA', full: 'Service Level Agreement', cat: 'gov', def: 'An agreed, measurable level of service, such as response or resolution time.' },
+  { t: 'Purview', full: 'Microsoft Purview', cat: 'sec', def: 'Microsoft\'s data governance and compliance suite: sensitivity labels, retention and data loss prevention for M365.', where: 'Digital Workplace programme' },
+  { t: 'ADKAR', full: 'Awareness, Desire, Knowledge, Ability, Reinforcement', cat: 'gov', def: 'A change management model describing the five steps people go through to adopt a change.', where: 'Digital Workplace programme' },
+  { t: 'Autopilot / Intune', full: 'Windows Autopilot and Microsoft Intune', cat: 'sys', def: 'Microsoft tools to set up new laptops straight from the box (Autopilot) and manage devices and apps centrally (Intune).', where: 'Digital Workplace programme' },
+  { t: 'Copilot', full: 'Microsoft 365 Copilot', cat: 'sys', def: 'The generative AI assistant built into Microsoft 365 apps; rolled out with licences, training and usage tracking.', where: 'Digital Workplace programme' },
+  { t: 'ITIL', full: 'IT Infrastructure Library', cat: 'gov', def: 'A widely used framework of IT service management practices (incident, change, problem, service desk).' },
+  { t: 'ITSM', full: 'IT Service Management', cat: 'gov', def: 'How IT services are designed, delivered and supported, usually through a service desk tool.' },
+  { t: 'M&A', full: 'Mergers & Acquisitions', cat: 'gov', def: 'Buying, selling or combining companies. Programme 3 runs the IT side of acquisition and carve-out studies.' },
+  { t: 'TSA', full: 'Transition Services Agreement', cat: 'gov', def: 'After a sale, the seller keeps running some IT or business services for the buyer for an agreed period and fee, until the buyer can stand alone.', where: 'M&A & Carve-outs programme' },
+  { t: 'Day 1', full: 'Deal closing day', cat: 'gov', def: 'The first day a sold or acquired business operates under new ownership. Day-1 readiness means the essential systems, access and reporting work from that morning.', where: 'M&A & Carve-outs programme' },
+  { t: 'PMI', full: 'Post-Merger Integration', cat: 'gov', def: 'Bringing an acquired company\'s people, processes and systems into the group, usually run from a standard playbook.', where: 'M&A & Carve-outs programme' },
+  { t: 'Carve-out', full: 'Separating part of a business', cat: 'gov', def: 'Preparing a business unit to be sold or run standalone, including separating its IT, data and reporting.', where: 'Cost & Sale Readiness programme' },
+  { t: 'VDR', full: 'Virtual Data Room', cat: 'gov', def: 'A secure online repository where buyers review documents during a sale or acquisition.' },
+  { t: 'SSC', full: 'Shared Services Centre', cat: 'gov', def: 'A central hub that performs common functions (finance, IT, HR) for many entities.' },
+  { t: 'FinOps', full: 'Cloud Financial Operations', cat: 'gov', def: 'The practice of managing and optimising cloud spend jointly across finance, engineering and business.' },
+  { t: 'E-sign', full: 'Electronic signature', cat: 'gov', def: 'A recorded approval tied to a person, a meaning ("Approved", "Reviewed") and a timestamp. In the demo it is simulated and stored only in your browser.', where: 'RAID & E-Sign tab' },
+
+  // Business systems
+  { t: 'ERP', full: 'Enterprise Resource Planning', cat: 'sys', def: 'The core business system for finance, purchasing, manufacturing and logistics.' },
+  { t: 'SAP ECC', full: 'SAP ERP Central Component', cat: 'sys', def: 'SAP\'s previous-generation ERP, being replaced by S/4HANA.' },
+  { t: 'S/4HANA', full: 'SAP Business Suite 4 SAP HANA', cat: 'sys', def: 'SAP\'s current ERP running on its in-memory HANA database.' },
+  { t: 'O2C / P2P / R2R', full: 'Order-to-Cash, Procure-to-Pay, Record-to-Report', cat: 'sys', def: 'End-to-end process areas covered by an ERP template: selling and collecting cash, buying and paying suppliers, and closing the books.' },
+  { t: 'CRM', full: 'Customer Relationship Management', cat: 'sys', def: 'The system for sales pipeline, customers and quotes (Salesforce in the demo).' },
+  { t: 'S&OP', full: 'Sales & Operations Planning', cat: 'sys', def: 'A monthly process that balances demand forecasts with supply and production capacity.' },
+  { t: 'BOM', full: 'Bill of Materials', cat: 'sys', def: 'The list of raw materials and components needed to make a product.' },
+  { t: 'MDM', full: 'Master Data Management', cat: 'sys', def: 'Keeping core records (materials, customers, vendors) consistent and correct across systems.' },
+  { t: 'DAMA', full: 'Data Management Association', cat: 'sys', def: 'Professional body whose DMBOK framework is a common reference for data governance.' },
+  { t: 'MES', full: 'Manufacturing Execution System', cat: 'sys', def: 'Shop-floor software that tracks production orders, machines and output in real time.' },
+  { t: 'LIMS', full: 'Laboratory Information Management System', cat: 'sys', def: 'Software that manages lab samples, quality tests and results.' },
+  { t: 'IT/OT', full: 'Information Technology / Operational Technology', cat: 'sys', def: 'IT is office systems and data; OT is the systems that control physical plant equipment. Separating them limits cyber risk to production.' },
+  { t: 'IoT', full: 'Internet of Things', cat: 'sys', def: 'Connected sensors and devices that send data, e.g. wear sensors on equipment.' },
+  { t: 'BI', full: 'Business Intelligence', cat: 'sys', def: 'Reporting and dashboards for decision making (Power BI in the demo).' },
+  { t: 'API', full: 'Application Programming Interface', cat: 'sys', def: 'A defined way for systems to exchange data, e.g. keeping SAP and Salesforce in sync.' },
+  { t: 'M365', full: 'Microsoft 365', cat: 'sys', def: 'Microsoft\'s cloud productivity suite: Outlook, Teams, SharePoint, OneDrive, Office apps and Copilot.' },
+  { t: 'Entra ID', full: 'Microsoft Entra ID (formerly Azure AD)', cat: 'sys', def: 'Microsoft\'s cloud identity service that controls sign-in and access.' },
+  { t: 'SSO', full: 'Single Sign-On', cat: 'sys', def: 'One login gives access to many applications.' },
+  { t: 'EHS', full: 'Environment, Health & Safety', cat: 'sys', def: 'The function (and platform) that manages workplace safety, incidents and environmental compliance.' },
+  { t: 'AP', full: 'Accounts Payable', cat: 'sys', def: 'The finance team and process that pays supplier invoices.' },
+  { t: 'CSV', full: 'Comma-Separated Values', cat: 'sys', def: 'A simple spreadsheet export format used for imports.', where: 'Importer' },
+  { t: '.mpp', full: 'Microsoft Project file', cat: 'sys', def: 'The native file format of Microsoft Project schedules.', where: 'Importer' },
+
+  // Security, risk & compliance
+  { t: 'ISO 27001', full: 'Information security management standard', cat: 'sec', def: 'International standard for an information security management system (ISMS).' },
+  { t: 'NIST', full: 'US National Institute of Standards and Technology', cat: 'sec', def: 'Publishes the widely used NIST Cybersecurity Framework.' },
+  { t: 'NIS2', full: 'EU Network and Information Security Directive 2', cat: 'sec', def: 'EU law setting cybersecurity and incident-reporting duties for essential and important entities.' },
+  { t: 'IEC 62443', full: 'Industrial cybersecurity standard', cat: 'sec', def: 'Series of standards for securing industrial automation and control (OT) systems.' },
+  { t: 'MFA', full: 'Multi-Factor Authentication', cat: 'sec', def: 'Signing in with two or more proofs, e.g. password plus phone app.' },
+  { t: 'PAM', full: 'Privileged Access Management', cat: 'sec', def: 'Controls and monitoring for admin-level accounts.' },
+  { t: 'Zero Trust', full: 'Security model', cat: 'sec', def: '"Never trust, always verify": every access request is checked, wherever it comes from.' },
+  { t: 'EDR / XDR', full: 'Endpoint / Extended Detection and Response', cat: 'sec', def: 'Tools that detect and respond to threats on devices (EDR) or across devices, email, identity and network (XDR).' },
+  { t: 'SOC', full: 'Security Operations Centre', cat: 'sec', def: 'The team that monitors and responds to security alerts around the clock. Not to be confused with SOC 2.' },
+  { t: 'MDR', full: 'Managed Detection and Response', cat: 'sec', def: 'An outsourced service that runs threat detection and response for you.' },
+  { t: 'DRP / BCP', full: 'Disaster Recovery Plan / Business Continuity Plan', cat: 'sec', def: 'How IT systems are restored after an outage (DRP) and how the business keeps operating meanwhile (BCP).' },
+  { t: 'SOC 2', full: 'System and Organization Controls 2', cat: 'sec', def: 'An independent audit report on a service provider\'s security, availability and confidentiality controls.' },
+  { t: 'GDPR', full: 'General Data Protection Regulation', cat: 'sec', def: 'EU law on the protection of personal data.' },
+  { t: 'SOX', full: 'Sarbanes-Oxley Act', cat: 'sec', def: 'US law requiring controls over financial reporting.' },
+  { t: 'IFRS', full: 'International Financial Reporting Standards', cat: 'sec', def: 'Accounting standards used in most countries outside the US.' },
+  { t: 'US GAAP', full: 'US Generally Accepted Accounting Principles', cat: 'sec', def: 'The accounting standards used in the United States.' },
+  { t: 'Big-4', full: 'The four largest audit firms', cat: 'sec', def: 'Shorthand for an external statutory audit by one of the four largest accounting networks.' },
+  { t: 'EU AI Act', full: 'EU Artificial Intelligence Act', cat: 'sec', def: 'EU regulation that classifies AI systems by risk and requires human oversight, transparency and logging for higher-risk uses.' },
+  { t: '21 CFR Part 11', full: 'US FDA electronic records rule', cat: 'sec', def: 'US rule defining when electronic records and signatures are trustworthy (identity, meaning, timestamp, audit trail).' },
+  { t: 'eIDAS', full: 'EU electronic identification and trust services regulation', cat: 'sec', def: 'EU rules that give electronic signatures legal standing.' },
+  { t: 'WCAG', full: 'Web Content Accessibility Guidelines', cat: 'sec', def: 'The standard for accessible web content. 2.2 AA is the usual target level.' },
+  { t: 'ISO 9001', full: 'Quality management standard', cat: 'sec', def: 'International standard for quality management systems.' },
+  { t: 'ISO 17025', full: 'Testing laboratory standard', cat: 'sec', def: 'Requirements for the competence of testing and calibration laboratories.' },
+  { t: 'ISO 45001', full: 'Occupational health & safety standard', cat: 'sec', def: 'International standard for health and safety management systems.' },
+
+  // ESG
+  { t: 'ESG', full: 'Environmental, Social and Governance', cat: 'esg', def: 'Non-financial performance areas that investors and regulators increasingly require companies to report.' },
+  { t: 'CSRD', full: 'Corporate Sustainability Reporting Directive', cat: 'esg', def: 'EU law requiring detailed, audited sustainability reporting.' },
+  { t: 'GHG Protocol', full: 'Greenhouse Gas Protocol', cat: 'esg', def: 'The standard method for measuring and reporting greenhouse gas emissions.' },
+  { t: 'Scope 1 / 2 / 3', full: 'Emission scopes', cat: 'esg', def: 'Scope 1: direct emissions from your own operations. Scope 2: from purchased energy. Scope 3: everything else in the value chain, such as suppliers and product use.' },
+  { t: 'PCF', full: 'Product Carbon Footprint', cat: 'esg', def: 'The total emissions linked to one product over its life cycle.' },
+  { t: 'ISO 14067', full: 'Carbon footprint of products standard', cat: 'esg', def: 'International standard for quantifying a product\'s carbon footprint.' },
+  { t: 'ISO 50001', full: 'Energy management standard', cat: 'esg', def: 'International standard for energy management systems.' },
+
+  // Finance, regions & roles
+  { t: 'CIO', full: 'Chief Information Officer', cat: 'org', def: 'The executive accountable for IT.' },
+  { t: 'CFO', full: 'Chief Financial Officer', cat: 'org', def: 'The executive accountable for finance; often an approver on change requests.' },
+  { t: 'EMEA', full: 'Europe, Middle East and Africa', cat: 'org', def: 'Regional grouping.' },
+  { t: 'APAC', full: 'Asia-Pacific', cat: 'org', def: 'Regional grouping.' },
+  { t: 'KSA', full: 'Kingdom of Saudi Arabia', cat: 'org', def: 'Country abbreviation used for the Saudi plant.' },
+  { t: 'CET', full: 'Central European Time', cat: 'org', def: 'Time zone used for the inbox quiet hours.' },
+  { t: 'FX', full: 'Foreign Exchange', cat: 'org', def: 'Currency conversion. "FX locking" fixes the rate used for a budget.' },
+  { t: 'EUR / USD / INR / SAR / TRY', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar, Indian rupee, Saudi riyal and Turkish lira. Budgets in the demo are in EUR (€M = millions of euros).' },
+  { t: 'GST', full: 'Goods and Services Tax (India)', cat: 'org', def: 'India\'s indirect tax; larger businesses must issue e-invoices through a government portal.' },
+  { t: 'ZATCA', full: 'Zakat, Tax and Customs Authority (Saudi Arabia)', cat: 'org', def: 'The Saudi authority that runs the mandatory e-invoicing (FATOORA) programme.' },
+];
+
+// How each role uses the tool. Steps with `go` get a "Show me" button that closes Help and opens that view.
+const showMe = fn => () => { closeModal('helpModal'); fn(); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+const ROLE_GUIDES = [
+  {
+    id: 'visitor', icon: '👋', name: 'First-time visitor',
+    who: 'You are a hiring manager, peer or recruiter with five minutes. You want to see how the author thinks about running a transformation portfolio.',
+    goal: 'Get the story in under five minutes.',
+    steps: [
+      { text: 'Take the <strong>60-second tour</strong>. It walks through every main screen and changes the view for you.', go: () => { closeModal('helpModal'); startTour(); }, label: 'Start tour' },
+      { text: 'Open the <strong>★ core programme</strong> (Digital Workplace by default). It is the programme closest to the author\'s real experience; you can switch which programme is core in the sidebar footer.', go: showMe(() => { selectProgramme(coreProg().id); switchView('list'); }) },
+      { text: 'Click anything. Drag a Kanban card, move a % complete slider, sign the change request. Nothing breaks, and <strong>Reset demo</strong> puts everything back.' },
+      { text: 'Read <strong>About this demo</strong> for the case study behind the tool.', go: () => { closeModal('helpModal'); openModal('aboutModal'); }, label: 'Open About' }
+    ]
+  },
+  {
+    id: 'exec', icon: '🏛️', name: 'Executive sponsor / SteerCo',
+    who: 'You sponsor the portfolio or sit on the Steering Committee. You need the overall picture, the exceptions, and the decisions waiting for you.',
+    goal: 'Know in two minutes what is off track, why, and what you must decide.',
+    steps: [
+      { text: 'Start on <strong>All Programmes → Portfolio</strong>. The five tiles give total budget and forecast (EAC), portfolio CPI/SPI, completed and overdue workstreams, open high risks and pending signatures.', go: showMe(() => { selectProgramme('all'); switchView('portfolio'); }) },
+      { text: 'Scan the programme cards for <strong>At Risk ▲</strong> or <strong>Off Track ✕</strong>. Health is calculated, not self-reported: below 0.95 CPI or SPI, or an overdue critical workstream, makes a programme At Risk.' },
+      { text: 'Click a flagged card to drill in, then open <strong>Gantt &amp; EVM</strong> to see whether the problem is cost (CPI) or time (SPI), and how many days it is slipping.', go: showMe(() => { selectProgramme('p1'); switchView('gantt'); }) },
+      { text: 'Open <strong>✨ Assistant</strong> and choose <em>Summarise risks</em> for a briefing built from live data. Anything the assistant proposes waits for a human Approve or Reject.', go: showMe(() => { if (document.getElementById('aiPanel').classList.contains('hidden')) toggleAI(); }) },
+      { text: 'Open <strong>📄 Steering pack</strong> for a one-page report of the portfolio or any programme, with the decisions needed. Print it or save it as a PDF.', go: () => { closeModal('helpModal'); openPack('all'); }, label: 'Open steering pack' },
+      { text: 'Check <strong>RAID &amp; E-Sign</strong> for change requests awaiting your board, and items scored 15+ that need a decision.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) }
+    ]
+  },
+  {
+    id: 'director', icon: '🎯', name: 'Programme director',
+    who: 'You own one or more programmes end to end. This is the role the demo signs you in as (see the sidebar footer).',
+    goal: 'Keep your programme on baseline, escalate early and get changes approved properly.',
+    steps: [
+      { text: 'Pick your programme in the sidebar. The context bar shows its RAG status, current stage gate and budget.', go: showMe(() => { selectProgramme('p1'); switchView('list'); }) },
+      { text: 'In <strong>List / Grid</strong>, sort out the red dates: overdue workstreams show <strong>▲ Nd overdue</strong>. Open one to read the owner\'s latest comment and reply with an @mention.' },
+      { text: 'In <strong>Gantt &amp; EVM</strong>, compare the grey baseline bar with the forecast bar. The KPI tiles show your PV, EV, AC, CPI, SPI and EAC.', go: showMe(() => { selectProgramme('p1'); switchView('gantt'); }) },
+      { text: 'In <strong>RAID &amp; E-Sign</strong>, promote a risk that has materialised with <strong>Promote Risk → Issue</strong>. It becomes an active, escalated issue and is logged.', go: showMe(() => { selectProgramme('p1'); switchView('governance'); }) },
+      { text: 'Approve <strong>CR-042</strong> with <strong>Approve &amp; E-Sign</strong>. Signing creates <strong>Baseline v2</strong>, which you can then select under "Compare against" in Gantt &amp; EVM, while v1 stays for audit.' },
+      { text: 'Check <strong>📥 Inbox</strong> for mentions and milestones, and use the Assistant\'s approval cards to escalate RISK-02 to the SteerCo.' }
+    ]
+  },
+  {
+    id: 'pmo', icon: '🧭', name: 'PMO lead / analyst',
+    who: 'You run the governance rhythm: standards, reporting, RAID hygiene and stage gates across every programme.',
+    goal: 'Keep the data trustworthy so the roll-up tells the truth.',
+    steps: [
+      { text: 'Use <strong>Portfolio</strong> as your weekly health check. Every number is calculated from workstream data, so a wrong number means wrong data underneath.', go: showMe(() => { selectProgramme('all'); switchView('portfolio'); }) },
+      { text: 'Use <strong>Kanban</strong> to spot bottlenecks. A column over its <strong>WIP</strong> limit turns red with ▲. Too much "In Review / Gate" usually means approvals are stuck.', go: showMe(() => { selectProgramme('all'); switchView('kanban'); }) },
+      { text: 'Review the <strong>RAID register</strong>. Scores are probability × impact (1–5 each); 15+ is high and counts on the portfolio tile. Check every item has an owner and a mitigation.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) },
+      { text: 'Press <kbd class="px-1 rounded bg-slate-100 border">Ctrl/⌘ K</kbd> to find any workstream, RAID item or owner across all programmes.', go: () => { closeModal('helpModal'); openModal('searchModal'); }, label: 'Open search' },
+      { text: 'Use <strong>🤖 Connect AI agent</strong> for a deeper review: pick a programme and an analysis (health check, recovery plan, RAID review, forecast), then run it with your own Claude API key or copy the prompt and data into any AI agent.', go: () => { closeModal('helpModal'); openAgent(); }, label: 'Open AI agent connect' },
+  { text: 'Read the <strong>audit log</strong> at the bottom of the Assistant panel. Every status change, signature and approval is recorded with a time.' },
+      { text: 'Mistakes are recoverable: deleted workstreams go to <strong>🗑️ Trash</strong> for 30 days. The <strong>⚡ Importer</strong> shows the planned dry-run import from MS Project, Jira, Asana or Excel.' }
+    ]
+  },
+  {
+    id: 'owner', icon: '🛠️', name: 'Workstream owner',
+    who: 'You deliver one or more workstreams (for example D. Kovac owns several Digital Workplace items). You update progress; the PMO and directors read it.',
+    goal: 'Keep your status, progress and blockers current in under five minutes a week.',
+    steps: [
+      { text: 'Find your work: press <kbd class="px-1 rounded bg-slate-100 border">Ctrl/⌘ K</kbd> and type your name or the workstream ID (e.g. STR-1xx).', go: () => { closeModal('helpModal'); openModal('searchModal'); }, label: 'Open search' },
+      { text: 'Open a workstream and drag <strong>% complete</strong>. This changes earned value (EV) and every KPI above it, so be honest: "90% done" for three weeks shows up as a falling SPI.' },
+      { text: 'Tick the <strong>stage-gate checklist</strong> (sign-off, UAT, cutover readiness) as each is done.' },
+      { text: 'Move the status by clicking the status pill in List view, dragging the card in Kanban, or focusing a card and pressing <kbd class="px-1 rounded bg-slate-100 border">←</kbd>/<kbd class="px-1 rounded bg-slate-100 border">→</kbd>. Moving to <strong>In Review / Gate</strong> tells the director it is ready for approval.', go: showMe(() => { selectProgramme('p9'); switchView('kanban'); }) },
+      { text: 'Post a <strong>comment</strong> with an @mention to flag a blocker. If it threatens the date, ask the PMO to log it in RAID.' }
+    ]
+  },
+  {
+    id: 'approver', icon: '✍️', name: 'Change board approver',
+    who: 'You sit on the Change Control Board, for example from Group Finance or architecture. You approve changes to scope, budget or schedule.',
+    goal: 'Make a recorded, traceable decision on each change request.',
+    steps: [
+      { text: 'Open <strong>📥 Inbox</strong>. The CFO\'s mention links straight to CR-042.', go: () => { closeModal('helpModal'); openModal('inboxDrawer'); }, label: 'Open inbox' },
+      { text: 'In <strong>RAID &amp; E-Sign</strong>, read the CR: the approval chain (architect → finance → director), the cost (+€1.1M) and the schedule impact (+5 days on open ERP workstreams).', go: showMe(() => { selectProgramme('p1'); switchView('governance'); }) },
+      { text: 'Check the linked risk (RISK-02) and the ERP programme\'s CPI/SPI in Gantt &amp; EVM before deciding.' },
+      { text: 'Sign with <strong>Approve &amp; E-Sign</strong>: enter your name and choose the meaning (Approved, Reviewed, Approved with conditions). The record locks and the audit log records it. In this demo the signature is simulated and stays in your browser.' }
+    ]
+  }
+];
+
+let helpTab = 'roles', helpRole = 'visitor', helpCat = 'all';
+
+function openHelp(tab, query) {
+  if (typeof tourActive !== 'undefined' && tourActive) endTour();
+  openModal('helpModal');
+  helpShowTab(tab || helpTab);
+  const search = document.getElementById('helpGlossarySearch');
+  if (tab === 'glossary') { search.value = query || ''; helpCat = 'all'; renderGlossary(); setTimeout(() => search.focus(), 0); }
+}
+
+function helpShowTab(tab) {
+  helpTab = tab;
+  document.getElementById('helpGlossaryCount').textContent = `(${GLOSSARY.length})`;
+  ['roles', 'glossary'].forEach(k => {
+    const on = k === tab;
+    const btn = document.getElementById('helpTab-' + k);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.className = 'px-3 py-1.5 rounded-lg transition ' + (on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    document.getElementById('helpPanel-' + k).classList.toggle('hidden', !on);
+  });
+  if (tab === 'roles') renderRoleGuide(); else renderGlossary();
+}
+
+function renderRoleGuide() {
+  document.getElementById('helpRoleList').innerHTML = ROLE_GUIDES.map(r => `
+    <li class="shrink-0"><button type="button" onclick="helpRole='${r.id}'; renderRoleGuide(); document.getElementById('helpRoleBody').focus()" aria-current="${r.id === helpRole}"
+      class="w-full text-left px-2.5 py-2 rounded-lg whitespace-nowrap md:whitespace-normal font-semibold transition ${r.id === helpRole ? 'bg-white border border-brand-300 text-brand-800 shadow-sm' : 'text-slate-700 hover:bg-white border border-transparent'}">
+      <span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</button></li>`).join('');
+  const r = ROLE_GUIDES.find(x => x.id === helpRole);
+  document.getElementById('helpRoleBody').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900"><span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</h3>${ROLES[r.id] ? `<button type="button" onclick="closeModal('helpModal'); setRole('${r.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold">View the demo as this role →</button>` : ''}</div>
+    <p class="mt-1 text-xs text-slate-600 leading-relaxed">${esc(r.who)}</p>
+    <p class="mt-2 inline-block text-[11px] font-semibold text-brand-800 bg-brand-50 border border-brand-200 rounded-lg px-2 py-1">Goal: ${esc(r.goal)}</p>
+    <ol class="mt-4 space-y-2.5">
+      ${r.steps.map((s, i) => `
+        <li class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+          <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0" aria-hidden="true">${i + 1}</span>
+          <div class="flex-1 text-xs leading-relaxed">
+            ${s.text}
+            ${s.go ? `<div class="mt-1.5"><button type="button" onclick="helpGo('${r.id}', ${i})" class="text-[11px] font-bold text-brand-700 hover:underline">${esc(s.label || 'Show me')} →</button></div>` : ''}
+          </div>
+        </li>`).join('')}
+    </ol>
+    <p class="mt-4 text-[11px] text-slate-500">Unsure about a term? Switch to the <button type="button" onclick="helpShowTab('glossary')" class="font-semibold text-brand-700 underline">Glossary</button>.</p>`;
+}
+
+function helpGo(roleId, i) { ROLE_GUIDES.find(x => x.id === roleId).steps[i].go(); }
+
+function renderGlossary() {
+  const q = (document.getElementById('helpGlossarySearch').value || '').trim().toLowerCase();
+  const cats = [['all', 'All'], ...Object.entries(GLOSSARY_CATS)];
+  document.getElementById('helpGlossaryCats').innerHTML = cats.map(([k, label]) => `
+    <button type="button" onclick="helpCat='${k}'; renderGlossary()" aria-pressed="${k === helpCat}"
+      class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${k === helpCat ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'}">${esc(label)}</button>`).join('');
+  // Exact abbreviation matches first, then anything mentioning the query.
+  const rank = g => !q ? 0 : g.t.toLowerCase() === q ? 0 : g.t.toLowerCase().includes(q) ? 1 : g.full.toLowerCase().includes(q) ? 2 : 3;
+  const hits = GLOSSARY
+    .filter(g => helpCat === 'all' || g.cat === helpCat)
+    .filter(g => !q || `${g.t} ${g.full} ${g.def}`.toLowerCase().includes(q))
+    .sort((a, b) => rank(a) - rank(b));
+  const list = document.getElementById('helpGlossaryList');
+  if (!hits.length) { list.innerHTML = `<p class="text-xs text-slate-600 italic">No terms match "${esc(q)}".</p>`; return; }
+  const groups = q ? [['', hits]] : Object.keys(GLOSSARY_CATS).map(k => [GLOSSARY_CATS[k], hits.filter(g => g.cat === k)]).filter(([, g]) => g.length);
+  list.innerHTML = groups.map(([title, items]) => `
+    <section class="mb-5">
+      ${title ? `<h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">${esc(title)}</h3>` : ''}
+      <dl class="grid sm:grid-cols-2 gap-2.5">
+        ${items.map(g => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <dt class="text-xs"><span class="font-extrabold text-slate-900 font-mono">${esc(g.t)}</span> <span class="text-slate-600">· ${esc(g.full)}</span></dt>
+            <dd class="mt-1 text-[11px] text-slate-700 leading-relaxed">${esc(g.def)}${g.where ? `<span class="block mt-1 text-slate-500">Where: ${esc(g.where)}</span>` : ''}</dd>
+          </div>`).join('')}
+      </dl>
+    </section>`).join('');
+}
+
+// "?" opens Help (ignored while typing in a field)
+document.addEventListener('keydown', e => {
+  if (e.key !== '?' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  if (isOpen('helpModal')) return;
+  e.preventDefault();
+  openHelp();
+});
+
+// Arrow keys move between the two Help tabs
+document.querySelector('#helpModal [role=tablist]').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault();
+  const next = helpTab === 'roles' ? 'glossary' : 'roles';
+  helpShowTab(next);
+  document.getElementById('helpTab-' + next).focus();
+});
+// ==================== HELP-PANEL END ====================
+
+// ==================== AGENT-CONNECT START: AI agent analysis of programmes and projects ====================
+// Two ways in: (1) "Run with Claude" calls the API from the browser with the visitor's own key, via
+// src/agent.js (window.StrataAgent); (2) "Copy for any AI agent" builds the same prompt + data as text/JSON.
+const AGENT_TASKS = {
+  health: { label: 'Health check and steering summary', ask: 'Give a steering-committee health check: overall RAG with the reason in one line, the three programmes or workstreams that most need attention and why (cite CPI, SPI, EAC vs BAC, overdue days), and the decisions the SteerCo should take this month.' },
+  recovery: { label: 'Recovery plan for at-risk work', ask: 'Pick the at-risk or off-track items and propose a recovery plan for each: the likely root cause suggested by the data, 2–3 concrete actions with an owner from the data, and the expected effect on CPI/SPI or dates. Flag where the data is not enough to be sure.' },
+  risks: { label: 'RAID and dependency review', ask: 'Review the RAID register against the schedule data: which risks look under-scored or should become issues, which mitigations look weak, which dependencies threaten critical workstreams, and what is missing from the register.' },
+  forecast: { label: 'Cost and schedule forecast', ask: 'Forecast where cost and schedule will land if current performance continues: EAC vs BAC and the variance, which workstreams will miss baseline dates and by roughly how much, and the two or three levers that would change the outcome most.' }
+};
+
+const AGENT_SYSTEM = `You are a senior PMO analyst reviewing a transformation portfolio for a steering committee.
+The data is a fictional demo portfolio in EUR millions, given as JSON. Use only that data; if something
+you need is missing, say what is missing instead of inventing it. Definitions: BAC budget, PV planned
+value, EV earned value, AC actual cost, CPI = EV/AC, SPI = EV/PV, EAC = BAC/CPI. Health rule: Off Track if
+CPI or SPI < 0.85; At Risk if < 0.95 or a critical workstream is overdue.
+Write for busy executives: lead with the answer, then short sections with headings and bullets, cite
+the numbers and IDs (e.g. STR-104, RISK-02) that support each point, name owners from the data, and stay
+under 400 words. You advise only: never claim to have changed the plan.`;
+
+let agentTab = 'run', agentAbort = null, agentLastText = '';
+
+function agentSnapshot(scope) {
+  const today = todayDay();
+  const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
+  const r2 = v => Math.round(v * 100) / 100;
+  const evm = r => ({ bac: r2(r.bac), pv: r2(r.pv), ev: r2(r.ev), ac: r2(r.ac), cpi: r2(r.cpi), spi: r2(r.spi), eac: r2(r.eac), vac: r2(r.vac) });
+  return {
+    asOf: new Date(today * DAY_MS).toISOString().slice(0, 10),
+    currency: 'EUR millions',
+    scope: scope === 'all' ? 'Whole portfolio' : progs[0].name,
+    portfolio: scope === 'all' ? { ...evm(portfolioRollup()), health: health(portfolioRollup()) } : undefined,
+    programmes: progs.map(p => {
+      const r = progRollup(p.id);
+      return {
+        id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
+        health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        workstreams: progTasks(p.id).map(t => {
+          const e = taskEvm(t, today);
+          const bd = baselineDue(t);
+          return {
+            id: t.id, title: t.title, status: t.status, priority: t.priority, owner: t.owner, region: t.region,
+            compliance: t.compliance, pctComplete: t.pct, bac: r2(t.bac), pv: r2(e.pv), ev: r2(e.ev), ac: r2(t.ac),
+            baselineDue: new Date(bd * DAY_MS).toISOString().slice(0, 10),
+            forecastDue: new Date((t.status === 'Done' ? t.baseDue : Math.max(t.foreDue, bd)) * DAY_MS).toISOString().slice(0, 10),
+            daysOverdue: isOverdue(t, today) ? today - bd : 0
+          };
+        })
+      };
+    }),
+    raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
+    pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
+  };
+}
+
+function agentPrompt() {
+  const scope = document.getElementById('agentScope').value;
+  const task = AGENT_TASKS[document.getElementById('agentTask').value];
+  return `${task.ask}\n\n<portfolio_data>\n${JSON.stringify(agentSnapshot(scope), null, 2)}\n</portfolio_data>`;
+}
+
+function openAgent() {
+  const scope = document.getElementById('agentScope');
+  scope.innerHTML = `<option value="all">All programmes (portfolio)</option>` + programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.name)}${isCore(p) ? ' ★' : ''}</option>`).join('');
+  scope.value = state.ui.prog;
+  document.getElementById('agentTask').innerHTML = Object.entries(AGENT_TASKS).map(([k, t]) => `<option value="${k}">${esc(t.label)}</option>`).join('');
+  document.getElementById('agentModelName').textContent = window.StrataAgent ? window.StrataAgent.model : 'Claude';
+  openModal('agentModal');
+  agentShowTab(agentTab);
+}
+
+function agentShowTab(tab) {
+  agentTab = tab;
+  ['run', 'pack'].forEach(k => {
+    const on = k === tab;
+    const btn = document.getElementById('agentTab-' + k);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.className = 'px-3 py-1.5 rounded-lg transition ' + (on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    document.getElementById('agentPanel-' + k).classList.toggle('hidden', !on);
+  });
+  agentRefresh();
+}
+
+function agentRefresh() {
+  if (agentTab === 'pack') document.getElementById('agentPackText').value = `${AGENT_SYSTEM}\n\n${agentPrompt()}`;
+}
+
+function agentCopy() {
+  agentRefresh();
+  const text = document.getElementById('agentPackText').value;
+  const done = () => { logAudit('AI agent pack copied for external analysis.'); saveState(); renderAuditLog(); showToast('Copied. Paste it into your AI agent.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { document.getElementById('agentPackText').select(); showToast('Press Ctrl/⌘ C to copy.'); });
+  else { document.getElementById('agentPackText').select(); showToast('Press Ctrl/⌘ C to copy.'); }
+}
+
+function agentDownload() {
+  const scope = document.getElementById('agentScope').value;
+  const data = { instructions: AGENT_SYSTEM, task: AGENT_TASKS[document.getElementById('agentTask').value].ask, data: agentSnapshot(scope) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = `stratapm-${scope}-analysis-pack.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Minimal, safe Markdown: escape everything first, then headings, bold and bullets.
+function agentMarkdown(md) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-slate-100">$1</code>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  md.split('\n').forEach(line => {
+    let m;
+    if ((m = line.match(/^#{1,6}\s+(.*)/))) { close(); html += `<h3 class="font-bold text-slate-900 text-sm mt-3">${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); html += '<ul class="list-disc pl-5 space-y-1">'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); html += '<ol class="list-decimal pl-5 space-y-1">'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; }
+    else if (line.trim() === '') close();
+    else { close(); html += `<p>${inline(line)}</p>`; }
+  });
+  close();
+  return html;
+}
+
+async function agentRun(e) {
+  e.preventDefault();
+  const keyInput = document.getElementById('agentKey');
+  const status = document.getElementById('agentStatus');
+  const out = document.getElementById('agentOutput');
+  const key = keyInput.value.trim();
+  if (!window.StrataAgent) { status.textContent = 'The live agent connection loads with the built site (npm run build). Use "Copy for any AI agent" here instead.'; return; }
+  if (!key) { status.textContent = 'Enter your Anthropic API key first, or use "Copy for any AI agent".'; keyInput.focus(); return; }
+  const scopeSel = document.getElementById('agentScope'), taskSel = document.getElementById('agentTask');
+  const scopeLabel = scopeSel.options[scopeSel.selectedIndex].text, taskLabel = taskSel.options[taskSel.selectedIndex].text;
+  agentLastText = '';
+  out.innerHTML = '';
+  document.getElementById('agentDecision').classList.add('hidden');
+  status.textContent = `Analysing ${scopeLabel}: ${taskLabel}…`;
+  document.getElementById('agentRunBtn').disabled = true;
+  document.getElementById('agentStopBtn').classList.remove('hidden');
+  agentAbort = new AbortController();
+  let frame = null;
+  const res = await window.StrataAgent.analyse({
+    apiKey: key, system: AGENT_SYSTEM, prompt: agentPrompt(), signal: agentAbort.signal,
+    onText: d => { agentLastText += d; if (!frame) frame = requestAnimationFrame(() => { frame = null; out.innerHTML = agentMarkdown(agentLastText); }); }
+  });
+  keyInput.value = ''; // do not keep the key in the page after the request
+  agentAbort = null;
+  document.getElementById('agentRunBtn').disabled = false;
+  document.getElementById('agentStopBtn').classList.add('hidden');
+  out.innerHTML = agentMarkdown(agentLastText);
+  if (!res.ok) { status.textContent = res.error; return; }
+  if (res.stopReason === 'refusal') { status.textContent = 'The model declined this request. Try a different analysis.'; return; }
+  status.textContent = `Done: ${taskLabel} for ${scopeLabel} (${res.model}${res.stopReason === 'max_tokens' ? ', cut off at the length limit' : ''}). Advice only; nothing was changed.`;
+  logAudit(`AI agent analysis run: ${taskLabel} (${scopeLabel}).`);
+  saveState(); renderAuditLog();
+  document.getElementById('agentDecision').classList.remove('hidden');
+}
+
+function agentStop() { if (agentAbort) agentAbort.abort(); }
+
+function agentDecide(accept) {
+  const taskSel = document.getElementById('agentTask');
+  logAudit(`Human ${accept ? 'ACCEPTED' : 'DISCARDED'} AI agent analysis: ${taskSel.options[taskSel.selectedIndex].text}.`);
+  saveState(); renderAuditLog();
+  document.getElementById('agentDecision').classList.add('hidden');
+  showToast(accept ? 'Analysis accepted and logged.' : 'Analysis discarded and logged.');
+}
+// ==================== AGENT-CONNECT END ====================
+
+// ==================== STEERING-PACK START: one-page steering report from live data ====================
+function openPack(scope) {
+  const sel = document.getElementById('packScope');
+  sel.innerHTML = `<option value="all">Whole portfolio</option>` + programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.name)}</option>`).join('');
+  sel.value = scope || state.ui.prog;
+  renderPack();
+  openModal('packModal');
+}
+
+function printPack() {
+  logAudit(`Steering pack printed (${document.getElementById('packScope').selectedOptions[0].text}).`);
+  saveState(); renderAuditLog();
+  document.body.classList.add('printing-pack');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-pack'), 500);
+}
+
+function packDecisions(scope) {
+  const d = [];
+  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
+    .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
+  const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
+  progs.forEach(p => { const r = progRollup(p.id); if (health(r) === 'Off Track') d.push(`<strong>${esc(p.short)}</strong> is Off Track (CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}): agree a recovery plan and owner.`); });
+  return d;
+}
+
+function renderPack() {
+  const scope = document.getElementById('packScope').value;
+  const today = todayDay();
+  const tasks = scope === 'all' ? liveTasks() : progTasks(scope);
+  const r = rollup(tasks);
+  const h = health(r);
+  const p = scope === 'all' ? null : programmes.find(x => x.id === scope);
+  const title = p ? `${p.num}. ${p.name}` : 'Transformation portfolio';
+  const tile = (label, value, sub, cls = 'text-slate-900') => `<div class="p-3 rounded-lg border border-slate-200"><div class="text-[10px] font-bold uppercase text-slate-500">${label}</div><div class="text-lg font-extrabold ${cls}">${value}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
+  const ragCell = x => `<span class="font-semibold ${x === 'On Track' ? 'text-emerald-700' : x === 'At Risk' ? 'text-amber-700' : 'text-rose-700'}">${x === 'On Track' ? '✓' : x === 'At Risk' ? '▲' : '✕'} ${x}</span>`;
+  const rows = p
+    ? tasks.slice().sort((a, b) => (isOverdue(b, today) - isOverdue(a, today)) || (['In Progress', 'In Review / Gate', 'Backlog', 'Done'].indexOf(a.status) - ['In Progress', 'In Review / Gate', 'Backlog', 'Done'].indexOf(b.status))).map(t => {
+        const e = taskEvm(t, today), bd = baselineDue(t);
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px] text-slate-500 whitespace-nowrap">${t.id}</td><td class="py-1.5 pr-2">${esc(t.title)}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(t.status)}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(t.owner)}</td><td class="py-1.5 pr-2 text-right font-mono">${t.pct}%</td><td class="py-1.5 pr-2 whitespace-nowrap ${isOverdue(t, today) ? 'text-rose-700 font-semibold' : ''}">${fmtDate(bd)}${isOverdue(t, today) ? ' ▲' : ''}</td><td class="py-1.5 text-right font-mono">${fmtIdx(e.ac > 0 ? e.ev / e.ac : 1)}</td></tr>`;
+      }).join('')
+    : programmes.map(x => {
+        const pr = progRollup(x.id);
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.cpi)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.spi)}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
+      }).join('');
+  const head = p
+    ? '<th class="py-1.5 pr-2">ID</th><th class="py-1.5 pr-2">Workstream</th><th class="py-1.5 pr-2">Status</th><th class="py-1.5 pr-2">Owner</th><th class="py-1.5 pr-2 text-right">Done</th><th class="py-1.5 pr-2">Baseline due</th><th class="py-1.5 text-right">CPI</th>'
+    : '<th class="py-1.5 pr-2">Programme</th><th class="py-1.5 pr-2">Health</th><th class="py-1.5 pr-2">Stage gate</th><th class="py-1.5 pr-2 text-right">BAC</th><th class="py-1.5 pr-2 text-right">EAC</th><th class="py-1.5 pr-2 text-right">CPI</th><th class="py-1.5 pr-2 text-right">SPI</th><th class="py-1.5 text-right">Overdue</th>';
+  const risks = openRaid().filter(x => scope === 'all' || x.progId === scope).sort((a, b) => b.prob * b.impact - a.prob * a.impact).slice(0, 5);
+  const decisions = packDecisions(scope);
+  const worst = (scope === 'all' ? programmes.map(x => ({ x, r: progRollup(x.id) })) : [])
+    .filter(o => health(o.r) !== 'On Track').map(o => o.x.short);
+  const lead = p
+    ? `${esc(p.short)} is <strong>${h}</strong>: CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}, forecast ${fmtM(r.eac, 2)} against a ${fmtM(r.bac, 2)} budget, ${r.overdue} overdue workstream${r.overdue === 1 ? '' : 's'}. Current gate: ${esc(p.gate)}.`
+    : `The portfolio is <strong>${h}</strong> overall: CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}, forecast ${fmtM(r.eac)} against ${fmtM(r.bac)}. ${worst.length ? `Needs attention: ${worst.map(esc).join(', ')}.` : 'All programmes are on track.'}`;
+  document.getElementById('packBody').innerHTML = `
+    <header class="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-3 mb-4">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Steering committee pack · ${fmtMonth(today)}</p>
+        <h2 id="packTitle" class="text-xl font-extrabold text-slate-900 leading-tight">${esc(title)}</h2>
+        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · EUR</p>
+      </div>
+      <div class="text-right shrink-0">${ragBadge(h)}</div>
+    </header>
+    <p class="text-sm leading-relaxed mb-4">${lead}</p>
+    <section class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-5">
+      ${tile('Budget (BAC)', fmtM(r.bac), `${r.count} workstreams`)}
+      ${tile('Forecast (EAC)', fmtM(r.eac), r.eac > r.bac ? `▲ ${fmtM(r.eac - r.bac, 2)} over` : `${fmtM(r.bac - r.eac, 2)} under`, r.eac > r.bac ? 'text-rose-700' : 'text-emerald-700')}
+      ${tile('CPI', fmtIdx(r.cpi), 'EV ÷ AC', idxClass(r.cpi, 0.95))}
+      ${tile('SPI', fmtIdx(r.spi), 'EV ÷ PV', idxClass(r.spi, 0.95))}
+      ${tile('Earned', Math.round(r.pct) + '%', `${r.done} done`)}
+      ${tile('Overdue', r.overdue, `${r.overdueCritical} critical`, r.overdue ? 'text-rose-700' : 'text-slate-900')}
+    </section>
+    <section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Decisions needed</h3>
+      ${decisions.length ? `<ol class="list-decimal pl-5 space-y-1 text-xs">${decisions.map(x => `<li>${x}</li>`).join('')}</ol>` : '<p class="text-xs text-slate-600">No decisions needed this period.</p>'}
+    </section>
+    <section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">${p ? 'Workstreams' : 'Programmes'}</h3>
+      <table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+    </section>
+    <section class="mb-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Top risks and issues</h3>
+      ${risks.length ? `<table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr><th class="py-1 pr-2">ID</th><th class="py-1 pr-2">Item</th><th class="py-1 pr-2 text-right">Score</th><th class="py-1 pr-2">Owner</th><th class="py-1">Status</th></tr></thead><tbody>${risks.map(x => `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px]">${x.id}</td><td class="py-1.5 pr-2">${esc(x.title)}</td><td class="py-1.5 pr-2 text-right font-semibold ${x.prob * x.impact >= 15 ? 'text-rose-700' : ''}">${x.prob * x.impact}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.owner)}</td><td class="py-1.5">${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-xs text-slate-600">No open RAID items.</p>'}
+    </section>
+    <p class="mt-4 pt-2 border-t border-slate-200 text-[10px] text-slate-500">Health rule: Off Track if CPI or SPI &lt; 0.85; At Risk if either &lt; 0.95 or a critical workstream is overdue. Fictional demo data · StrataPM by Evgenii Zherebetskii.</p>`;
+}
+// ==================== STEERING-PACK END ====================
+
+// ==================== ROLE-SWITCHER START: view the demo as a different stakeholder ====================
+const ROLES = {
+  exec: { label: 'Executive sponsor', icon: '🏛️', guide: 'exec',
+    tip: 'Start with the portfolio tiles and anything ▲ At Risk or ✕ Off Track, then open the 📄 Steering pack for the decisions waiting for you.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'portfolio'; } },
+  director: { label: 'Programme Director', icon: '🎯', guide: 'director',
+    tip: 'Work the overdue items in your programme, compare baseline and forecast in Gantt & EVM, and sign CR-042 in RAID & E-Sign.',
+    land: () => { state.ui.prog = 'p1'; state.ui.view = 'list'; } },
+  pmo: { label: 'PMO lead', icon: '🧭', guide: 'pmo',
+    tip: 'Check flow across all programmes: columns over their WIP limit (▲) are bottlenecks. Then review RAID scores and the audit log.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'kanban'; } },
+  owner: { label: 'Workstream owner', icon: '🛠️', guide: 'owner',
+    tip: 'This is your own work only. Open a workstream to update % complete, tick the gate checklist and post blockers as comments.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'list'; } },
+  approver: { label: 'Change board approver', icon: '✍️', guide: 'approver',
+    tip: 'CR-042 is waiting for a decision. Read its cost and schedule impact and the linked RISK-02, then sign with a recorded meaning.',
+    land: () => { state.ui.prog = 'p1'; state.ui.view = 'governance'; } }
+};
+const currentRole = () => ROLES[state.ui.role] ? state.ui.role : 'director';
+const roleOwners = () => [...new Set(liveTasks().map(t => t.owner))].sort();
+
+function setRole(id) {
+  state.ui.role = id;
+  if (id === 'owner' && !state.ui.me) state.ui.me = 'D. Kovac';
+  ROLES[id].land();
+  logAudit(`Viewing the demo as ${ROLES[id].label}.`);
+  saveState();
+  renderAll();
+  showToast(`Now viewing as ${ROLES[id].label}.`);
+}
+
+function setMe(name) { state.ui.me = name; saveState(); renderAll(); }
+
+function renderRoleUI() {
+  const role = currentRole(), r = ROLES[role];
+  const sel = document.getElementById('roleSelect');
+  sel.innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === role ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+  const owner = role === 'owner'
+    ? ` <label class="ml-1 inline-flex items-center gap-1">I am <select onchange="setMe(this.value)" class="px-1.5 py-0.5 border border-brand-200 rounded bg-white text-[11px] font-semibold">${roleOwners().map(o => `<option ${o === state.ui.me ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
+    : '';
+  document.getElementById('roleTip').innerHTML = `<span class="font-bold"><span aria-hidden="true">${r.icon}</span> Viewing as ${esc(r.label)}.</span> ${esc(r.tip)}${owner} <button type="button" onclick="openHelp('roles'); helpRole='${r.guide}'; renderRoleGuide()" class="ml-1 underline font-semibold">Guide</button>`;
+}
+// ==================== ROLE-SWITCHER END ====================
+
+// ==================== RAID-EDIT START: heat map, add / edit / close ====================
+function raidHeatmap(items) {
+  const open = items.filter(r => r.status !== 'Closed');
+  const cell = (p, i) => {
+    const n = open.filter(r => r.prob === p && r.impact === i).length;
+    const score = p * i;
+    const bg = score >= 15 ? 'bg-rose-200 text-rose-900' : score >= 8 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-900';
+    const on = state.ui.raidCell === `${p}-${i}`;
+    return `<button type="button" onclick="state.ui.raidCell = state.ui.raidCell === '${p}-${i}' ? null : '${p}-${i}'; saveState(); renderView()" aria-pressed="${on}" aria-label="Probability ${p}, impact ${i}: ${n} item${n === 1 ? '' : 's'}" class="h-8 rounded text-[11px] font-bold ${bg} ${on ? 'ring-2 ring-slate-900' : ''} ${n ? '' : 'opacity-60'}">${n || ''}</button>`;
+  };
+  let rows = '';
+  for (let p = 5; p >= 1; p--) rows += `<div class="text-[10px] text-slate-500 flex items-center justify-end pr-1">${p}</div>${[1, 2, 3, 4, 5].map(i => cell(p, i)).join('')}`;
+  return `<div class="shrink-0 w-full sm:w-56">
+    <div class="grid gap-1" style="grid-template-columns: 16px repeat(5, 1fr)">${rows}<div></div>${[1, 2, 3, 4, 5].map(i => `<div class="text-center text-[10px] text-slate-500">${i}</div>`).join('')}</div>
+    <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>↑ Probability</span><span>Impact →</span></div>
+    ${state.ui.raidCell ? `<button type="button" onclick="state.ui.raidCell = null; saveState(); renderView()" class="mt-1 text-[11px] text-brand-700 underline">Clear cell filter</button>` : ''}
+  </div>`;
+}
+
+function openRaidForm(id) {
+  const r = id ? state.raid.find(x => x.id === id) : null;
+  document.getElementById('raidFormTitle').textContent = r ? `Edit ${r.id}` : 'Add RAID item';
+  document.getElementById('raidId').value = r ? r.id : '';
+  document.getElementById('raidProg').innerHTML = programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.short)}</option>`).join('');
+  document.getElementById('raidOwnerList').innerHTML = roleOwners().map(o => `<option value="${esc(o)}">`).join('');
+  document.getElementById('raidType').value = r ? r.type : 'Risk';
+  document.getElementById('raidProg').value = r ? r.progId : (state.ui.prog === 'all' ? 'p1' : state.ui.prog);
+  document.getElementById('raidTitle').value = r ? r.title : '';
+  document.getElementById('raidProb').value = String(r ? r.prob : 3);
+  document.getElementById('raidImpact').value = String(r ? r.impact : 3);
+  document.getElementById('raidOwner').value = r ? r.owner : '';
+  document.getElementById('raidStatus').value = r ? r.status : 'Open';
+  document.getElementById('raidMitigation').value = r ? r.mitigation : '';
+  document.getElementById('raidError').classList.add('hidden');
+  openModal('raidModal');
+}
+
+function nextRaidId(type) {
+  const prefix = { Risk: 'RISK', Issue: 'ISS', Assumption: 'ASM', Dependency: 'DEP' }[type];
+  const n = Math.max(0, ...state.raid.filter(r => r.id.startsWith(prefix + '-')).map(r => parseInt(r.id.split('-')[1], 10) || 0)) + 1;
+  return `${prefix}-${String(n).padStart(2, '0')}`;
+}
+
+function saveRaid(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('raidTitle')) { document.getElementById('raidError').classList.remove('hidden'); document.getElementById('raidTitle').focus(); return; }
+  const data = { type: v('raidType'), progId: v('raidProg'), title: v('raidTitle').slice(0, 160), prob: +v('raidProb'), impact: +v('raidImpact'),
+    owner: v('raidOwner').slice(0, 40) || 'Unassigned', status: v('raidStatus').slice(0, 40) || 'Open', mitigation: v('raidMitigation').slice(0, 300) || 'To be defined.' };
+  const id = v('raidId');
+  if (id) { Object.assign(state.raid.find(x => x.id === id), data); logAudit(`${id} edited (score ${data.prob * data.impact}).`); }
+  else { const nid = nextRaidId(data.type); state.raid.push({ id: nid, ...data }); logAudit(`${nid} added: ${data.title.slice(0, 50)}.`); }
+  saveState(); closeModal('raidModal'); renderAll();
+  showToast(id ? `${id} updated.` : 'RAID item added.');
+}
+
+function toggleRaidClosed(id) {
+  const r = state.raid.find(x => x.id === id);
+  r.status = r.status === 'Closed' ? 'Open' : 'Closed';
+  logAudit(`${id} ${r.status === 'Closed' ? 'closed' : 'reopened'}.`);
+  saveState(); renderAll();
+  showToast(`${id} ${r.status === 'Closed' ? 'closed' : 'reopened'}.`);
+}
+// ==================== RAID-EDIT END ====================
 
 // ==================== INIT ====================
 state = loadState();

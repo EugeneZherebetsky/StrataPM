@@ -16,6 +16,25 @@ No third-party requests at runtime.
 | `public/` | Copied as-is: icons, `og-image.png`, `robots.txt`, `sitemap.xml`, `_headers` |
 | `dist/` | Built site, ready to upload |
 
+## Help panel
+
+The header **Help** button (or the `?` key) opens a glossary of every abbreviation in the demo
+and step-by-step guides per role. Its markup and script sit between `HELP-PANEL START/END` comments;
+the content arrays are `GLOSSARY` and `ROLE_GUIDES` in `public/js/app.js` (edit them in the
+single-file prototype and re-run `npm run split`).
+
+## AI agent connect
+
+Sidebar **Connect AI agent** lets a visitor analyse the portfolio or one programme (health check, recovery plan,
+RAID review, forecast) in two ways:
+
+- **Run with Claude**: the visitor pastes their own Anthropic API key; `src/agent.js` calls the API from the
+  browser with the official SDK (`@anthropic-ai/sdk`, loaded on demand). The key is not stored and is sent
+  only to `api.anthropic.com` (allowed in the CSP `connect-src`). No backend, no site key.
+- **Copy for any AI agent**: the same instructions + JSON snapshot to paste into any AI tool, or download.
+
+Markup and script sit between `AGENT-CONNECT START/END` comments.
+
 ## Commands
 
 ```bash
