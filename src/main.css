@@ -1,0 +1,7 @@
+/* Self-hosted Inter (no Google Fonts request, so no third-party call on page load). */
+@import '@fontsource-variable/inter';
+@import './prototype.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
