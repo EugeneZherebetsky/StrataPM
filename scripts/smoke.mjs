@@ -45,6 +45,7 @@ try {
   await page.selectOption('#themeSelect', 'dark');
   check(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme applies');
   await page.selectOption('#themeSelect', 'light');
+  check((await page.innerText('#viewCanvas')).includes('rebaselined'), 'rebaselined count on the portfolio');
   check(await page.locator('#benefitsSection tbody tr').count() > 5, 'benefits tracker lists benefits');
   check(await page.locator('#viewCanvas svg[aria-label*="trend"]').count() === 18, 'CPI/SPI sparklines on all 9 programmes');
 

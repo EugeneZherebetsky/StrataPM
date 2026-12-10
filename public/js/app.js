@@ -487,7 +487,7 @@ function renderPortfolioView(canvas) {
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="text-[10px] font-bold uppercase text-slate-600">Workstreams Tracked</div>
         <div class="text-xl font-extrabold text-slate-900 mt-0.5">${r.count}</div>
-        <div class="text-[11px] text-slate-600"><span class="text-emerald-700 font-medium">${r.done} completed</span>${r.overdue ? ` • <span class="text-rose-700 font-medium">${r.overdue} overdue</span>` : ''}</div>
+        <div class="text-[11px] text-slate-600"><span class="text-emerald-700 font-medium">${r.done} completed</span>${r.overdue ? ` • <span class="text-rose-700 font-medium">${r.overdue} overdue</span>` : ''}${rebaseRollup(liveTasks()).workstreams ? ` • <span class="text-amber-800 font-medium">${rebaseRollup(liveTasks()).workstreams} rebaselined</span>` : ''}</div>
       </div>
       <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
         <div class="text-[10px] font-bold uppercase text-rose-700">Open High Risks</div>
@@ -533,7 +533,7 @@ function renderPortfolioView(canvas) {
           </span>
           <span class="block w-full">
             <span class="flex items-center justify-between text-[11px] text-slate-600 mb-1">
-              <span class="font-medium text-slate-700">${esc(p.gate)}</span>
+              <span class="font-medium text-slate-700">${esc(p.gate)}${(() => { const rb = rebaseRollup(progTasks(p.id)); return rb.total ? ` <span class="text-amber-800">· ↻ ${rb.total} rebaseline${rb.total === 1 ? '' : 's'}</span>` : ''; })()}</span>
               <span>${pct}% earned${pr.overdue ? ` • ${pr.overdue} overdue` : ''}</span>
             </span>
             <span class="block w-full h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
@@ -577,7 +577,7 @@ function renderListView(canvas) {
             <tr class="hover:bg-slate-50/90 transition">
               <td class="py-2.5 px-3">
                 <button type="button" onclick="openTaskDrawer('${t.id}')" class="text-left font-semibold text-slate-900 hover:text-brand-700 hover:underline">${esc(t.title)}</button>
-                <div class="text-[10px] text-slate-500 font-mono">${t.id} • ${esc(p.short)} • ${esc(t.region)}</div>
+                <div class="text-[10px] text-slate-500 font-mono flex flex-wrap items-center gap-1.5">${t.id} • ${esc(p.short)} • ${esc(t.region)} ${rebaseBadge(t)}</div>
               </td>
               <td class="py-2.5 px-3">
                 <button type="button" onclick="cycleTaskStatus('${t.id}')" aria-label="Status: ${esc(t.status)}. Move to next stage" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap ${taskStatusBadge(t.status)}">${esc(t.status)}</button>
@@ -908,6 +908,10 @@ function openTaskDrawer(id, keepFocus) {
       <div><dt class="text-slate-600">Planned value (PV)</dt><dd class="font-bold text-slate-800 font-mono">${fmtM(e.pv, 2)}</dd></div>
       <div><dt class="text-slate-600">Earned value (EV)</dt><dd class="font-bold text-slate-800 font-mono">${fmtM(e.ev, 2)}</dd></div>
     </dl>
+    <div class="p-3 rounded-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-1"><h3 class="font-bold text-slate-800">Rebaselines</h3><span class="font-mono font-bold ${rebaseCount(t) ? 'text-amber-800' : 'text-slate-600'}">${rebaseCount(t)}</span></div>
+      ${rebaseHistoryHtml(t)}
+    </div>
     <div>
       <label for="pctInput" class="font-bold text-slate-800 flex justify-between mb-1"><span>% complete</span><span id="pctOut" class="font-mono">${t.pct}%</span></label>
       <input id="pctInput" type="range" min="0" max="100" step="5" value="${t.pct}" class="w-full accent-brand-600"
@@ -1379,6 +1383,7 @@ const GLOSSARY = [
   { t: 'EAC', full: 'Estimate at Completion', cat: 'evm', def: 'The forecast total cost if current cost efficiency continues. StrataPM uses EAC = BAC ÷ CPI. If EAC is higher than BAC, the programme is heading for an overspend.', where: 'Portfolio tile, Gantt & EVM tab' },
   { t: 'RAG', full: 'Red / Amber / Green', cat: 'evm', def: 'Traffic-light status used in status reports. Here it is shown as On Track (green ✓), At Risk (amber ▲) and Off Track (red ✕), always with an icon and text, never colour alone.', where: 'Sidebar dots, programme cards' },
   { t: 'KPI', full: 'Key Performance Indicator', cat: 'evm', def: 'A measurable value that shows whether an objective is being met, for example CPI, SPI, open high risks or adoption rate.' },
+  { t: 'Rebaseline', full: 'Approved change to the baseline', cat: 'evm', def: 'Resetting the plan a workstream is measured against, after a signed change request. The ↻ badge and count show how often a workstream has been rebaselined: frequent rebaselines hide slippage, so steering committees watch the count.', where: 'List view, task details, programme cards' },
   { t: 'Baseline', full: 'Approved plan snapshot', cat: 'evm', def: 'The approved version of scope, schedule and budget that progress is measured against. A signed change request can create a new baseline (v2) without losing the original (v1).', where: 'Gantt & EVM → "Compare against"' },
   { t: 'Forecast', full: 'Expected finish date', cat: 'evm', def: 'Where the work is now expected to finish. The gap between forecast and baseline is the slip, shown as "+Nd" on the Gantt.', where: 'Gantt & EVM tab' },
 
@@ -1705,6 +1710,7 @@ function agentSnapshot(scope) {
       return {
         id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
         health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        rebaselines: rebaseRollup(progTasks(p.id)),
         weeklyTrend8w: { cpi: trendSeries(p.id, 'cpi'), spi: trendSeries(p.id, 'spi') },
         workstreams: progTasks(p.id).map(t => {
           const e = taskEvm(t, today);
@@ -1714,7 +1720,7 @@ function agentSnapshot(scope) {
             compliance: t.compliance, pctComplete: t.pct, bac: r2(t.bac), pv: r2(e.pv), ev: r2(e.ev), ac: r2(t.ac),
             baselineDue: new Date(bd * DAY_MS).toISOString().slice(0, 10),
             forecastDue: new Date((t.status === 'Done' ? t.baseDue : Math.max(t.foreDue, bd)) * DAY_MS).toISOString().slice(0, 10),
-            daysOverdue: isOverdue(t, today) ? today - bd : 0
+            daysOverdue: isOverdue(t, today) ? today - bd : 0, rebaselineCount: rebaseCount(t)
           };
         })
       };
@@ -2474,6 +2480,35 @@ function setTheme(pref) {
 if (darkMQ) darkMQ.addEventListener('change', () => { if (themePref() === 'system') applyTheme(); });
 applyTheme();
 // ==================== THEME END ====================
+
+// ==================== REBASELINE START: rebaselined flag and count ====================
+// Guess: earlier approved rebaselines are illustrative history, picked by workstream ID so
+// they stay the same in every browser. Signing CR-042 adds a real one to open ERP work.
+const REBASE_REASONS = ['Scope change approved by the CCB', 'Vendor delivery slip', 'Regulatory deadline moved', 'Dependency on another programme slipped', 'Resource gap after re-plan'];
+function rebaselines(t) {
+  const n = parseInt(String(t.id).split('-')[1], 10) || 0;
+  const hist = t.status === 'Backlog' ? 0 : n % 9 === 0 ? 2 : n % 6 === 1 ? 1 : 0;
+  const list = Array.from({ length: hist }, (_, i) => ({
+    cr: `CR-0${String(10 + ((n * 3 + i * 7) % 30)).padStart(2, '0')}`,
+    reason: REBASE_REASONS[(n + i) % REBASE_REASONS.length],
+    day: t.start + Math.round((todayDay() - t.start) * (i + 1) / (hist + 1)),
+    days: 5 + ((n + i * 3) % 4) * 5
+  }));
+  if (state.cr042.signed && t.progId === 'p1' && t.status !== 'Done') list.push({ cr: 'CR-042', reason: 'Westmark Americas S/4HANA re-baseline', day: Math.floor(state.cr042.at / DAY_MS), days: 5 });
+  return list;
+}
+const rebaseCount = t => rebaselines(t).length;
+const rebaseBadge = t => { const c = rebaseCount(t); return c ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold whitespace-nowrap" title="Rebaselined ${c} time${c === 1 ? '' : 's'}">↻ Rebaselined${c > 1 ? ' ×' + c : ''}</span>` : ''; };
+function rebaseRollup(tasks) {
+  const hit = tasks.filter(t => rebaseCount(t) > 0);
+  return { workstreams: hit.length, total: hit.reduce((a, t) => a + rebaseCount(t), 0) };
+}
+function rebaseHistoryHtml(t) {
+  const list = rebaselines(t);
+  if (!list.length) return '<p class="text-[11px] text-slate-600">Never rebaselined: still measured against the original approved plan.</p>';
+  return `<ol class="space-y-1 text-[11px] text-slate-700">${list.map((r, i) => `<li><strong>v${i + 2}</strong> · ${fmtDate(r.day)} · ${esc(r.cr)}: ${esc(r.reason)} (+${r.days}d)</li>`).join('')}</ol>`;
+}
+// ==================== REBASELINE END ====================
 
 // ==================== INIT ====================
 (function stampBuild() {
