@@ -67,3 +67,7 @@ are included. There, add the domain in the host and a CNAME `pm` → the host's 
 - CSP allows `'unsafe-inline'` scripts because the markup uses ~56 inline `onclick`/`ondrop` handlers.
   Moving them to `addEventListener` would allow a strict CSP.
 - `public/js/app.js` isn't content-hashed (it's served with `must-revalidate` instead).
+
+## Smoke test and CI
+
+`npm run build && npm run smoke` serves `dist/` and clicks through every view, the Help panel, the steering pack, adding a RAID item and a decision, a reload (saved state) and a phone-width check. It also fails if a forbidden company name appears in the build. GitHub Actions (`.github/workflows/ci.yml`) runs it on every pull request and push to `main`. Set `CHROMIUM_PATH` to use a browser that is already installed.
