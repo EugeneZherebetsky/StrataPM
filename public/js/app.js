@@ -524,6 +524,10 @@ function renderPortfolioView(canvas) {
               <span>Budget: <strong class="text-slate-900">${fmtM(pr.bac)}</strong></span>
               <span>CPI: <strong class="${idxClass(pr.cpi, 0.95)}">${fmtIdx(pr.cpi)}</strong> • SPI: <strong class="${idxClass(pr.spi, 0.95)}">${fmtIdx(pr.spi)}</strong></span>
             </span>
+            <span class="flex items-center justify-between text-[10px] text-slate-500 mb-3 -mt-1">
+              <span title="Demo history: earlier weeks are reconstructed, today's value is live">8-week trend (demo history)</span>
+              <span class="flex items-center gap-2"><span>CPI ${sparkline(trendSeries(p.id, 'cpi'), 'CPI')}</span><span>SPI ${sparkline(trendSeries(p.id, 'spi'), 'SPI')}</span></span>
+            </span>
           </span>
           <span class="block w-full">
             <span class="flex items-center justify-between text-[11px] text-slate-600 mb-1">
@@ -1694,6 +1698,7 @@ function agentSnapshot(scope) {
       return {
         id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
         health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        weeklyTrend8w: { cpi: trendSeries(p.id, 'cpi'), spi: trendSeries(p.id, 'spi') },
         workstreams: progTasks(p.id).map(t => {
           const e = taskEvm(t, today);
           const bd = baselineDue(t);
@@ -1874,7 +1879,7 @@ function renderPack() {
       }).join('')
     : programmes.map(x => {
         const pr = progRollup(x.id);
-        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.cpi)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.spi)}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono whitespace-nowrap">${fmtIdx(pr.cpi)} ${trendArrow(trendSeries(x.id, 'cpi'))}</td><td class="py-1.5 pr-2 text-right font-mono whitespace-nowrap">${fmtIdx(pr.spi)} ${trendArrow(trendSeries(x.id, 'spi'))}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
       }).join('');
   const head = p
     ? '<th class="py-1.5 pr-2">ID</th><th class="py-1.5 pr-2">Workstream</th><th class="py-1.5 pr-2">Status</th><th class="py-1.5 pr-2">Owner</th><th class="py-1.5 pr-2 text-right">Done</th><th class="py-1.5 pr-2">Baseline due</th><th class="py-1.5 text-right">CPI</th>'
@@ -2178,6 +2183,40 @@ function renderBenefits(scope) {
     </section>`;
 }
 // ==================== BENEFITS END ====================
+
+// ==================== TRENDS START: 8-week CPI / SPI sparklines ====================
+// The demo has no real history, so earlier weeks are reconstructed: they drift from an
+// illustrative starting value (seeded per programme) to today's live value.
+function trendSeries(pid, key) {
+  const p = programmes.find(x => x.id === pid);
+  const live = progRollup(pid)[key];
+  if (!isFinite(live)) return [];
+  const n = p.num, drift = (((n * (key === 'cpi' ? 7 : 11)) % 8) - 3) * 0.02; // -0.06 .. +0.08
+  const start = clamp(live + drift, 0.6, 1.2);
+  return Array.from({ length: 8 }, (_, k) => {
+    const wobble = k === 7 || k === 0 ? 0 : (((n * 13 + k * 5 + (key === 'cpi' ? 0 : 3)) % 5) - 2) / 100;
+    return +(start + (live - start) * (k / 7) + wobble).toFixed(3);
+  });
+}
+function sparkline(vals, label) {
+  if (vals.length < 2) return '';
+  const w = 64, h = 18, lo = Math.min(0.97, ...vals) - 0.02, hi = Math.max(1.0, ...vals) + 0.02;
+  const y = v => (h - 2 - (v - lo) / (hi - lo) * (h - 4)).toFixed(1);
+  const pts = vals.map((v, i) => `${(i * (w - 4) / (vals.length - 1) + 2).toFixed(1)},${y(v)}`).join(' ');
+  const last = vals[vals.length - 1], first = vals[0];
+  const col = last < 0.85 ? '#be123c' : last < 0.95 ? '#b45309' : '#047857';
+  const dir = last - first > 0.01 ? 'improving' : first - last > 0.01 ? 'worsening' : 'flat';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label} 8-week trend ${dir}: ${fmtIdx(first)} to ${fmtIdx(last)}" class="inline-block align-middle">
+    <line x1="2" x2="${w - 2}" y1="${y(1)}" y2="${y(1)}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2" />
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="${w - 2}" cy="${y(last)}" r="2" fill="${col}" /></svg>`;
+}
+function trendArrow(vals) {
+  if (vals.length < 2) return '';
+  const d = vals[vals.length - 1] - vals[0];
+  return d > 0.01 ? '<span class="text-emerald-700" aria-hidden="true">↗</span>' : d < -0.01 ? '<span class="text-rose-700" aria-hidden="true">↘</span>' : '<span class="text-slate-500" aria-hidden="true">→</span>';
+}
+// ==================== TRENDS END ====================
 
 // ==================== INIT ====================
 state = loadState();
