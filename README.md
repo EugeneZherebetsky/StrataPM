@@ -83,3 +83,7 @@ are included. There, add the domain in the host and a CNAME `pm` → the host's 
 ## Smoke test and CI
 
 `npm run build && npm run smoke` serves `dist/` and clicks through every view, the Help panel, the steering pack, adding a RAID item and a decision, a reload (saved state) and a phone-width check. It also fails if a forbidden company name appears in the build. GitHub Actions (`.github/workflows/ci.yml`) runs it on every pull request and push to `main`. Set `CHROMIUM_PATH` to use a browser that is already installed.
+
+## Analytics
+
+Cloudflare Web Analytics (cookie-free, no banner needed). In Cloudflare, open Analytics & Logs > Web Analytics, add `pm.ezherebetskii.com` and copy the site token. Then set `CF_BEACON_TOKEN` to that token under Workers & Pages > stratapm > Settings > Build > Variables and secrets, and redeploy. With no token, the build adds no beacon. The CSP in `public/_headers` already allows the beacon.
