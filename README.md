@@ -23,6 +23,18 @@ and step-by-step guides per role. Its markup and script sit between `HELP-PANEL 
 the content arrays are `GLOSSARY` and `ROLE_GUIDES` in `public/js/app.js` (edit them in the
 single-file prototype and re-run `npm run split`).
 
+## PMO features (marker comments in the source)
+
+- `ROLE-SWITCHER`: "View as" lands each stakeholder on their view.
+- `STEERING-PACK`: one-page printable pack with decisions needed and benefits.
+- `RAID-EDIT`: heat map and add, edit and close of RAID items.
+- `DECISION-LOG`: dated decisions with forum, rationale and links.
+- `BENEFITS`: benefits realisation tracker (portfolio view).
+- `TRENDS`: 8-week CPI/SPI sparklines (earlier weeks are reconstructed demo history).
+- `GATE-CRITERIA`: stage-gate readiness, with live criteria and PMO checks.
+- `VENDORS`: suppliers and contracts with expiry, spend and SLA flags.
+- `GLOSSARY-TIPS`: dotted-underline tooltips on abbreviations; Alt+click opens the definition.
+
 ## AI agent connect
 
 Sidebar **Connect AI agent** lets a visitor analyse the portfolio or one programme (health check, recovery plan,
