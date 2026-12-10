@@ -871,7 +871,7 @@ function completeESign(e) {
   const r2 = state.raid.find(r => r.id === 'RISK-02');
   if (r2 && r2.type === 'Risk') r2.status = 'Mitigating (CR-042 approved)';
   logAudit(`CR-042 signed by ${name.slice(0, 80)} (${meaning}). Baseline v2 created.`);
-  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: `Approve CR-042: re-baseline Westmark Americas S/4HANA (+${fmtM(1.1)}, +5 days)`, why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
+  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+{money:1.1}, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
   saveState();
   closeModal('esignModal');
   renderAll();
@@ -1728,7 +1728,7 @@ function agentSnapshot(scope) {
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
     benefits: scopeBenefits(scope).map(b => ({ programme: b.progId, benefit: b.name, unit: b.unit, target: b.target, forecast: b.forecast, realisedToDate: b.realised, owner: b.owner, measure: b.measure, status: benefitHealth(b) })),
     suppliers: scopeVendors(scope).map(v => ({ supplier: v.name, role: v.role, programmes: v.progs, contractValue: v.value, spentToDate: v.spent, contractEnd: new Date((todayDay() + v.endIn) * DAY_MS).toISOString().slice(0, 10), sla: v.sla, flags: vendorFlags(v), note: v.note })),
-    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
+    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: decTitle(d), rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
 }
@@ -1860,15 +1860,17 @@ function printPack() {
   logAudit(`Steering pack printed (${document.getElementById('packScope').selectedOptions[0].text}).`);
   saveState(); renderAuditLog();
   document.body.classList.add('printing-pack');
+  const wasDark = document.documentElement.classList.contains('dark');
+  document.documentElement.classList.remove('dark'); // the pack always prints light
   window.print();
-  setTimeout(() => document.body.classList.remove('printing-pack'), 500);
+  setTimeout(() => { document.body.classList.remove('printing-pack'); if (wasDark) applyTheme(); }, 500);
 }
 
 function packDecisions(scope) {
   const d = [];
   if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push(`<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +${fmtM(1.1)} and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.`);
   ensureDecisions().filter(x => x.status === 'Pending' && (scope === 'all' || x.progId === scope))
-    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(x.title)}. ${esc(x.why)}`));
+    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(decTitle(x))}. ${esc(x.why)}`));
   openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
     .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
   const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
@@ -1910,7 +1912,7 @@ function renderPack() {
       <div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Steering committee pack · ${fmtMonth(today)}</p>
         <h2 id="packTitle" class="text-xl font-extrabold text-slate-900 leading-tight">${esc(title)}</h2>
-        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · EUR</p>
+        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · ${currentCcy()}${currentCcy() === 'EUR' ? '' : ' (illustrative fixed rate)'}</p>
       </div>
       <div class="text-right shrink-0">${ragBadge(h)}</div>
     </header>
@@ -2079,6 +2081,8 @@ function seedDecisions() {
     { id: 'DEC-06', progId: 'p3', day: t - 2, forum: 'Steering Committee', by: 'CFO', status: 'Pending', links: 'RISK-03', title: 'Choose the Day 1 operating model for the divested unit: stand-alone or buyer-integrated', why: 'Options paper tabled. Stand-alone costs more but removes TSA dependency on shared ERP.' }
   ];
 }
+// Money in titles is stored in EUR as {money:1.1} and formatted in the display currency.
+const decTitle = d => String(d.title).replace(/\{money:([\d.]+)\}/g, (_, v) => fmtM(+v));
 const ensureDecisions = () => { if (!Array.isArray(state.decisions)) state.decisions = seedDecisions(); return state.decisions; };
 
 function nextDecisionId() {
@@ -2113,7 +2117,7 @@ function renderDecisionLog(sel) {
             <tr class="border-t border-slate-100 align-top ${d.status === 'Superseded' ? 'opacity-60' : ''}">
               <td class="py-2 px-3 font-mono text-[10px] text-slate-500 whitespace-nowrap">${d.id}</td>
               <td class="py-2 px-3 whitespace-nowrap">${fmtDate(d.day)}</td>
-              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(d.title)}</div>
+              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(decTitle(d))}</div>
                 <div class="text-[11px] text-slate-600 mt-0.5">${esc(d.why)}</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">${esc(prog(d.progId) ? prog(d.progId).short : '')}${d.links ? ' · Linked: ' + esc(d.links) : ''}</div></td>
               <td class="py-2 px-3 whitespace-nowrap">${esc(d.forum)}<div class="text-[10px] text-slate-500">${esc(d.by)}</div></td>
@@ -2487,7 +2491,7 @@ applyTheme();
 const REBASE_REASONS = ['Scope change approved by the CCB', 'Vendor delivery slip', 'Regulatory deadline moved', 'Dependency on another programme slipped', 'Resource gap after re-plan'];
 function rebaselines(t) {
   const n = parseInt(String(t.id).split('-')[1], 10) || 0;
-  const hist = t.status === 'Backlog' ? 0 : n % 9 === 0 ? 2 : n % 6 === 1 ? 1 : 0;
+  const hist = t.start > state.seededDay - 30 ? 0 : n % 9 === 0 ? 2 : n % 6 === 1 ? 1 : 0; // only work that started a month before the demo was seeded
   const list = Array.from({ length: hist }, (_, i) => ({
     cr: `CR-0${String(10 + ((n * 3 + i * 7) % 30)).padStart(2, '0')}`,
     reason: REBASE_REASONS[(n + i) % REBASE_REASONS.length],
