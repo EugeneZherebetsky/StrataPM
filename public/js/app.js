@@ -465,6 +465,7 @@ function renderView() {
   else if (v === 'kanban') renderKanbanView(canvas);
   else if (v === 'gantt') renderGanttView(canvas);
   else renderGovernanceView(canvas);
+  glossify(canvas);
 }
 
 // 1. PORTFOLIO OVERVIEW
@@ -2289,6 +2290,50 @@ function renderGateReadiness(sel) {
     </div>`;
 }
 // ==================== GATE-CRITERIA END ====================
+
+// ==================== GLOSSARY-TIPS START: hover / focus tooltips on abbreviations ====================
+// Wraps the first use of each glossary abbreviation in the current view in <abbr>, so the
+// full term shows on hover; Alt+click (or the Help panel) gives the full definition.
+let GLOSS_RE = null, GLOSS_MAP = null;
+function glossify(root) {
+  if (!root) return;
+  if (!GLOSS_RE) {
+    GLOSS_MAP = {};
+    GLOSSARY.forEach(g => { if (/[A-Z]{2}/.test(g.t) && /^[A-Z0-9][A-Za-z0-9/&+.-]*[A-Z0-9]$/.test(g.t) && !['AP', 'AC', 'EV', 'PV'].includes(g.t)) GLOSS_MAP[g.t] = g; });
+    const keys = Object.keys(GLOSS_MAP).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\/&]/g, '\\$&'));
+    GLOSS_RE = new RegExp(`(?<![A-Za-z0-9/])(${keys.join('|')})(?![A-Za-z0-9/])`, 'g');
+  }
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('button, a, input, select, textarea, label, abbr, svg, script, style, .font-mono') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const text = node.nodeValue;
+    GLOSS_RE.lastIndex = 0;
+    let m, last = 0, frag = null;
+    while ((m = GLOSS_RE.exec(text))) {
+      const term = m[1];
+      if (seen.has(term)) continue;
+      seen.add(term);
+      frag = frag || document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const a = document.createElement('abbr');
+      a.textContent = term;
+      a.title = `${GLOSS_MAP[term].full}. Alt+click for the definition.`;
+      a.className = 'gloss-abbr';
+      frag.append(a);
+      last = m.index + term.length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('abbr.gloss-abbr');
+  if (a && e.altKey) { e.preventDefault(); openHelp('glossary', a.textContent); }
+});
+// ==================== GLOSSARY-TIPS END ====================
 
 // ==================== INIT ====================
 (function stampBuild() {
