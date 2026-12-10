@@ -599,12 +599,13 @@ function renderKanbanView(canvas) {
   const tasks = getFilteredTasks();
   canvas.innerHTML = `
     <p class="mb-3 text-xs text-slate-600" id="kanbanHint">Drag cards between columns, or focus a card and press <kbd class="px-1 rounded bg-slate-100 border">←</kbd> / <kbd class="px-1 rounded bg-slate-100 border">→</kbd> to move it. <kbd class="px-1 rounded bg-slate-100 border">Enter</kbd> opens details. WIP limits flag bottlenecks.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <p class="md:hidden mb-2 text-[11px] font-semibold text-slate-600">Swipe sideways for the other columns →</p>
+    <div class="kanban-board flex items-start md:items-stretch md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 pb-2 md:pb-0">
       ${kanbanColumns.map(col => {
         const colTasks = tasks.filter(t => t.status === col.name);
         const overWip = colTasks.length > col.wip;
         return `
-          <section aria-label="${esc(col.name)} column, ${colTasks.length} cards${overWip ? ', over WIP limit' : ''}" class="kanban-col bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col min-h-[420px] transition"
+          <section aria-label="${esc(col.name)} column, ${colTasks.length} cards${overWip ? ', over WIP limit' : ''}" class="kanban-col w-[82%] shrink-0 snap-start md:w-auto md:shrink bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col min-h-[420px] transition"
                ondragover="event.preventDefault(); this.classList.add('drag-over')"
                ondragleave="this.classList.remove('drag-over')"
                ondrop="handleDrop(event, '${col.name}'); this.classList.remove('drag-over')">
@@ -702,9 +703,9 @@ function renderGanttView(canvas) {
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div class="text-xs font-bold text-slate-800">Baseline vs forecast schedule${all.length > tasks.length ? ` <span class="font-normal text-slate-600">(first ${tasks.length} of ${all.length}; pick a programme to see all)</span>` : ''}</div>
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-xs min-w-0 max-w-full">
         <label for="baselineSelect" class="text-slate-600">Compare against:</label>
-        <select id="baselineSelect" onchange="state.ui.baseline=this.value; saveState(); renderAll()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+        <select id="baselineSelect" onchange="state.ui.baseline=this.value; saveState(); renderAll()" class="max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
           <option value="v1" ${state.ui.baseline === 'v1' ? 'selected' : ''}>Baseline v1: Original Approved</option>
           <option value="v2" ${state.ui.baseline === 'v2' ? 'selected' : ''} ${v2Ready ? '' : 'disabled'}>Baseline v2: Post CR-042${v2Ready ? '' : ' (sign CR-042 to create)'}</option>
         </select>
