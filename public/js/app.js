@@ -1118,6 +1118,7 @@ function toggleFullScreenDemo() {
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
 const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal'];
 const dialogReturn = {};
+const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
 const isOpen = id => !document.getElementById(id).classList.contains('hidden');
 
@@ -1125,6 +1126,8 @@ function openModal(id) {
   const el = document.getElementById(id);
   if (!isOpen(id)) dialogReturn[id] = document.activeElement;
   el.classList.remove('hidden');
+  const at = dialogStack.indexOf(id); if (at >= 0) dialogStack.splice(at, 1);
+  dialogStack.push(id);
   if (id === 'searchModal') { const i = document.getElementById('globalSearchInput'); i.value = ''; renderSearchResults(''); }
   if (id === 'inboxDrawer' && !state.inboxRead) { state.inboxRead = true; saveState(); renderInboxBadge(); }
   if (id === 'importModal') document.getElementById('importDryRunBox').classList.add('hidden');
@@ -1136,6 +1139,7 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el.classList.contains('hidden')) return;
   el.classList.add('hidden');
+  const at = dialogStack.indexOf(id); if (at >= 0) dialogStack.splice(at, 1);
   const back = dialogReturn[id];
   if (back && document.body.contains(back) && back.offsetParent !== null) back.focus();
   else document.getElementById('viewCanvas').focus(); // opener was re-rendered: land on the current view
@@ -1143,7 +1147,7 @@ function closeModal(id) {
 const openDrawer = openModal;
 const closeDrawer = closeModal;
 
-function topDialog() { return [...DIALOGS].reverse().find(isOpen); }
+function topDialog() { return [...dialogStack].reverse().find(isOpen) || [...DIALOGS].reverse().find(isOpen); }
 
 DIALOGS.forEach(id => {
   const el = document.getElementById(id);
