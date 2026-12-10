@@ -19,7 +19,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StrataPM" />
   <meta property="og:title" content="StrataPM — Enterprise PMO & Digital Transformation Suite" />
-  <meta property="og:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates and an 18-month roadmap." />
+  <meta property="og:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates, a steering pack and AI-assisted analysis." />
   <meta property="og:url" content="https://pm.ezherebetskii.com/" />
   <meta property="og:image" content="https://pm.ezherebetskii.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -27,7 +27,7 @@
   <meta property="og:image:alt" content="StrataPM portfolio dashboard" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="StrataPM — Enterprise PMO & Digital Transformation Suite" />
-  <meta name="twitter:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates and an 18-month roadmap." />
+  <meta name="twitter:description" content="Explore a live, interactive PMO workspace: portfolio roll-up, EVM, RAID, stage-gates, a steering pack and AI-assisted analysis." />
   <meta name="twitter:image" content="https://pm.ezherebetskii.com/og-image.png" />
 
   <link rel="stylesheet" href="/src/main.css" />
@@ -58,8 +58,8 @@
 
       <nav id="showcaseNav" aria-label="Page sections" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 whitespace-nowrap">
         <a href="#workspaceSection" class="hover:text-brand-600 transition">Interactive App</a>
-        <a href="#roadmapSection" class="hover:text-brand-600 transition">18-Month Build Plan</a>
-        <a href="#complianceSection" class="hover:text-brand-600 transition">Governance & Pricing</a>
+        <a href="#methodSection" class="hover:text-brand-600 transition">How I Run a Portfolio</a>
+        <a href="#complianceSection" class="hover:text-brand-600 transition">Standards</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -289,76 +289,67 @@
     </div>
   </section>
 
-  <!-- 18-Month Phased Build Roadmap (Hidden in Full-Screen Demo Mode) -->
-  <section id="roadmapSection" class="py-14 bg-slate-900 text-white px-4 sm:px-6">
+  <!-- METHOD START: How I run a transformation portfolio (Hidden in Full-Screen Demo Mode) -->
+  <section id="methodSection" class="py-14 bg-slate-900 text-white px-4 sm:px-6" aria-labelledby="methodTitle">
     <div class="max-w-[1440px] mx-auto">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">18-Month Delivery Plan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Phased Build Roadmap (MVP → Enterprise)</h2>
+          <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">The method behind the tool</span>
+          <h2 id="methodTitle" class="text-2xl sm:text-3xl font-extrabold mt-1">How I run a transformation portfolio</h2>
         </div>
-        <p class="text-slate-400 text-sm max-w-lg">Front-loads multi-homing, centralized ACLs, and event-sourced audit logs in Sprint 0 so enterprise governance and AI plug in cleanly.</p>
+        <p class="text-slate-400 text-sm max-w-lg">One governance rhythm across every programme, so status, risks and decisions live in one place instead of a dozen spreadsheets and decks.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="bg-slate-800/80 border border-brand-500/60 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-brand-600 text-xs font-bold">Phase 1: MVP</span>
-            <span class="text-xs text-slate-400">Months 1–4</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Core Execution & Fast Start</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>List & Kanban views + WebSocket sync</li>
-            <li>Unified Inbox, Global Search (⌘K)</li>
-            <li>30-Day Trash/Restore & Archiving</li>
-            <li>Guided CSV Importer + Rollback</li>
-            <li>MFA, Base RBAC & WCAG 2.2 AA target</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Weekly</span>
+          <h3 class="font-bold text-sm mb-2">Workstream rhythm</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Owners update % complete and blockers</li>
+            <li>Overdue and over-WIP items reviewed first</li>
+            <li>RAID scored as probability × impact</li>
           </ul>
+          <button type="button" onclick="selectProgramme('all'); switchView('kanban'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Kanban →</button>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-xs font-bold">Phase 2: V1</span>
-            <span class="text-xs text-slate-400">Months 5–8</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Scheduling, Agile & Ecosystem</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>Gantt, FS/SS/FF/SF Dependencies & CPM</li>
-            <li>Agile Sprints, Velocity & Git Sync</li>
-            <li>Unlimited Custom Fields & Time Logs</li>
-            <li>Native Asana & Jira Importers</li>
-            <li>No-Code Automations & AI Summaries</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Monthly</span>
+          <h3 class="font-bold text-sm mb-2">Steering committee</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>One-page pack: RAG, CPI/SPI, EAC vs budget</li>
+            <li>Decisions needed, not status theatre</li>
+            <li>CIO reporting on budget, KPIs and roadmap</li>
           </ul>
+          <button type="button" onclick="openPack('all')" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Steering pack →</button>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-xs font-bold">Phase 3: V2</span>
-            <span class="text-xs text-slate-400">Months 9–13</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Portfolios, Budgets & Approvals</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>Portfolios, OKRs & Workload Heatmaps</li>
-            <li>Multi-Currency Budgets & FX Locking</li>
-            <li>Sequential/Parallel Approvals & Proofing</li>
-            <li>MS Project (.mpp) Importer & Mobile</li>
-            <li>Admin Adoption Analytics & Semantic AI</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Every phase</span>
+          <h3 class="font-bold text-sm mb-2">Stage gates and go/no-go</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Exit criteria checked before the next phase</li>
+            <li>UAT, pilot waves, then cutover with hypercare</li>
+            <li>Every gate decision signed and recorded</li>
           </ul>
+          <button type="button" onclick="selectProgramme('p9'); switchView('list'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: Digital Workplace →</button>
         </div>
-        <div class="bg-slate-800/50 border border-emerald-500/40 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-xs font-bold">Phase 4: V3</span>
-            <span class="text-xs text-slate-400">Months 14–18</span>
-          </div>
-          <h3 class="font-bold text-sm mb-2">Enterprise PMO & AI Governance</h3>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
-            <li>RAID Logs, Change Control & Stage-Gates</li>
-            <li>Multi-Baseline & EVM (CPI / SPI)</li>
-            <li>E-signatures designed for 21 CFR Part 11 / eIDAS</li>
-            <li>SSO/SCIM, RTL, VPAT & SOC 2 audit readiness</li>
-            <li>HITL AI Agents, SIEM Logs & EU AI Act</li>
+        <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 flex flex-col">
+          <span class="text-xs font-bold text-brand-300 mb-2">Always</span>
+          <h3 class="font-bold text-sm mb-2">Change control</h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside flex-1">
+            <li>Change requests carry cost and schedule impact</li>
+            <li>Change board approves in sequence</li>
+            <li>A new baseline never overwrites the old one</li>
           </ul>
+          <button type="button" onclick="selectProgramme('p1'); switchView('governance'); document.getElementById('workspaceSection').scrollIntoView({behavior:'smooth'})" class="mt-4 text-left text-xs font-semibold text-brand-300 hover:text-white">See it: CR-042 →</button>
         </div>
+      </div>
+      <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">Numbers over colours.</strong> <span class="text-slate-400">Health comes from CPI and SPI, not self-reported green.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">One register.</strong> <span class="text-slate-400">Risks, issues and dependencies across all workstreams.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">Decisions on record.</strong> <span class="text-slate-400">Approvals and sign-offs land in an audit log.</span></div>
+        <div class="rounded-xl border border-slate-700 px-3 py-2.5"><strong class="text-white">AI advises, people decide.</strong> <span class="text-slate-400">Every AI suggestion waits for a human.</span></div>
       </div>
     </div>
   </section>
+  <!-- METHOD END -->
 
   <!-- Enterprise Readiness & Compliance Strip (Hidden in Full-Screen Demo Mode) -->
   <section id="complianceSection" class="py-12 px-4 sm:px-6 max-w-[1440px] mx-auto" aria-labelledby="complianceTitle">
@@ -383,8 +374,8 @@
           <div class="text-[11px] text-slate-600 mt-0.5">Part 11 / eIDAS signing flow and EU AI Act human oversight, modelled in the demo</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 col-span-2 md:col-span-1">
-          <div class="text-lg font-extrabold text-brand-600">4 Pricing Tiers</div>
-          <div class="text-[11px] text-slate-600 mt-0.5">Packaging concept: Free → Pro → Business → Enterprise</div>
+          <div class="text-lg font-extrabold text-brand-600">Privacy by design</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">No backend: demo data and changes stay in your browser</div>
         </div>
       </div>
     </div>

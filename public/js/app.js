@@ -1132,7 +1132,7 @@ function simulateImport(source) {
 // ==================== FULL-SCREEN MODE ====================
 function toggleFullScreenDemo() {
   isFullScreen = !isFullScreen;
-  ['heroSection', 'roadmapSection', 'complianceSection'].forEach(id => document.getElementById(id).classList.toggle('hidden', isFullScreen));
+  ['heroSection', 'methodSection', 'complianceSection'].forEach(id => document.getElementById(id).classList.toggle('hidden', isFullScreen));
   document.getElementById('showcaseNav').classList.toggle('lg:flex', !isFullScreen);
   document.getElementById('demoModeLabel').textContent = isFullScreen ? 'Exit Demo Mode' : 'Full-Screen Demo';
   document.getElementById('demoModeBtn').setAttribute('aria-pressed', String(isFullScreen));
@@ -1350,7 +1350,6 @@ const GLOSSARY = [
   { t: 'EAC', full: 'Estimate at Completion', cat: 'evm', def: 'The forecast total cost if current cost efficiency continues. StrataPM uses EAC = BAC ÷ CPI. If EAC is higher than BAC, the programme is heading for an overspend.', where: 'Portfolio tile, Gantt & EVM tab' },
   { t: 'RAG', full: 'Red / Amber / Green', cat: 'evm', def: 'Traffic-light status used in status reports. Here it is shown as On Track (green ✓), At Risk (amber ▲) and Off Track (red ✕), always with an icon and text, never colour alone.', where: 'Sidebar dots, programme cards' },
   { t: 'KPI', full: 'Key Performance Indicator', cat: 'evm', def: 'A measurable value that shows whether an objective is being met, for example CPI, SPI, open high risks or adoption rate.' },
-  { t: 'OKR', full: 'Objectives and Key Results', cat: 'evm', def: 'A goal-setting method: a qualitative objective plus 3–5 measurable key results. Listed in the product roadmap for portfolio planning.', where: '18-month build plan' },
   { t: 'Baseline', full: 'Approved plan snapshot', cat: 'evm', def: 'The approved version of scope, schedule and budget that progress is measured against. A signed change request can create a new baseline (v2) without losing the original (v1).', where: 'Gantt & EVM → "Compare against"' },
   { t: 'Forecast', full: 'Expected finish date', cat: 'evm', def: 'Where the work is now expected to finish. The gap between forecast and baseline is the slip, shown as "+Nd" on the Gantt.', where: 'Gantt & EVM tab' },
 
@@ -1368,12 +1367,9 @@ const GLOSSARY = [
   { t: 'Kanban', full: 'Visual flow board', cat: 'gov', def: 'A board with columns for each stage of work (Backlog → In Progress → In Review / Gate → Done). Cards move right as work progresses.', where: 'Kanban tab' },
   { t: 'Gantt', full: 'Gantt chart', cat: 'gov', def: 'A timeline with one bar per piece of work. StrataPM shows the baseline bar (thin, grey) above the forecast bar (thick), so slippage is visible at a glance.', where: 'Gantt & EVM tab' },
   { t: 'WBS', full: 'Work Breakdown Structure', cat: 'gov', def: 'A hierarchical breakdown of all the work in a project into manageable pieces. Mentioned as an import source for MS Project files.', where: 'Importer' },
-  { t: 'CPM', full: 'Critical Path Method', cat: 'gov', def: 'A scheduling technique that finds the longest chain of dependent tasks; any delay on it delays the whole project.', where: '18-month build plan' },
-  { t: 'FS / SS / FF / SF', full: 'Finish-to-Start, Start-to-Start, Finish-to-Finish, Start-to-Finish', cat: 'gov', def: 'The four types of task dependency. FS, the most common, means B cannot start until A finishes.', where: '18-month build plan' },
   { t: 'UAT', full: 'User Acceptance Testing', cat: 'gov', def: 'Testing by business users to confirm a solution works for them before go-live.', where: 'Task subtasks' },
   { t: 'Cutover', full: 'Switch to the new system', cat: 'gov', def: 'The planned, time-boxed move from the old system to the new one, run from a step-by-step runbook with a go/no-go decision.', where: 'Task subtasks' },
   { t: 'Hypercare', full: 'Intensive post-go-live support', cat: 'gov', def: 'A period after go-live with extra support staff and fast fixes, before handover to normal operations.', where: 'Task subtasks' },
-  { t: 'MVP', full: 'Minimum Viable Product', cat: 'gov', def: 'The smallest release that delivers real value and lets you learn from users. Phase 1 of the build plan.', where: '18-month build plan' },
   { t: 'SOP', full: 'Standard Operating Procedure', cat: 'gov', def: 'A documented, repeatable way of doing a task.' },
   { t: 'SLA', full: 'Service Level Agreement', cat: 'gov', def: 'An agreed, measurable level of service, such as response or resolution time.' },
   { t: 'Purview', full: 'Microsoft Purview', cat: 'sec', def: 'Microsoft\'s data governance and compliance suite: sensitivity labels, retention and data loss prevention for M365.', where: 'Digital Workplace programme' },
@@ -1411,13 +1407,10 @@ const GLOSSARY = [
   { t: 'M365', full: 'Microsoft 365', cat: 'sys', def: 'Microsoft\'s cloud productivity suite: Outlook, Teams, SharePoint, OneDrive, Office apps and Copilot.' },
   { t: 'Entra ID', full: 'Microsoft Entra ID (formerly Azure AD)', cat: 'sys', def: 'Microsoft\'s cloud identity service that controls sign-in and access.' },
   { t: 'SSO', full: 'Single Sign-On', cat: 'sys', def: 'One login gives access to many applications.' },
-  { t: 'SCIM', full: 'System for Cross-domain Identity Management', cat: 'sys', def: 'A standard for automatically creating and removing user accounts across applications.' },
   { t: 'EHS', full: 'Environment, Health & Safety', cat: 'sys', def: 'The function (and platform) that manages workplace safety, incidents and environmental compliance.' },
   { t: 'AP', full: 'Accounts Payable', cat: 'sys', def: 'The finance team and process that pays supplier invoices.' },
   { t: 'CSV', full: 'Comma-Separated Values', cat: 'sys', def: 'A simple spreadsheet export format used for imports.', where: 'Importer' },
   { t: '.mpp', full: 'Microsoft Project file', cat: 'sys', def: 'The native file format of Microsoft Project schedules.', where: 'Importer' },
-  { t: 'RBAC', full: 'Role-Based Access Control', cat: 'sys', def: 'Permissions granted by role (viewer, editor, approver) rather than person by person.', where: '18-month build plan' },
-  { t: 'RTL', full: 'Right-to-Left', cat: 'sys', def: 'Interface support for languages written right to left, such as Arabic.', where: '18-month build plan' },
 
   // Security, risk & compliance
   { t: 'ISO 27001', full: 'Information security management standard', cat: 'sec', def: 'International standard for an information security management system (ISMS).' },
@@ -1430,7 +1423,6 @@ const GLOSSARY = [
   { t: 'EDR / XDR', full: 'Endpoint / Extended Detection and Response', cat: 'sec', def: 'Tools that detect and respond to threats on devices (EDR) or across devices, email, identity and network (XDR).' },
   { t: 'SOC', full: 'Security Operations Centre', cat: 'sec', def: 'The team that monitors and responds to security alerts around the clock. Not to be confused with SOC 2.' },
   { t: 'MDR', full: 'Managed Detection and Response', cat: 'sec', def: 'An outsourced service that runs threat detection and response for you.' },
-  { t: 'SIEM', full: 'Security Information and Event Management', cat: 'sec', def: 'A system that collects and correlates security logs from across the organisation.' },
   { t: 'DRP / BCP', full: 'Disaster Recovery Plan / Business Continuity Plan', cat: 'sec', def: 'How IT systems are restored after an outage (DRP) and how the business keeps operating meanwhile (BCP).' },
   { t: 'SOC 2', full: 'System and Organization Controls 2', cat: 'sec', def: 'An independent audit report on a service provider\'s security, availability and confidentiality controls.' },
   { t: 'GDPR', full: 'General Data Protection Regulation', cat: 'sec', def: 'EU law on the protection of personal data.' },
@@ -1442,7 +1434,6 @@ const GLOSSARY = [
   { t: '21 CFR Part 11', full: 'US FDA electronic records rule', cat: 'sec', def: 'US rule defining when electronic records and signatures are trustworthy (identity, meaning, timestamp, audit trail).' },
   { t: 'eIDAS', full: 'EU electronic identification and trust services regulation', cat: 'sec', def: 'EU rules that give electronic signatures legal standing.' },
   { t: 'WCAG', full: 'Web Content Accessibility Guidelines', cat: 'sec', def: 'The standard for accessible web content. 2.2 AA is the usual target level.' },
-  { t: 'VPAT', full: 'Voluntary Product Accessibility Template', cat: 'sec', def: 'A document describing how a product conforms to accessibility standards.' },
   { t: 'ISO 9001', full: 'Quality management standard', cat: 'sec', def: 'International standard for quality management systems.' },
   { t: 'ISO 17025', full: 'Testing laboratory standard', cat: 'sec', def: 'Requirements for the competence of testing and calibration laboratories.' },
   { t: 'ISO 45001', full: 'Occupational health & safety standard', cat: 'sec', def: 'International standard for health and safety management systems.' },
