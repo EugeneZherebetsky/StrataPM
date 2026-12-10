@@ -149,7 +149,7 @@ const isoToDay = iso => Math.floor(Date.parse(iso + 'T00:00:00Z') / DAY_MS);
 function todayDay() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS); }
 const fmtDate = day => new Date(day * DAY_MS).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const fmtMonth = day => new Date(day * DAY_MS).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
-const fmtM = (v, dp = 1) => '€' + v.toFixed(dp) + 'M';
+const fmtM = (v, dp = 1) => (typeof state !== 'undefined' && state && typeof ccySym === 'function' ? ccySym() + (v * CURRENCIES[currentCcy()].rate).toFixed(dp) : '€' + v.toFixed(dp)) + 'M';
 const fmtIdx = v => (isFinite(v) ? v.toFixed(2) : '—');
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -296,7 +296,7 @@ function health(r) {
   return 'On Track';
 }
 
-const liveTasks = () => state.tasks.filter(t => !t.deleted);
+const liveTasks = () => state.tasks.filter(t => !t.deleted && inRegion(t));
 const progTasks = pid => liveTasks().filter(t => t.progId === pid);
 const progRollup = pid => rollup(progTasks(pid));
 const portfolioRollup = () => rollup(liveTasks());
@@ -345,6 +345,7 @@ let isFullScreen = false;
 function renderAll() {
   renderHero();
   renderRoleUI();
+  renderRegionCcyUI();
   renderSidebar();
   updateTabStyles();
   renderView();
@@ -486,7 +487,7 @@ function renderPortfolioView(canvas) {
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="text-[10px] font-bold uppercase text-slate-600">Workstreams Tracked</div>
         <div class="text-xl font-extrabold text-slate-900 mt-0.5">${r.count}</div>
-        <div class="text-[11px] text-slate-600"><span class="text-emerald-700 font-medium">${r.done} completed</span>${r.overdue ? ` • <span class="text-rose-700 font-medium">${r.overdue} overdue</span>` : ''}</div>
+        <div class="text-[11px] text-slate-600"><span class="text-emerald-700 font-medium">${r.done} completed</span>${r.overdue ? ` • <span class="text-rose-700 font-medium">${r.overdue} overdue</span>` : ''}${rebaseRollup(liveTasks()).workstreams ? ` • <span class="text-amber-800 font-medium">${rebaseRollup(liveTasks()).workstreams} rebaselined</span>` : ''}</div>
       </div>
       <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
         <div class="text-[10px] font-bold uppercase text-rose-700">Open High Risks</div>
@@ -506,7 +507,7 @@ function renderPortfolioView(canvas) {
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      ${programmes.map(p => {
+      ${programmes.filter(p => currentRegion() === 'all' || progRollup(p.id).count > 0).map(p => {
         const pr = progRollup(p.id);
         const h = health(pr);
         const pct = Math.round(pr.pct);
@@ -532,7 +533,7 @@ function renderPortfolioView(canvas) {
           </span>
           <span class="block w-full">
             <span class="flex items-center justify-between text-[11px] text-slate-600 mb-1">
-              <span class="font-medium text-slate-700">${esc(p.gate)}</span>
+              <span class="font-medium text-slate-700">${esc(p.gate)}${(() => { const rb = rebaseRollup(progTasks(p.id)); return rb.total ? ` <span class="text-amber-800">· ↻ ${rb.total} rebaseline${rb.total === 1 ? '' : 's'}</span>` : ''; })()}</span>
               <span>${pct}% earned${pr.overdue ? ` • ${pr.overdue} overdue` : ''}</span>
             </span>
             <span class="block w-full h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
@@ -576,7 +577,7 @@ function renderListView(canvas) {
             <tr class="hover:bg-slate-50/90 transition">
               <td class="py-2.5 px-3">
                 <button type="button" onclick="openTaskDrawer('${t.id}')" class="text-left font-semibold text-slate-900 hover:text-brand-700 hover:underline">${esc(t.title)}</button>
-                <div class="text-[10px] text-slate-500 font-mono">${t.id} • ${esc(p.short)} • ${esc(t.region)}</div>
+                <div class="text-[10px] text-slate-500 font-mono flex flex-wrap items-center gap-1.5">${t.id} • ${esc(p.short)} • ${esc(t.region)} ${rebaseBadge(t)}</div>
               </td>
               <td class="py-2.5 px-3">
                 <button type="button" onclick="cycleTaskStatus('${t.id}')" aria-label="Status: ${esc(t.status)}. Move to next stage" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap ${taskStatusBadge(t.status)}">${esc(t.status)}</button>
@@ -759,7 +760,7 @@ function renderGovernanceView(canvas) {
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">Change Control Board (CCB)</span>
-              <span class="text-xs font-bold text-slate-900">CR-042: Westmark Americas S/4HANA Re-baseline (+€1.1M)</span>
+              <span class="text-xs font-bold text-slate-900">CR-042: Westmark Americas S/4HANA Re-baseline (+${fmtM(1.1)})</span>
             </div>
             <div class="text-xs text-slate-700 mt-1">
               Sequential chain: <span class="text-emerald-700 font-semibold">1. SAP Architect ✓</span> → <span class="text-emerald-700 font-semibold">2. Group Finance ✓</span> → <span class="${cr.signed ? 'text-emerald-700' : 'text-amber-800'} font-bold">3. Programme Director (${cr.signed ? 'Signed ✓' : 'Awaiting e-sign'})</span>
@@ -870,7 +871,7 @@ function completeESign(e) {
   const r2 = state.raid.find(r => r.id === 'RISK-02');
   if (r2 && r2.type === 'Risk') r2.status = 'Mitigating (CR-042 approved)';
   logAudit(`CR-042 signed by ${name.slice(0, 80)} (${meaning}). Baseline v2 created.`);
-  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+€1.1M, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
+  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+{money:1.1}, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
   saveState();
   closeModal('esignModal');
   renderAll();
@@ -907,6 +908,10 @@ function openTaskDrawer(id, keepFocus) {
       <div><dt class="text-slate-600">Planned value (PV)</dt><dd class="font-bold text-slate-800 font-mono">${fmtM(e.pv, 2)}</dd></div>
       <div><dt class="text-slate-600">Earned value (EV)</dt><dd class="font-bold text-slate-800 font-mono">${fmtM(e.ev, 2)}</dd></div>
     </dl>
+    <div class="p-3 rounded-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-1"><h3 class="font-bold text-slate-800">Rebaselines</h3><span class="font-mono font-bold ${rebaseCount(t) ? 'text-amber-800' : 'text-slate-600'}">${rebaseCount(t)}</span></div>
+      ${rebaseHistoryHtml(t)}
+    </div>
     <div>
       <label for="pctInput" class="font-bold text-slate-800 flex justify-between mb-1"><span>% complete</span><span id="pctOut" class="font-mono">${t.pct}%</span></label>
       <input id="pctInput" type="range" min="0" max="100" step="5" value="${t.pct}" class="w-full accent-brand-600"
@@ -1079,8 +1084,8 @@ function runAIPrompt(type) {
   } else if (type === 'erp') {
     const r = progRollup('p1');
     html = hitlCard(id, `ERP CPI ${fmtIdx(r.cpi)} (EAC ${fmtM(r.eac, 2)} vs BAC ${fmtM(r.bac, 2)}):`,
-      'Reallocate €0.4M from S&OP contingency to Westmark Americas master data cleansing?',
-      'Reallocated €0.4M to master data cleansing', 'Rejected €0.4M ERP reallocation');
+      `Reallocate ${fmtM(0.4)} from S&OP contingency to Westmark Americas master data cleansing?`,
+      `Reallocated ${fmtM(0.4)} to master data cleansing`, `Rejected ${fmtM(0.4)} ERP reallocation`);
     logText = `Assistant: proposed mitigation for ERP CPI ${fmtIdx(r.cpi)}.`;
   } else {
     const csrd = state.tasks.find(t => t.compliance === 'CSRD');
@@ -1378,6 +1383,7 @@ const GLOSSARY = [
   { t: 'EAC', full: 'Estimate at Completion', cat: 'evm', def: 'The forecast total cost if current cost efficiency continues. StrataPM uses EAC = BAC ÷ CPI. If EAC is higher than BAC, the programme is heading for an overspend.', where: 'Portfolio tile, Gantt & EVM tab' },
   { t: 'RAG', full: 'Red / Amber / Green', cat: 'evm', def: 'Traffic-light status used in status reports. Here it is shown as On Track (green ✓), At Risk (amber ▲) and Off Track (red ✕), always with an icon and text, never colour alone.', where: 'Sidebar dots, programme cards' },
   { t: 'KPI', full: 'Key Performance Indicator', cat: 'evm', def: 'A measurable value that shows whether an objective is being met, for example CPI, SPI, open high risks or adoption rate.' },
+  { t: 'Rebaseline', full: 'Approved change to the baseline', cat: 'evm', def: 'Resetting the plan a workstream is measured against, after a signed change request. The ↻ badge and count show how often a workstream has been rebaselined: frequent rebaselines hide slippage, so steering committees watch the count.', where: 'List view, task details, programme cards' },
   { t: 'Baseline', full: 'Approved plan snapshot', cat: 'evm', def: 'The approved version of scope, schedule and budget that progress is measured against. A signed change request can create a new baseline (v2) without losing the original (v1).', where: 'Gantt & EVM → "Compare against"' },
   { t: 'Forecast', full: 'Expected finish date', cat: 'evm', def: 'Where the work is now expected to finish. The gap between forecast and baseline is the slip, shown as "+Nd" on the Gantt.', where: 'Gantt & EVM tab' },
 
@@ -1486,7 +1492,7 @@ const GLOSSARY = [
   { t: 'KSA', full: 'Kingdom of Saudi Arabia', cat: 'org', def: 'Country abbreviation used for the Saudi plant.' },
   { t: 'CET', full: 'Central European Time', cat: 'org', def: 'Time zone used for the inbox quiet hours.' },
   { t: 'FX', full: 'Foreign Exchange', cat: 'org', def: 'Currency conversion. "FX locking" fixes the rate used for a budget.' },
-  { t: 'EUR / USD / INR / SAR / TRY', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar, Indian rupee, Saudi riyal and Turkish lira. Budgets in the demo are in EUR (€M = millions of euros).' },
+  { t: 'EUR / USD / GBP', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar and pound sterling. The demo data is in EUR (€M = millions of euros); the Currency switch in the sidebar converts figures at illustrative fixed rates (1 EUR = 1.08 USD = 0.85 GBP).', where: 'Sidebar footer' },
   { t: 'GST', full: 'Goods and Services Tax (India)', cat: 'org', def: 'India\'s indirect tax; larger businesses must issue e-invoices through a government portal.' },
   { t: 'ZATCA', full: 'Zakat, Tax and Customs Authority (Saudi Arabia)', cat: 'org', def: 'The Saudi authority that runs the mandatory e-invoicing (FATOORA) programme.' },
 ];
@@ -1704,6 +1710,7 @@ function agentSnapshot(scope) {
       return {
         id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
         health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        rebaselines: rebaseRollup(progTasks(p.id)),
         weeklyTrend8w: { cpi: trendSeries(p.id, 'cpi'), spi: trendSeries(p.id, 'spi') },
         workstreams: progTasks(p.id).map(t => {
           const e = taskEvm(t, today);
@@ -1713,7 +1720,7 @@ function agentSnapshot(scope) {
             compliance: t.compliance, pctComplete: t.pct, bac: r2(t.bac), pv: r2(e.pv), ev: r2(e.ev), ac: r2(t.ac),
             baselineDue: new Date(bd * DAY_MS).toISOString().slice(0, 10),
             forecastDue: new Date((t.status === 'Done' ? t.baseDue : Math.max(t.foreDue, bd)) * DAY_MS).toISOString().slice(0, 10),
-            daysOverdue: isOverdue(t, today) ? today - bd : 0
+            daysOverdue: isOverdue(t, today) ? today - bd : 0, rebaselineCount: rebaseCount(t)
           };
         })
       };
@@ -1721,7 +1728,7 @@ function agentSnapshot(scope) {
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
     benefits: scopeBenefits(scope).map(b => ({ programme: b.progId, benefit: b.name, unit: b.unit, target: b.target, forecast: b.forecast, realisedToDate: b.realised, owner: b.owner, measure: b.measure, status: benefitHealth(b) })),
     suppliers: scopeVendors(scope).map(v => ({ supplier: v.name, role: v.role, programmes: v.progs, contractValue: v.value, spentToDate: v.spent, contractEnd: new Date((todayDay() + v.endIn) * DAY_MS).toISOString().slice(0, 10), sla: v.sla, flags: vendorFlags(v), note: v.note })),
-    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
+    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: decTitle(d), rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
 }
@@ -1853,15 +1860,17 @@ function printPack() {
   logAudit(`Steering pack printed (${document.getElementById('packScope').selectedOptions[0].text}).`);
   saveState(); renderAuditLog();
   document.body.classList.add('printing-pack');
+  const wasDark = document.documentElement.classList.contains('dark');
+  document.documentElement.classList.remove('dark'); // the pack always prints light
   window.print();
-  setTimeout(() => document.body.classList.remove('printing-pack'), 500);
+  setTimeout(() => { document.body.classList.remove('printing-pack'); if (wasDark) applyTheme(); }, 500);
 }
 
 function packDecisions(scope) {
   const d = [];
-  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push(`<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +${fmtM(1.1)} and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.`);
   ensureDecisions().filter(x => x.status === 'Pending' && (scope === 'all' || x.progId === scope))
-    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(x.title)}. ${esc(x.why)}`));
+    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(decTitle(x))}. ${esc(x.why)}`));
   openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
     .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
   const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
@@ -1903,7 +1912,7 @@ function renderPack() {
       <div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Steering committee pack · ${fmtMonth(today)}</p>
         <h2 id="packTitle" class="text-xl font-extrabold text-slate-900 leading-tight">${esc(title)}</h2>
-        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · EUR</p>
+        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · ${currentCcy()}${currentCcy() === 'EUR' ? '' : ' (illustrative fixed rate)'}</p>
       </div>
       <div class="text-right shrink-0">${ragBadge(h)}</div>
     </header>
@@ -2072,6 +2081,8 @@ function seedDecisions() {
     { id: 'DEC-06', progId: 'p3', day: t - 2, forum: 'Steering Committee', by: 'CFO', status: 'Pending', links: 'RISK-03', title: 'Choose the Day 1 operating model for the divested unit: stand-alone or buyer-integrated', why: 'Options paper tabled. Stand-alone costs more but removes TSA dependency on shared ERP.' }
   ];
 }
+// Money in titles is stored in EUR as {money:1.1} and formatted in the display currency.
+const decTitle = d => String(d.title).replace(/\{money:([\d.]+)\}/g, (_, v) => fmtM(+v));
 const ensureDecisions = () => { if (!Array.isArray(state.decisions)) state.decisions = seedDecisions(); return state.decisions; };
 
 function nextDecisionId() {
@@ -2106,7 +2117,7 @@ function renderDecisionLog(sel) {
             <tr class="border-t border-slate-100 align-top ${d.status === 'Superseded' ? 'opacity-60' : ''}">
               <td class="py-2 px-3 font-mono text-[10px] text-slate-500 whitespace-nowrap">${d.id}</td>
               <td class="py-2 px-3 whitespace-nowrap">${fmtDate(d.day)}</td>
-              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(d.title)}</div>
+              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(decTitle(d))}</div>
                 <div class="text-[11px] text-slate-600 mt-0.5">${esc(d.why)}</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">${esc(prog(d.progId) ? prog(d.progId).short : '')}${d.links ? ' · Linked: ' + esc(d.links) : ''}</div></td>
               <td class="py-2 px-3 whitespace-nowrap">${esc(d.forum)}<div class="text-[10px] text-slate-500">${esc(d.by)}</div></td>
@@ -2405,6 +2416,103 @@ function renderVendors(sel) {
     </div>`;
 }
 // ==================== VENDORS END ====================
+
+// ==================== REGION-CURRENCY START: region filter and display currency ====================
+// Guess: each workstream has one lead region. Workstreams tagged "Global" in the seed data are
+// spread across EU and Americas by ID so both views have work; about one in five stays Global
+// (shared) and appears only under "All regions".
+const REGIONS = { all: 'All regions', EU: 'EU', Americas: 'Americas', ASIA: 'Asia & Middle East', Global: 'Global (shared)' };
+function taskZone(t) {
+  const r = t.region || '';
+  const eu = /EU|EMEA|Europe/.test(r), us = /Americas|\bUS\b|USA/.test(r), asia = /India|KSA|APAC|Saudi/.test(r);
+  if (eu + us + asia === 1) return eu ? 'EU' : us ? 'Americas' : 'ASIA';
+  if (eu + us + asia > 1) return 'Global';
+  const n = parseInt(String(t.id).split('-')[1], 10) || 0;
+  return ['EU', 'EU', 'Americas', 'Americas', 'Global'][n % 5];
+}
+const currentRegion = () => (state.ui.region && REGIONS[state.ui.region] && state.ui.region !== 'Global') ? state.ui.region : 'all';
+const inRegion = t => currentRegion() === 'all' || taskZone(t) === currentRegion();
+
+// Illustrative fixed rates for the demo (EUR is the base currency of the data).
+const CURRENCIES = { EUR: { sym: '€', rate: 1 }, USD: { sym: '$', rate: 1.08 }, GBP: { sym: '£', rate: 0.85 } };
+const currentCcy = () => CURRENCIES[state.ui.ccy] ? state.ui.ccy : 'EUR';
+const ccySym = () => CURRENCIES[currentCcy()].sym;
+
+function setRegion(r) {
+  state.ui.region = r;
+  logAudit(`Region filter set to ${REGIONS[r]}.`);
+  saveState(); renderAll();
+  showToast(r === 'all' ? 'Showing all regions.' : `Showing workstreams led from ${REGIONS[r]}.`);
+}
+function setCurrency(c) {
+  state.ui.ccy = c;
+  saveState(); renderAll();
+  showToast(c === 'EUR' ? 'Figures in euros.' : `Figures shown in ${c} at an illustrative fixed rate.`);
+}
+function renderRegionCcyUI() {
+  const rs = document.getElementById('regionSelect'), cs = document.getElementById('ccySelect');
+  if (rs) rs.innerHTML = ['all', 'EU', 'Americas', 'ASIA'].map(k => `<option value="${k}" ${k === currentRegion() ? 'selected' : ''}>${REGIONS[k]}</option>`).join('');
+  if (cs) cs.innerHTML = Object.keys(CURRENCIES).map(k => `<option value="${k}" ${k === currentCcy() ? 'selected' : ''}>${k} (${CURRENCIES[k].sym})</option>`).join('');
+  document.querySelectorAll('[data-money]').forEach(el => { el.textContent = fmtM(+el.dataset.money, 1); });
+  const chip = document.getElementById('regionChip');
+  if (chip) {
+    const on = currentRegion() !== 'all' || currentCcy() !== 'EUR';
+    chip.classList.toggle('hidden', !on);
+    chip.innerHTML = `${currentRegion() !== 'all' ? `Region: <strong>${esc(REGIONS[currentRegion()])}</strong>` : ''}${currentRegion() !== 'all' && currentCcy() !== 'EUR' ? ' · ' : ''}${currentCcy() !== 'EUR' ? `${currentCcy()} at illustrative fixed rate` : ''}${currentRegion() !== 'all' ? ` <button type="button" onclick="setRegion('all')" class="underline ml-1">Show all</button>` : ''}`;
+  }
+}
+// ==================== REGION-CURRENCY END ====================
+
+// ==================== THEME START: light, dark or follow the system ====================
+const THEME_KEY = 'stratapm-theme';
+const themePref = () => { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { return 'system'; } };
+const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'system' && darkMQ && darkMQ.matches);
+  document.documentElement.classList.toggle('dark', dark);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#0b1120' : '#4f46e5';
+  const sel = document.getElementById('themeSelect');
+  if (sel) sel.value = pref;
+}
+function setTheme(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+  applyTheme();
+  showToast(pref === 'system' ? 'Theme follows your system setting.' : `${pref === 'dark' ? 'Dark' : 'Light'} theme on.`);
+}
+if (darkMQ) darkMQ.addEventListener('change', () => { if (themePref() === 'system') applyTheme(); });
+applyTheme();
+// ==================== THEME END ====================
+
+// ==================== REBASELINE START: rebaselined flag and count ====================
+// Guess: earlier approved rebaselines are illustrative history, picked by workstream ID so
+// they stay the same in every browser. Signing CR-042 adds a real one to open ERP work.
+const REBASE_REASONS = ['Scope change approved by the CCB', 'Vendor delivery slip', 'Regulatory deadline moved', 'Dependency on another programme slipped', 'Resource gap after re-plan'];
+function rebaselines(t) {
+  const n = parseInt(String(t.id).split('-')[1], 10) || 0;
+  const hist = t.start > state.seededDay - 30 ? 0 : n % 9 === 0 ? 2 : n % 6 === 1 ? 1 : 0; // only work that started a month before the demo was seeded
+  const list = Array.from({ length: hist }, (_, i) => ({
+    cr: `CR-0${String(10 + ((n * 3 + i * 7) % 30)).padStart(2, '0')}`,
+    reason: REBASE_REASONS[(n + i) % REBASE_REASONS.length],
+    day: t.start + Math.round((todayDay() - t.start) * (i + 1) / (hist + 1)),
+    days: 5 + ((n + i * 3) % 4) * 5
+  }));
+  if (state.cr042.signed && t.progId === 'p1' && t.status !== 'Done') list.push({ cr: 'CR-042', reason: 'Westmark Americas S/4HANA re-baseline', day: Math.floor(state.cr042.at / DAY_MS), days: 5 });
+  return list;
+}
+const rebaseCount = t => rebaselines(t).length;
+const rebaseBadge = t => { const c = rebaseCount(t); return c ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold whitespace-nowrap" title="Rebaselined ${c} time${c === 1 ? '' : 's'}">↻ Rebaselined${c > 1 ? ' ×' + c : ''}</span>` : ''; };
+function rebaseRollup(tasks) {
+  const hit = tasks.filter(t => rebaseCount(t) > 0);
+  return { workstreams: hit.length, total: hit.reduce((a, t) => a + rebaseCount(t), 0) };
+}
+function rebaseHistoryHtml(t) {
+  const list = rebaselines(t);
+  if (!list.length) return '<p class="text-[11px] text-slate-600">Never rebaselined: still measured against the original approved plan.</p>';
+  return `<ol class="space-y-1 text-[11px] text-slate-700">${list.map((r, i) => `<li><strong>v${i + 2}</strong> · ${fmtDate(r.day)} · ${esc(r.cr)}: ${esc(r.reason)} (+${r.days}d)</li>`).join('')}</ol>`;
+}
+// ==================== REBASELINE END ====================
 
 // ==================== INIT ====================
 (function stampBuild() {

@@ -35,6 +35,17 @@ try {
     check((await page.getAttribute(`#tab-${v}`, 'aria-selected')) === 'true' && (await page.innerText('#viewCanvas')).length > 50, `${v} view renders`);
   }
   await page.click('#tab-portfolio');
+  await page.selectOption('#regionSelect', 'EU');
+  const euCount = +(await page.innerText('#nav-all span:last-child'));
+  await page.selectOption('#regionSelect', 'all');
+  check(euCount > 0 && euCount < +(await page.innerText('#nav-all span:last-child')), 'region filter narrows the workstreams');
+  await page.selectOption('#ccySelect', 'USD');
+  check((await page.innerText('#viewCanvas')).includes('$'), 'currency switch shows dollars');
+  await page.selectOption('#ccySelect', 'EUR');
+  await page.selectOption('#themeSelect', 'dark');
+  check(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme applies');
+  await page.selectOption('#themeSelect', 'light');
+  check((await page.innerText('#viewCanvas')).includes('rebaselined'), 'rebaselined count on the portfolio');
   check(await page.locator('#benefitsSection tbody tr').count() > 5, 'benefits tracker lists benefits');
   check(await page.locator('#viewCanvas svg[aria-label*="trend"]').count() === 18, 'CPI/SPI sparklines on all 9 programmes');
 
