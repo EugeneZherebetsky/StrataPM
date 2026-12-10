@@ -90,7 +90,20 @@
 
   <!-- Compact Executive Hero (Hidden in Full-Screen Demo Mode) -->
   <section id="heroSection" class="pt-8 pb-6 px-4 sm:px-6 max-w-[1440px] mx-auto">
-    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <!-- HERO-COMPACT START: one-line header once a visitor picks a role -->
+    <div id="heroCompact" class="hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+        <span class="font-extrabold text-sm">StrataPM workspace</span>
+        <span id="heroCompactRole" class="text-emerald-300 font-semibold"></span>
+        <span class="text-slate-400">Fictional data · as of <span id="heroCompactDate"></span></span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-400">
+        <span>Demo by <button type="button" onclick="openModal('aboutModal')" class="text-slate-200 underline decoration-dotted hover:text-white">Evgenii Zherebetskii</button></span>
+        <button type="button" onclick="setRole('visitor')" class="text-slate-200 underline hover:text-white">Show intro</button>
+      </div>
+    </div>
+    <!-- HERO-COMPACT END -->
+    <div id="heroFull" class="bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="max-w-3xl">
         <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-200 text-[11px] font-semibold mb-3">
           <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
@@ -103,7 +116,6 @@
           A working PMO workspace for a fictional nine-programme transformation portfolio: earned value (CPI/SPI), RAID, signed stage gates, a one-page steering pack and AI analysis with a human in the loop. Everything is clickable.
         </p>
         <p class="mt-2 text-xs text-slate-400">All companies, people and figures are fictional. Dates are relative to today, and your changes are saved only in this browser.</p>
-        <p id="staleNotice" class="hidden mt-2 text-xs text-amber-200"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
       </div>
       <div class="flex flex-wrap gap-2.5 shrink-0">
         <!-- ABOUT-PANEL START: hero tour CTA -->
@@ -119,8 +131,9 @@
         </button>
       </div>
     </div>
+    <p id="staleNotice" class="hidden mt-2 px-1 text-xs text-amber-800"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
     <!-- ABOUT-PANEL START: hero credit -->
-    <p class="mt-3 text-xs text-slate-600 px-1">
+    <p id="heroCredit" class="mt-3 text-xs text-slate-600 px-1">
       Designed and built by <button type="button" onclick="openModal('aboutModal')" class="font-semibold text-slate-700 underline decoration-dotted hover:text-brand-600">Evgenii Zherebetskii</button>, IT programme manager, as a working showcase of transformation portfolio management. All data is illustrative.
     </p>
     <!-- ABOUT-PANEL END -->

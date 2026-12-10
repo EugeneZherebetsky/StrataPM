@@ -25,6 +25,10 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.click('#nav-all');
+  check(await page.isVisible('#heroFull') && !(await page.isVisible('#heroCompact')), 'first-time visitor sees the full intro');
+  await page.selectOption('#roleSelect', 'exec');
+  check(!(await page.isVisible('#heroFull')) && await page.isVisible('#heroCompact'), 'other roles get the compact header');
+  await page.click('#nav-all');
 
   for (const v of ['portfolio', 'list', 'kanban', 'gantt', 'governance']) {
     await page.click(`#tab-${v}`);
