@@ -659,7 +659,7 @@ function renderGanttView(canvas) {
       ${tile('Forecast (EAC)', fmtM(r.eac, 2), 'text-brand-700')}
     </div>
     <details class="mb-5 text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-      <summary class="cursor-pointer font-semibold text-slate-800">How these numbers are calculated</summary>
+      <summary class="cursor-pointer font-semibold text-slate-800">How these numbers are calculated <button type="button" onclick="event.preventDefault(); openHelp('glossary', 'EVM')" class="ml-2 font-normal text-brand-700 underline">EVM glossary</button></summary>
       <ul class="mt-2 space-y-1 list-disc list-inside">
         <li><strong>BAC</strong> is each workstream's budget. <strong>PV</strong> = BAC × share of the baseline schedule elapsed as of today (${fmtDate(today)}).</li>
         <li><strong>EV</strong> = BAC × % complete (edit % complete in any workstream's details). <strong>AC</strong> is the cost booked so far; progress accrues cost at the workstream's historic cost rate.</li>
@@ -744,7 +744,7 @@ function renderGovernanceView(canvas) {
       <div>
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</h3>
-          <span class="text-[11px] text-slate-600">Probability × Impact (1–5 each)</span>
+          <span class="text-[11px] text-slate-600">Probability × Impact (1–5 each) · <button type="button" onclick="openHelp('glossary', 'RAID')" class="text-brand-700 underline">What is RAID?</button></span>
         </div>
         <div class="space-y-2.5">
           ${items.length === 0 ? '<p class="text-xs text-slate-600 italic">No open RAID items for this programme. Switch to "All Programmes" to view the full register.</p>' : items.map(r => {
@@ -1085,7 +1085,7 @@ function renderSearchResults(q) {
   const box = document.getElementById('globalSearchResults');
   const term = (q || '').toLowerCase();
   const pname = t => programmes.find(p => p.id === t.progId).short;
-  const matchedTasks = liveTasks().filter(t => (t.title + ' ' + pname(t) + ' ' + t.compliance + ' ' + t.id).toLowerCase().includes(term)).slice(0, 8);
+  const matchedTasks = liveTasks().filter(t => (t.title + ' ' + pname(t) + ' ' + t.compliance + ' ' + t.owner + ' ' + t.id).toLowerCase().includes(term)).slice(0, 8);
   const matchedRaid = state.raid.filter(r => (r.title + ' ' + r.id).toLowerCase().includes(term)).slice(0, 4);
   box.innerHTML = [
     ...matchedTasks.map(t => `<li><button type="button" onclick="closeModal('searchModal'); selectProgramme('${t.progId}'); switchView('list'); openTaskDrawer('${t.id}')" class="w-full text-left p-2 rounded-lg hover:bg-slate-100 focus:bg-slate-100 flex justify-between gap-2"><span><span aria-hidden="true">📋</span> <strong>${t.id}</strong> ${esc(t.title)}</span><span class="text-[10px] text-slate-600 shrink-0">${esc(pname(t))}</span></button></li>`),
@@ -1116,7 +1116,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal'];
 const dialogReturn = {};
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
 const isOpen = id => !document.getElementById(id).classList.contains('hidden');
@@ -1220,7 +1220,7 @@ const tourSteps = [
     text: 'The assistant drafts status reports and flags risks, but asks for approval before it changes anything.',
     before: () => { if (!aiPanelOpen()) toggleAI(); } },
   { el: '#aboutBtn', title: 'Who built this',
-    text: 'Read the story behind StrataPM, or get in touch. Thanks for taking the tour!',
+    text: 'Read the story behind StrataPM, or get in touch. New to an acronym or a role? The Help button next to it has a glossary and step-by-step guides. Thanks for taking the tour!',
     before: () => { if (aiPanelOpen()) toggleAI(); selectProgramme('all'); switchView('portfolio'); } },
 ];
 
@@ -1294,6 +1294,314 @@ window.addEventListener('scroll', () => { if (tourActive) requestAnimationFrame(
   document.body.appendChild(n);
 })();
 // ==================== ABOUT-PANEL END ====================
+
+// ==================== HELP-PANEL START: glossary + role guides ====================
+// Every abbreviation that appears in the demo, grouped by category. `full` is the expansion,
+// `def` a plain-English definition, `where` (optional) where to see it in StrataPM.
+const GLOSSARY_CATS = {
+  evm: 'Performance & EVM',
+  gov: 'Governance & delivery',
+  sys: 'Business systems',
+  sec: 'Security, risk & compliance',
+  esg: 'ESG & sustainability',
+  org: 'Finance, regions & roles'
+};
+const GLOSSARY = [
+  // Performance & EVM
+  { t: 'EVM', full: 'Earned Value Management', cat: 'evm', def: 'A way of measuring project performance by comparing the value of work actually completed with the plan and with what it cost. It answers "are we on time and on budget?" with numbers rather than opinion.', where: 'Gantt & EVM tab' },
+  { t: 'BAC', full: 'Budget at Completion', cat: 'evm', def: 'The total approved budget for a workstream, programme or portfolio. In StrataPM it is the budget of each workstream, summed upwards.', where: 'Task details, Portfolio tiles' },
+  { t: 'PV', full: 'Planned Value', cat: 'evm', def: 'The budgeted value of the work that should have been done by today, according to the baseline schedule. PV = BAC × share of the baseline period elapsed.', where: 'Gantt & EVM tab, task details' },
+  { t: 'EV', full: 'Earned Value', cat: 'evm', def: 'The budgeted value of the work actually completed. EV = BAC × % complete. Moving the % complete slider changes it.', where: 'Gantt & EVM tab, task details' },
+  { t: 'AC', full: 'Actual Cost', cat: 'evm', def: 'What has actually been spent on the work done so far. In the demo, progress accrues cost at each workstream\'s historic cost rate.', where: 'Gantt & EVM tab, task details' },
+  { t: 'CPI', full: 'Cost Performance Index', cat: 'evm', def: 'EV ÷ AC. Above 1.00 means you get more than €1 of work for every €1 spent (under budget); below 1.00 means over budget. StrataPM flags below 0.95 as At Risk and below 0.85 as Off Track.', where: 'Portfolio cards, Gantt & EVM tab' },
+  { t: 'SPI', full: 'Schedule Performance Index', cat: 'evm', def: 'EV ÷ PV. Above 1.00 means ahead of schedule, below 1.00 means behind. Same thresholds as CPI: below 0.95 is At Risk, below 0.85 is Off Track.', where: 'Portfolio cards, Gantt & EVM tab' },
+  { t: 'EAC', full: 'Estimate at Completion', cat: 'evm', def: 'The forecast total cost if current cost efficiency continues. StrataPM uses EAC = BAC ÷ CPI. If EAC is higher than BAC, the programme is heading for an overspend.', where: 'Portfolio tile, Gantt & EVM tab' },
+  { t: 'RAG', full: 'Red / Amber / Green', cat: 'evm', def: 'Traffic-light status used in status reports. Here it is shown as On Track (green ✓), At Risk (amber ▲) and Off Track (red ✕), always with an icon and text, never colour alone.', where: 'Sidebar dots, programme cards' },
+  { t: 'KPI', full: 'Key Performance Indicator', cat: 'evm', def: 'A measurable value that shows whether an objective is being met, for example CPI, SPI, open high risks or adoption rate.' },
+  { t: 'OKR', full: 'Objectives and Key Results', cat: 'evm', def: 'A goal-setting method: a qualitative objective plus 3–5 measurable key results. Listed in the product roadmap for portfolio planning.', where: '18-month build plan' },
+  { t: 'Baseline', full: 'Approved plan snapshot', cat: 'evm', def: 'The approved version of scope, schedule and budget that progress is measured against. A signed change request can create a new baseline (v2) without losing the original (v1).', where: 'Gantt & EVM → "Compare against"' },
+  { t: 'Forecast', full: 'Expected finish date', cat: 'evm', def: 'Where the work is now expected to finish. The gap between forecast and baseline is the slip, shown as "+Nd" on the Gantt.', where: 'Gantt & EVM tab' },
+
+  // Governance & delivery
+  { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
+  { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
+  { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
+  { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
+  { t: 'SteerCo', full: 'Steering Committee', cat: 'gov', def: 'The senior group that sponsors a programme, takes escalated decisions and reviews status, usually monthly.' },
+  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue.', where: 'Context bar, programme cards' },
+  { t: 'HITL', full: 'Human-in-the-Loop', cat: 'gov', def: 'A design rule that an automated or AI system proposes actions but a named person must approve them, and the decision is logged.', where: 'Assistant panel' },
+  { t: 'WIP', full: 'Work in Progress (limit)', cat: 'gov', def: 'The maximum number of items allowed in a Kanban column at once. Going over it (▲) signals a bottleneck: finish work before starting more.', where: 'Kanban tab' },
+  { t: 'Kanban', full: 'Visual flow board', cat: 'gov', def: 'A board with columns for each stage of work (Backlog → In Progress → In Review / Gate → Done). Cards move right as work progresses.', where: 'Kanban tab' },
+  { t: 'Gantt', full: 'Gantt chart', cat: 'gov', def: 'A timeline with one bar per piece of work. StrataPM shows the baseline bar (thin, grey) above the forecast bar (thick), so slippage is visible at a glance.', where: 'Gantt & EVM tab' },
+  { t: 'WBS', full: 'Work Breakdown Structure', cat: 'gov', def: 'A hierarchical breakdown of all the work in a project into manageable pieces. Mentioned as an import source for MS Project files.', where: 'Importer' },
+  { t: 'CPM', full: 'Critical Path Method', cat: 'gov', def: 'A scheduling technique that finds the longest chain of dependent tasks; any delay on it delays the whole project.', where: '18-month build plan' },
+  { t: 'FS / SS / FF / SF', full: 'Finish-to-Start, Start-to-Start, Finish-to-Finish, Start-to-Finish', cat: 'gov', def: 'The four types of task dependency. FS, the most common, means B cannot start until A finishes.', where: '18-month build plan' },
+  { t: 'UAT', full: 'User Acceptance Testing', cat: 'gov', def: 'Testing by business users to confirm a solution works for them before go-live.', where: 'Task subtasks' },
+  { t: 'Cutover', full: 'Switch to the new system', cat: 'gov', def: 'The planned, time-boxed move from the old system to the new one, run from a step-by-step runbook with a go/no-go decision.', where: 'Task subtasks' },
+  { t: 'Hypercare', full: 'Intensive post-go-live support', cat: 'gov', def: 'A period after go-live with extra support staff and fast fixes, before handover to normal operations.', where: 'Task subtasks' },
+  { t: 'MVP', full: 'Minimum Viable Product', cat: 'gov', def: 'The smallest release that delivers real value and lets you learn from users. Phase 1 of the build plan.', where: '18-month build plan' },
+  { t: 'SOP', full: 'Standard Operating Procedure', cat: 'gov', def: 'A documented, repeatable way of doing a task.' },
+  { t: 'SLA', full: 'Service Level Agreement', cat: 'gov', def: 'An agreed, measurable level of service, such as response or resolution time.' },
+  { t: 'ITIL', full: 'IT Infrastructure Library', cat: 'gov', def: 'A widely used framework of IT service management practices (incident, change, problem, service desk).' },
+  { t: 'ITSM', full: 'IT Service Management', cat: 'gov', def: 'How IT services are designed, delivered and supported, usually through a service desk tool.' },
+  { t: 'M&A', full: 'Mergers & Acquisitions', cat: 'gov', def: 'Buying, selling or combining companies. The Turkey integration programme is a post-merger integration.' },
+  { t: 'Carve-out', full: 'Separating part of a business', cat: 'gov', def: 'Preparing a business unit to be sold or run standalone, including separating its IT, data and reporting.', where: 'Cost & Sale Readiness programme' },
+  { t: 'VDR', full: 'Virtual Data Room', cat: 'gov', def: 'A secure online repository where buyers review documents during a sale or acquisition.' },
+  { t: 'SSC', full: 'Shared Services Centre', cat: 'gov', def: 'A central hub that performs common functions (finance, IT, HR) for many entities.' },
+  { t: 'FinOps', full: 'Cloud Financial Operations', cat: 'gov', def: 'The practice of managing and optimising cloud spend jointly across finance, engineering and business.' },
+  { t: 'E-sign', full: 'Electronic signature', cat: 'gov', def: 'A recorded approval tied to a person, a meaning ("Approved", "Reviewed") and a timestamp. In the demo it is simulated and stored only in your browser.', where: 'RAID & E-Sign tab' },
+
+  // Business systems
+  { t: 'ERP', full: 'Enterprise Resource Planning', cat: 'sys', def: 'The core business system for finance, purchasing, manufacturing and logistics.' },
+  { t: 'SAP ECC', full: 'SAP ERP Central Component', cat: 'sys', def: 'SAP\'s previous-generation ERP, being replaced by S/4HANA.' },
+  { t: 'S/4HANA', full: 'SAP Business Suite 4 SAP HANA', cat: 'sys', def: 'SAP\'s current ERP running on its in-memory HANA database.' },
+  { t: 'O2C / P2P / R2R', full: 'Order-to-Cash, Procure-to-Pay, Record-to-Report', cat: 'sys', def: 'End-to-end process areas covered by an ERP template: selling and collecting cash, buying and paying suppliers, and closing the books.' },
+  { t: 'CRM', full: 'Customer Relationship Management', cat: 'sys', def: 'The system for sales pipeline, customers and quotes (Salesforce in the demo).' },
+  { t: 'S&OP', full: 'Sales & Operations Planning', cat: 'sys', def: 'A monthly process that balances demand forecasts with supply and production capacity.' },
+  { t: 'BOM', full: 'Bill of Materials', cat: 'sys', def: 'The list of raw materials and components needed to make a product.' },
+  { t: 'MDM', full: 'Master Data Management', cat: 'sys', def: 'Keeping core records (materials, customers, vendors) consistent and correct across systems.' },
+  { t: 'DAMA', full: 'Data Management Association', cat: 'sys', def: 'Professional body whose DMBOK framework is a common reference for data governance.' },
+  { t: 'MES', full: 'Manufacturing Execution System', cat: 'sys', def: 'Shop-floor software that tracks production orders, machines and output in real time.' },
+  { t: 'LIMS', full: 'Laboratory Information Management System', cat: 'sys', def: 'Software that manages lab samples, quality tests and results.' },
+  { t: 'IT/OT', full: 'Information Technology / Operational Technology', cat: 'sys', def: 'IT is office systems and data; OT is the systems that control physical plant equipment. Separating them limits cyber risk to production.' },
+  { t: 'IoT', full: 'Internet of Things', cat: 'sys', def: 'Connected sensors and devices that send data, e.g. wear sensors on equipment.' },
+  { t: 'BI', full: 'Business Intelligence', cat: 'sys', def: 'Reporting and dashboards for decision making (Power BI in the demo).' },
+  { t: 'API', full: 'Application Programming Interface', cat: 'sys', def: 'A defined way for systems to exchange data, e.g. keeping SAP and Salesforce in sync.' },
+  { t: 'M365', full: 'Microsoft 365', cat: 'sys', def: 'Microsoft\'s cloud productivity suite: Outlook, Teams, SharePoint, OneDrive, Office apps and Copilot.' },
+  { t: 'Entra ID', full: 'Microsoft Entra ID (formerly Azure AD)', cat: 'sys', def: 'Microsoft\'s cloud identity service that controls sign-in and access.' },
+  { t: 'SSO', full: 'Single Sign-On', cat: 'sys', def: 'One login gives access to many applications.' },
+  { t: 'SCIM', full: 'System for Cross-domain Identity Management', cat: 'sys', def: 'A standard for automatically creating and removing user accounts across applications.' },
+  { t: 'EHS', full: 'Environment, Health & Safety', cat: 'sys', def: 'The function (and platform) that manages workplace safety, incidents and environmental compliance.' },
+  { t: 'AP', full: 'Accounts Payable', cat: 'sys', def: 'The finance team and process that pays supplier invoices.' },
+  { t: 'CSV', full: 'Comma-Separated Values', cat: 'sys', def: 'A simple spreadsheet export format used for imports.', where: 'Importer' },
+  { t: '.mpp', full: 'Microsoft Project file', cat: 'sys', def: 'The native file format of Microsoft Project schedules.', where: 'Importer' },
+  { t: 'RBAC', full: 'Role-Based Access Control', cat: 'sys', def: 'Permissions granted by role (viewer, editor, approver) rather than person by person.', where: '18-month build plan' },
+  { t: 'RTL', full: 'Right-to-Left', cat: 'sys', def: 'Interface support for languages written right to left, such as Arabic.', where: '18-month build plan' },
+
+  // Security, risk & compliance
+  { t: 'ISO 27001', full: 'Information security management standard', cat: 'sec', def: 'International standard for an information security management system (ISMS).' },
+  { t: 'NIST', full: 'US National Institute of Standards and Technology', cat: 'sec', def: 'Publishes the widely used NIST Cybersecurity Framework.' },
+  { t: 'NIS2', full: 'EU Network and Information Security Directive 2', cat: 'sec', def: 'EU law setting cybersecurity and incident-reporting duties for essential and important entities.' },
+  { t: 'IEC 62443', full: 'Industrial cybersecurity standard', cat: 'sec', def: 'Series of standards for securing industrial automation and control (OT) systems.' },
+  { t: 'MFA', full: 'Multi-Factor Authentication', cat: 'sec', def: 'Signing in with two or more proofs, e.g. password plus phone app.' },
+  { t: 'PAM', full: 'Privileged Access Management', cat: 'sec', def: 'Controls and monitoring for admin-level accounts.' },
+  { t: 'Zero Trust', full: 'Security model', cat: 'sec', def: '"Never trust, always verify": every access request is checked, wherever it comes from.' },
+  { t: 'EDR / XDR', full: 'Endpoint / Extended Detection and Response', cat: 'sec', def: 'Tools that detect and respond to threats on devices (EDR) or across devices, email, identity and network (XDR).' },
+  { t: 'SOC', full: 'Security Operations Centre', cat: 'sec', def: 'The team that monitors and responds to security alerts around the clock. Not to be confused with SOC 2.' },
+  { t: 'MDR', full: 'Managed Detection and Response', cat: 'sec', def: 'An outsourced service that runs threat detection and response for you.' },
+  { t: 'SIEM', full: 'Security Information and Event Management', cat: 'sec', def: 'A system that collects and correlates security logs from across the organisation.' },
+  { t: 'DRP / BCP', full: 'Disaster Recovery Plan / Business Continuity Plan', cat: 'sec', def: 'How IT systems are restored after an outage (DRP) and how the business keeps operating meanwhile (BCP).' },
+  { t: 'SOC 2', full: 'System and Organization Controls 2', cat: 'sec', def: 'An independent audit report on a service provider\'s security, availability and confidentiality controls.' },
+  { t: 'GDPR', full: 'General Data Protection Regulation', cat: 'sec', def: 'EU law on the protection of personal data.' },
+  { t: 'SOX', full: 'Sarbanes-Oxley Act', cat: 'sec', def: 'US law requiring controls over financial reporting.' },
+  { t: 'IFRS', full: 'International Financial Reporting Standards', cat: 'sec', def: 'Accounting standards used in most countries outside the US.' },
+  { t: 'US GAAP', full: 'US Generally Accepted Accounting Principles', cat: 'sec', def: 'The accounting standards used in the United States.' },
+  { t: 'Big-4', full: 'The four largest audit firms', cat: 'sec', def: 'Shorthand for an external statutory audit by one of the four largest accounting networks.' },
+  { t: 'EU AI Act', full: 'EU Artificial Intelligence Act', cat: 'sec', def: 'EU regulation that classifies AI systems by risk and requires human oversight, transparency and logging for higher-risk uses.' },
+  { t: '21 CFR Part 11', full: 'US FDA electronic records rule', cat: 'sec', def: 'US rule defining when electronic records and signatures are trustworthy (identity, meaning, timestamp, audit trail).' },
+  { t: 'eIDAS', full: 'EU electronic identification and trust services regulation', cat: 'sec', def: 'EU rules that give electronic signatures legal standing.' },
+  { t: 'WCAG', full: 'Web Content Accessibility Guidelines', cat: 'sec', def: 'The standard for accessible web content. 2.2 AA is the usual target level.' },
+  { t: 'VPAT', full: 'Voluntary Product Accessibility Template', cat: 'sec', def: 'A document describing how a product conforms to accessibility standards.' },
+  { t: 'ISO 9001', full: 'Quality management standard', cat: 'sec', def: 'International standard for quality management systems.' },
+  { t: 'ISO 17025', full: 'Testing laboratory standard', cat: 'sec', def: 'Requirements for the competence of testing and calibration laboratories.' },
+  { t: 'ISO 45001', full: 'Occupational health & safety standard', cat: 'sec', def: 'International standard for health and safety management systems.' },
+
+  // ESG
+  { t: 'ESG', full: 'Environmental, Social and Governance', cat: 'esg', def: 'Non-financial performance areas that investors and regulators increasingly require companies to report.' },
+  { t: 'CSRD', full: 'Corporate Sustainability Reporting Directive', cat: 'esg', def: 'EU law requiring detailed, audited sustainability reporting.' },
+  { t: 'GHG Protocol', full: 'Greenhouse Gas Protocol', cat: 'esg', def: 'The standard method for measuring and reporting greenhouse gas emissions.' },
+  { t: 'Scope 1 / 2 / 3', full: 'Emission scopes', cat: 'esg', def: 'Scope 1: direct emissions from your own operations. Scope 2: from purchased energy. Scope 3: everything else in the value chain, such as suppliers and product use.' },
+  { t: 'PCF', full: 'Product Carbon Footprint', cat: 'esg', def: 'The total emissions linked to one product over its life cycle.' },
+  { t: 'ISO 14067', full: 'Carbon footprint of products standard', cat: 'esg', def: 'International standard for quantifying a product\'s carbon footprint.' },
+  { t: 'ISO 50001', full: 'Energy management standard', cat: 'esg', def: 'International standard for energy management systems.' },
+
+  // Finance, regions & roles
+  { t: 'CIO', full: 'Chief Information Officer', cat: 'org', def: 'The executive accountable for IT.' },
+  { t: 'CFO', full: 'Chief Financial Officer', cat: 'org', def: 'The executive accountable for finance; often an approver on change requests.' },
+  { t: 'EMEA', full: 'Europe, Middle East and Africa', cat: 'org', def: 'Regional grouping.' },
+  { t: 'APAC', full: 'Asia-Pacific', cat: 'org', def: 'Regional grouping.' },
+  { t: 'KSA', full: 'Kingdom of Saudi Arabia', cat: 'org', def: 'Country abbreviation used for the Saudi plant.' },
+  { t: 'CET', full: 'Central European Time', cat: 'org', def: 'Time zone used for the inbox quiet hours.' },
+  { t: 'FX', full: 'Foreign Exchange', cat: 'org', def: 'Currency conversion. "FX locking" fixes the rate used for a budget.' },
+  { t: 'EUR / USD / INR / SAR / TRY', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar, Indian rupee, Saudi riyal and Turkish lira. Budgets in the demo are in EUR (€M = millions of euros).' },
+  { t: 'GST', full: 'Goods and Services Tax (India)', cat: 'org', def: 'India\'s indirect tax; larger businesses must issue e-invoices through a government portal.' },
+  { t: 'ZATCA', full: 'Zakat, Tax and Customs Authority (Saudi Arabia)', cat: 'org', def: 'The Saudi authority that runs the mandatory e-invoicing (FATOORA) programme.' },
+  { t: 'e-Fatura / e-Defter', full: 'Turkish e-invoice / e-ledger', cat: 'org', def: 'Turkey\'s mandatory electronic invoicing and electronic statutory ledger systems.' }
+];
+
+// How each role uses the tool. Steps with `go` get a "Show me" button that closes Help and opens that view.
+const showMe = fn => () => { closeModal('helpModal'); fn(); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+const ROLE_GUIDES = [
+  {
+    id: 'visitor', icon: '👋', name: 'First-time visitor',
+    who: 'You are a hiring manager, peer or recruiter with five minutes. You want to see how the author thinks about running a transformation portfolio.',
+    goal: 'Get the story in under five minutes.',
+    steps: [
+      { text: 'Take the <strong>60-second tour</strong>. It walks through every main screen and changes the view for you.', go: () => { closeModal('helpModal'); startTour(); }, label: 'Start tour' },
+      { text: 'Open <strong>★ Digital Workplace</strong> in the sidebar. It is the programme closest to the author\'s real experience.', go: showMe(() => { selectProgramme('p9'); switchView('list'); }) },
+      { text: 'Click anything. Drag a Kanban card, move a % complete slider, sign the change request. Nothing breaks, and <strong>Reset demo</strong> puts everything back.' },
+      { text: 'Read <strong>About this demo</strong> for the case study behind the tool.', go: () => { closeModal('helpModal'); openModal('aboutModal'); }, label: 'Open About' }
+    ]
+  },
+  {
+    id: 'exec', icon: '🏛️', name: 'Executive sponsor / SteerCo',
+    who: 'You sponsor the portfolio or sit on the Steering Committee. You need the overall picture, the exceptions, and the decisions waiting for you.',
+    goal: 'Know in two minutes what is off track, why, and what you must decide.',
+    steps: [
+      { text: 'Start on <strong>All Programmes → Portfolio</strong>. The five tiles give total budget and forecast (EAC), portfolio CPI/SPI, completed and overdue workstreams, open high risks and pending signatures.', go: showMe(() => { selectProgramme('all'); switchView('portfolio'); }) },
+      { text: 'Scan the programme cards for <strong>At Risk ▲</strong> or <strong>Off Track ✕</strong>. Health is calculated, not self-reported: below 0.95 CPI or SPI, or an overdue critical workstream, makes a programme At Risk.' },
+      { text: 'Click a flagged card to drill in, then open <strong>Gantt &amp; EVM</strong> to see whether the problem is cost (CPI) or time (SPI), and how many days it is slipping.', go: showMe(() => { selectProgramme('p1'); switchView('gantt'); }) },
+      { text: 'Open <strong>✨ Assistant</strong> and choose <em>Summarise risks</em> for a briefing built from live data. Anything the assistant proposes waits for a human Approve or Reject.', go: showMe(() => { if (document.getElementById('aiPanel').classList.contains('hidden')) toggleAI(); }) },
+      { text: 'Check <strong>RAID &amp; E-Sign</strong> for change requests awaiting your board, and items scored 15+ that need a decision.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) }
+    ]
+  },
+  {
+    id: 'director', icon: '🎯', name: 'Programme director',
+    who: 'You own one or more programmes end to end. This is the role the demo signs you in as (see the sidebar footer).',
+    goal: 'Keep your programme on baseline, escalate early and get changes approved properly.',
+    steps: [
+      { text: 'Pick your programme in the sidebar. The context bar shows its RAG status, current stage gate and budget.', go: showMe(() => { selectProgramme('p1'); switchView('list'); }) },
+      { text: 'In <strong>List / Grid</strong>, sort out the red dates: overdue workstreams show <strong>▲ Nd overdue</strong>. Open one to read the owner\'s latest comment and reply with an @mention.' },
+      { text: 'In <strong>Gantt &amp; EVM</strong>, compare the grey baseline bar with the forecast bar. The KPI tiles show your PV, EV, AC, CPI, SPI and EAC.', go: showMe(() => { selectProgramme('p1'); switchView('gantt'); }) },
+      { text: 'In <strong>RAID &amp; E-Sign</strong>, promote a risk that has materialised with <strong>Promote Risk → Issue</strong>. It becomes an active, escalated issue and is logged.', go: showMe(() => { selectProgramme('p1'); switchView('governance'); }) },
+      { text: 'Approve <strong>CR-042</strong> with <strong>Approve &amp; E-Sign</strong>. Signing creates <strong>Baseline v2</strong>, which you can then select under "Compare against" in Gantt &amp; EVM, while v1 stays for audit.' },
+      { text: 'Check <strong>📥 Inbox</strong> for mentions and milestones, and use the Assistant\'s approval cards to escalate RISK-02 to the SteerCo.' }
+    ]
+  },
+  {
+    id: 'pmo', icon: '🧭', name: 'PMO lead / analyst',
+    who: 'You run the governance rhythm: standards, reporting, RAID hygiene and stage gates across every programme.',
+    goal: 'Keep the data trustworthy so the roll-up tells the truth.',
+    steps: [
+      { text: 'Use <strong>Portfolio</strong> as your weekly health check. Every number is calculated from workstream data, so a wrong number means wrong data underneath.', go: showMe(() => { selectProgramme('all'); switchView('portfolio'); }) },
+      { text: 'Use <strong>Kanban</strong> to spot bottlenecks. A column over its <strong>WIP</strong> limit turns red with ▲. Too much "In Review / Gate" usually means approvals are stuck.', go: showMe(() => { selectProgramme('all'); switchView('kanban'); }) },
+      { text: 'Review the <strong>RAID register</strong>. Scores are probability × impact (1–5 each); 15+ is high and counts on the portfolio tile. Check every item has an owner and a mitigation.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) },
+      { text: 'Press <kbd class="px-1 rounded bg-slate-100 border">Ctrl/⌘ K</kbd> to find any workstream, RAID item or owner across all programmes.', go: () => { closeModal('helpModal'); openModal('searchModal'); }, label: 'Open search' },
+      { text: 'Read the <strong>audit log</strong> at the bottom of the Assistant panel. Every status change, signature and approval is recorded with a time.' },
+      { text: 'Mistakes are recoverable: deleted workstreams go to <strong>🗑️ Trash</strong> for 30 days. The <strong>⚡ Importer</strong> shows the planned dry-run import from MS Project, Jira, Asana or Excel.' }
+    ]
+  },
+  {
+    id: 'owner', icon: '🛠️', name: 'Workstream owner',
+    who: 'You deliver one or more workstreams (for example D. Kovac owns several Digital Workplace items). You update progress; the PMO and directors read it.',
+    goal: 'Keep your status, progress and blockers current in under five minutes a week.',
+    steps: [
+      { text: 'Find your work: press <kbd class="px-1 rounded bg-slate-100 border">Ctrl/⌘ K</kbd> and type your name or the workstream ID (e.g. STR-1xx).', go: () => { closeModal('helpModal'); openModal('searchModal'); }, label: 'Open search' },
+      { text: 'Open a workstream and drag <strong>% complete</strong>. This changes earned value (EV) and every KPI above it, so be honest: "90% done" for three weeks shows up as a falling SPI.' },
+      { text: 'Tick the <strong>stage-gate checklist</strong> (sign-off, UAT, cutover readiness) as each is done.' },
+      { text: 'Move the status by clicking the status pill in List view, dragging the card in Kanban, or focusing a card and pressing <kbd class="px-1 rounded bg-slate-100 border">←</kbd>/<kbd class="px-1 rounded bg-slate-100 border">→</kbd>. Moving to <strong>In Review / Gate</strong> tells the director it is ready for approval.', go: showMe(() => { selectProgramme('p9'); switchView('kanban'); }) },
+      { text: 'Post a <strong>comment</strong> with an @mention to flag a blocker. If it threatens the date, ask the PMO to log it in RAID.' }
+    ]
+  },
+  {
+    id: 'approver', icon: '✍️', name: 'Change board approver',
+    who: 'You sit on the Change Control Board, for example from Group Finance or architecture. You approve changes to scope, budget or schedule.',
+    goal: 'Make a recorded, traceable decision on each change request.',
+    steps: [
+      { text: 'Open <strong>📥 Inbox</strong>. The CFO\'s mention links straight to CR-042.', go: () => { closeModal('helpModal'); openModal('inboxDrawer'); }, label: 'Open inbox' },
+      { text: 'In <strong>RAID &amp; E-Sign</strong>, read the CR: the approval chain (architect → finance → director), the cost (+€1.1M) and the schedule impact (+5 days on open ERP workstreams).', go: showMe(() => { selectProgramme('p1'); switchView('governance'); }) },
+      { text: 'Check the linked risk (RISK-02) and the ERP programme\'s CPI/SPI in Gantt &amp; EVM before deciding.' },
+      { text: 'Sign with <strong>Approve &amp; E-Sign</strong>: enter your name and choose the meaning (Approved, Reviewed, Approved with conditions). The record locks and the audit log records it. In this demo the signature is simulated and stays in your browser.' }
+    ]
+  }
+];
+
+let helpTab = 'roles', helpRole = 'visitor', helpCat = 'all';
+
+function openHelp(tab, query) {
+  if (typeof tourActive !== 'undefined' && tourActive) endTour();
+  openModal('helpModal');
+  helpShowTab(tab || helpTab);
+  const search = document.getElementById('helpGlossarySearch');
+  if (tab === 'glossary') { search.value = query || ''; helpCat = 'all'; renderGlossary(); setTimeout(() => search.focus(), 0); }
+}
+
+function helpShowTab(tab) {
+  helpTab = tab;
+  document.getElementById('helpGlossaryCount').textContent = `(${GLOSSARY.length})`;
+  ['roles', 'glossary'].forEach(k => {
+    const on = k === tab;
+    const btn = document.getElementById('helpTab-' + k);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.className = 'px-3 py-1.5 rounded-lg transition ' + (on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    document.getElementById('helpPanel-' + k).classList.toggle('hidden', !on);
+  });
+  if (tab === 'roles') renderRoleGuide(); else renderGlossary();
+}
+
+function renderRoleGuide() {
+  document.getElementById('helpRoleList').innerHTML = ROLE_GUIDES.map(r => `
+    <li class="shrink-0"><button type="button" onclick="helpRole='${r.id}'; renderRoleGuide(); document.getElementById('helpRoleBody').focus()" aria-current="${r.id === helpRole}"
+      class="w-full text-left px-2.5 py-2 rounded-lg whitespace-nowrap md:whitespace-normal font-semibold transition ${r.id === helpRole ? 'bg-white border border-brand-300 text-brand-800 shadow-sm' : 'text-slate-700 hover:bg-white border border-transparent'}">
+      <span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</button></li>`).join('');
+  const r = ROLE_GUIDES.find(x => x.id === helpRole);
+  document.getElementById('helpRoleBody').innerHTML = `
+    <h3 class="text-base font-extrabold text-slate-900"><span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</h3>
+    <p class="mt-1 text-xs text-slate-600 leading-relaxed">${esc(r.who)}</p>
+    <p class="mt-2 inline-block text-[11px] font-semibold text-brand-800 bg-brand-50 border border-brand-200 rounded-lg px-2 py-1">Goal: ${esc(r.goal)}</p>
+    <ol class="mt-4 space-y-2.5">
+      ${r.steps.map((s, i) => `
+        <li class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+          <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0" aria-hidden="true">${i + 1}</span>
+          <div class="flex-1 text-xs leading-relaxed">
+            ${s.text}
+            ${s.go ? `<div class="mt-1.5"><button type="button" onclick="helpGo('${r.id}', ${i})" class="text-[11px] font-bold text-brand-700 hover:underline">${esc(s.label || 'Show me')} →</button></div>` : ''}
+          </div>
+        </li>`).join('')}
+    </ol>
+    <p class="mt-4 text-[11px] text-slate-500">Unsure about a term? Switch to the <button type="button" onclick="helpShowTab('glossary')" class="font-semibold text-brand-700 underline">Glossary</button>.</p>`;
+}
+
+function helpGo(roleId, i) { ROLE_GUIDES.find(x => x.id === roleId).steps[i].go(); }
+
+function renderGlossary() {
+  const q = (document.getElementById('helpGlossarySearch').value || '').trim().toLowerCase();
+  const cats = [['all', 'All'], ...Object.entries(GLOSSARY_CATS)];
+  document.getElementById('helpGlossaryCats').innerHTML = cats.map(([k, label]) => `
+    <button type="button" onclick="helpCat='${k}'; renderGlossary()" aria-pressed="${k === helpCat}"
+      class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${k === helpCat ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'}">${esc(label)}</button>`).join('');
+  // Exact abbreviation matches first, then anything mentioning the query.
+  const rank = g => !q ? 0 : g.t.toLowerCase() === q ? 0 : g.t.toLowerCase().includes(q) ? 1 : g.full.toLowerCase().includes(q) ? 2 : 3;
+  const hits = GLOSSARY
+    .filter(g => helpCat === 'all' || g.cat === helpCat)
+    .filter(g => !q || `${g.t} ${g.full} ${g.def}`.toLowerCase().includes(q))
+    .sort((a, b) => rank(a) - rank(b));
+  const list = document.getElementById('helpGlossaryList');
+  if (!hits.length) { list.innerHTML = `<p class="text-xs text-slate-600 italic">No terms match "${esc(q)}".</p>`; return; }
+  const groups = q ? [['', hits]] : Object.keys(GLOSSARY_CATS).map(k => [GLOSSARY_CATS[k], hits.filter(g => g.cat === k)]).filter(([, g]) => g.length);
+  list.innerHTML = groups.map(([title, items]) => `
+    <section class="mb-5">
+      ${title ? `<h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">${esc(title)}</h3>` : ''}
+      <dl class="grid sm:grid-cols-2 gap-2.5">
+        ${items.map(g => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <dt class="text-xs"><span class="font-extrabold text-slate-900 font-mono">${esc(g.t)}</span> <span class="text-slate-600">· ${esc(g.full)}</span></dt>
+            <dd class="mt-1 text-[11px] text-slate-700 leading-relaxed">${esc(g.def)}${g.where ? `<span class="block mt-1 text-slate-500">Where: ${esc(g.where)}</span>` : ''}</dd>
+          </div>`).join('')}
+      </dl>
+    </section>`).join('');
+}
+
+// "?" opens Help (ignored while typing in a field)
+document.addEventListener('keydown', e => {
+  if (e.key !== '?' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  if (isOpen('helpModal')) return;
+  e.preventDefault();
+  openHelp();
+});
+
+// Arrow keys move between the two Help tabs
+document.querySelector('#helpModal [role=tablist]').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault();
+  const next = helpTab === 'roles' ? 'glossary' : 'roles';
+  helpShowTab(next);
+  document.getElementById('helpTab-' + next).focus();
+});
+// ==================== HELP-PANEL END ====================
 
 // ==================== INIT ====================
 state = loadState();

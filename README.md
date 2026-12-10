@@ -16,6 +16,13 @@ No third-party requests at runtime.
 | `public/` | Copied as-is: icons, `og-image.png`, `robots.txt`, `sitemap.xml`, `_headers` |
 | `dist/` | Built site, ready to upload |
 
+## Help panel
+
+The header **Help** button (or the `?` key) opens a glossary of every abbreviation in the demo
+and step-by-step guides per role. Its markup and script sit between `HELP-PANEL START/END` comments;
+the content arrays are `GLOSSARY` and `ROLE_GUIDES` in `public/js/app.js` (edit them in the
+single-file prototype and re-run `npm run split`).
+
 ## Commands
 
 ```bash
