@@ -73,15 +73,15 @@
         <!-- ABOUT-PANEL END -->
         <!-- HELP-PANEL START: header button -->
         <button type="button" id="helpBtn" onclick="openHelp()" aria-keyshortcuts="?" title="Help: glossary and how-to guides (press ?)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
-          <span aria-hidden="true" class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">?</span> Help
+          <span aria-hidden="true" class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center">?</span> <span class="hidden sm:inline">Help</span><span class="sr-only sm:hidden">Help</span>
         </button>
         <!-- HELP-PANEL END -->
         <button type="button" onclick="openModal('resetModal')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
           <span aria-hidden="true">↺</span> Reset demo
         </button>
-        <button id="demoModeBtn" aria-pressed="false" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
+        <button id="demoModeBtn" aria-pressed="false" aria-label="Full-screen demo" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
           <span id="demoModeIcon" aria-hidden="true">⛶</span>
-          <span id="demoModeLabel">Full-Screen Demo</span>
+          <span id="demoModeLabel" class="hidden sm:inline">Full-Screen Demo</span>
         </button>
       </div>
     </div>
@@ -99,7 +99,7 @@
           Enterprise PMO & Digital Transformation Suite
         </h1>
         <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
-          Explore an interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, M&amp;A and carve-out studies, cybersecurity, data &amp; AI, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI) calculated from task data, RAID registers, e-signature stage-gates, and a human-in-the-loop assistant pattern.
+          A working PMO workspace for a fictional nine-programme transformation portfolio: earned value (CPI/SPI), RAID, signed stage gates, a one-page steering pack and AI analysis with a human in the loop. Everything is clickable.
         </p>
         <p class="mt-2 text-xs text-slate-400">All companies, people and figures are fictional. Dates are relative to today, and your changes are saved only in this browser.</p>
         <p id="staleNotice" class="hidden mt-2 text-xs text-amber-200"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
