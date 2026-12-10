@@ -1132,7 +1132,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal'];
 const dialogReturn = {};
 const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -1352,6 +1352,8 @@ const GLOSSARY = [
   { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
   { t: 'SteerCo', full: 'Steering Committee', cat: 'gov', def: 'The senior group that sponsors a programme, takes escalated decisions and reviews status, usually monthly.' },
   { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue.', where: 'Context bar, programme cards' },
+  { t: 'AI agent', full: 'AI model working on a task', cat: 'gov', def: 'An AI model given data and a goal, such as "find the programmes that need recovery plans". In StrataPM it only advises: a person accepts or discards its analysis, and that decision is logged.', where: 'Sidebar → Connect AI agent' },
+  { t: 'API key', full: 'Application Programming Interface key', cat: 'sys', def: 'A secret that lets software call a paid service. In StrataPM you can paste your own Anthropic key to run an analysis; it is sent only to Anthropic and never stored.', where: 'Connect AI agent' },
   { t: 'HITL', full: 'Human-in-the-Loop', cat: 'gov', def: 'A design rule that an automated or AI system proposes actions but a named person must approve them, and the decision is logged.', where: 'Assistant panel' },
   { t: 'WIP', full: 'Work in Progress (limit)', cat: 'gov', def: 'The maximum number of items allowed in a Kanban column at once. Going over it (▲) signals a bottleneck: finish work before starting more.', where: 'Kanban tab' },
   { t: 'Kanban', full: 'Visual flow board', cat: 'gov', def: 'A board with columns for each stage of work (Backlog → In Progress → In Review / Gate → Done). Cards move right as work progresses.', where: 'Kanban tab' },
@@ -1502,7 +1504,8 @@ const ROLE_GUIDES = [
       { text: 'Use <strong>Kanban</strong> to spot bottlenecks. A column over its <strong>WIP</strong> limit turns red with ▲. Too much "In Review / Gate" usually means approvals are stuck.', go: showMe(() => { selectProgramme('all'); switchView('kanban'); }) },
       { text: 'Review the <strong>RAID register</strong>. Scores are probability × impact (1–5 each); 15+ is high and counts on the portfolio tile. Check every item has an owner and a mitigation.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) },
       { text: 'Press <kbd class="px-1 rounded bg-slate-100 border">Ctrl/⌘ K</kbd> to find any workstream, RAID item or owner across all programmes.', go: () => { closeModal('helpModal'); openModal('searchModal'); }, label: 'Open search' },
-      { text: 'Read the <strong>audit log</strong> at the bottom of the Assistant panel. Every status change, signature and approval is recorded with a time.' },
+      { text: 'Use <strong>🤖 Connect AI agent</strong> for a deeper review: pick a programme and an analysis (health check, recovery plan, RAID review, forecast), then run it with your own Claude API key or copy the prompt and data into any AI agent.', go: () => { closeModal('helpModal'); openAgent(); }, label: 'Open AI agent connect' },
+  { text: 'Read the <strong>audit log</strong> at the bottom of the Assistant panel. Every status change, signature and approval is recorded with a time.' },
       { text: 'Mistakes are recoverable: deleted workstreams go to <strong>🗑️ Trash</strong> for 30 days. The <strong>⚡ Importer</strong> shows the planned dry-run import from MS Project, Jira, Asana or Excel.' }
     ]
   },
@@ -1627,6 +1630,174 @@ document.querySelector('#helpModal [role=tablist]').addEventListener('keydown', 
   document.getElementById('helpTab-' + next).focus();
 });
 // ==================== HELP-PANEL END ====================
+
+// ==================== AGENT-CONNECT START: AI agent analysis of programmes and projects ====================
+// Two ways in: (1) "Run with Claude" calls the API from the browser with the visitor's own key, via
+// src/agent.js (window.StrataAgent); (2) "Copy for any AI agent" builds the same prompt + data as text/JSON.
+const AGENT_TASKS = {
+  health: { label: 'Health check and steering summary', ask: 'Give a steering-committee health check: overall RAG with the reason in one line, the three programmes or workstreams that most need attention and why (cite CPI, SPI, EAC vs BAC, overdue days), and the decisions the SteerCo should take this month.' },
+  recovery: { label: 'Recovery plan for at-risk work', ask: 'Pick the at-risk or off-track items and propose a recovery plan for each: the likely root cause suggested by the data, 2–3 concrete actions with an owner from the data, and the expected effect on CPI/SPI or dates. Flag where the data is not enough to be sure.' },
+  risks: { label: 'RAID and dependency review', ask: 'Review the RAID register against the schedule data: which risks look under-scored or should become issues, which mitigations look weak, which dependencies threaten critical workstreams, and what is missing from the register.' },
+  forecast: { label: 'Cost and schedule forecast', ask: 'Forecast where cost and schedule will land if current performance continues: EAC vs BAC and the variance, which workstreams will miss baseline dates and by roughly how much, and the two or three levers that would change the outcome most.' }
+};
+
+const AGENT_SYSTEM = `You are a senior PMO analyst reviewing a transformation portfolio for a steering committee.
+The data is a fictional demo portfolio in EUR millions, given as JSON. Use only that data; if something
+you need is missing, say what is missing instead of inventing it. Definitions: BAC budget, PV planned
+value, EV earned value, AC actual cost, CPI = EV/AC, SPI = EV/PV, EAC = BAC/CPI. Health rule: Off Track if
+CPI or SPI < 0.85; At Risk if < 0.95 or a critical workstream is overdue.
+Write for busy executives: lead with the answer, then short sections with headings and bullets, cite
+the numbers and IDs (e.g. STR-104, RISK-02) that support each point, name owners from the data, and stay
+under 400 words. You advise only: never claim to have changed the plan.`;
+
+let agentTab = 'run', agentAbort = null, agentLastText = '';
+
+function agentSnapshot(scope) {
+  const today = todayDay();
+  const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
+  const r2 = v => Math.round(v * 100) / 100;
+  const evm = r => ({ bac: r2(r.bac), pv: r2(r.pv), ev: r2(r.ev), ac: r2(r.ac), cpi: r2(r.cpi), spi: r2(r.spi), eac: r2(r.eac), vac: r2(r.vac) });
+  return {
+    asOf: new Date(today * DAY_MS).toISOString().slice(0, 10),
+    currency: 'EUR millions',
+    scope: scope === 'all' ? 'Whole portfolio' : progs[0].name,
+    portfolio: scope === 'all' ? { ...evm(portfolioRollup()), health: health(portfolioRollup()) } : undefined,
+    programmes: progs.map(p => {
+      const r = progRollup(p.id);
+      return {
+        id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
+        health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        workstreams: progTasks(p.id).map(t => {
+          const e = taskEvm(t, today);
+          const bd = baselineDue(t);
+          return {
+            id: t.id, title: t.title, status: t.status, priority: t.priority, owner: t.owner, region: t.region,
+            compliance: t.compliance, pctComplete: t.pct, bac: r2(t.bac), pv: r2(e.pv), ev: r2(e.ev), ac: r2(t.ac),
+            baselineDue: new Date(bd * DAY_MS).toISOString().slice(0, 10),
+            forecastDue: new Date((t.status === 'Done' ? t.baseDue : Math.max(t.foreDue, bd)) * DAY_MS).toISOString().slice(0, 10),
+            daysOverdue: isOverdue(t, today) ? today - bd : 0
+          };
+        })
+      };
+    }),
+    raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
+    pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
+  };
+}
+
+function agentPrompt() {
+  const scope = document.getElementById('agentScope').value;
+  const task = AGENT_TASKS[document.getElementById('agentTask').value];
+  return `${task.ask}\n\n<portfolio_data>\n${JSON.stringify(agentSnapshot(scope), null, 2)}\n</portfolio_data>`;
+}
+
+function openAgent() {
+  const scope = document.getElementById('agentScope');
+  scope.innerHTML = `<option value="all">All programmes (portfolio)</option>` + programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.name)}${isCore(p) ? ' ★' : ''}</option>`).join('');
+  scope.value = state.ui.prog;
+  document.getElementById('agentTask').innerHTML = Object.entries(AGENT_TASKS).map(([k, t]) => `<option value="${k}">${esc(t.label)}</option>`).join('');
+  document.getElementById('agentModelName').textContent = window.StrataAgent ? window.StrataAgent.model : 'Claude';
+  openModal('agentModal');
+  agentShowTab(agentTab);
+}
+
+function agentShowTab(tab) {
+  agentTab = tab;
+  ['run', 'pack'].forEach(k => {
+    const on = k === tab;
+    const btn = document.getElementById('agentTab-' + k);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.className = 'px-3 py-1.5 rounded-lg transition ' + (on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+    document.getElementById('agentPanel-' + k).classList.toggle('hidden', !on);
+  });
+  agentRefresh();
+}
+
+function agentRefresh() {
+  if (agentTab === 'pack') document.getElementById('agentPackText').value = `${AGENT_SYSTEM}\n\n${agentPrompt()}`;
+}
+
+function agentCopy() {
+  agentRefresh();
+  const text = document.getElementById('agentPackText').value;
+  const done = () => { logAudit('AI agent pack copied for external analysis.'); saveState(); renderAuditLog(); showToast('Copied. Paste it into your AI agent.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { document.getElementById('agentPackText').select(); showToast('Press Ctrl/⌘ C to copy.'); });
+  else { document.getElementById('agentPackText').select(); showToast('Press Ctrl/⌘ C to copy.'); }
+}
+
+function agentDownload() {
+  const scope = document.getElementById('agentScope').value;
+  const data = { instructions: AGENT_SYSTEM, task: AGENT_TASKS[document.getElementById('agentTask').value].ask, data: agentSnapshot(scope) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = `stratapm-${scope}-analysis-pack.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Minimal, safe Markdown: escape everything first, then headings, bold and bullets.
+function agentMarkdown(md) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-slate-100">$1</code>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  md.split('\n').forEach(line => {
+    let m;
+    if ((m = line.match(/^#{1,6}\s+(.*)/))) { close(); html += `<h3 class="font-bold text-slate-900 text-sm mt-3">${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); html += '<ul class="list-disc pl-5 space-y-1">'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); html += '<ol class="list-decimal pl-5 space-y-1">'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; }
+    else if (line.trim() === '') close();
+    else { close(); html += `<p>${inline(line)}</p>`; }
+  });
+  close();
+  return html;
+}
+
+async function agentRun(e) {
+  e.preventDefault();
+  const keyInput = document.getElementById('agentKey');
+  const status = document.getElementById('agentStatus');
+  const out = document.getElementById('agentOutput');
+  const key = keyInput.value.trim();
+  if (!window.StrataAgent) { status.textContent = 'The live agent connection loads with the built site (npm run build). Use "Copy for any AI agent" here instead.'; return; }
+  if (!key) { status.textContent = 'Enter your Anthropic API key first, or use "Copy for any AI agent".'; keyInput.focus(); return; }
+  const scopeSel = document.getElementById('agentScope'), taskSel = document.getElementById('agentTask');
+  const scopeLabel = scopeSel.options[scopeSel.selectedIndex].text, taskLabel = taskSel.options[taskSel.selectedIndex].text;
+  agentLastText = '';
+  out.innerHTML = '';
+  document.getElementById('agentDecision').classList.add('hidden');
+  status.textContent = `Analysing ${scopeLabel}: ${taskLabel}…`;
+  document.getElementById('agentRunBtn').disabled = true;
+  document.getElementById('agentStopBtn').classList.remove('hidden');
+  agentAbort = new AbortController();
+  let frame = null;
+  const res = await window.StrataAgent.analyse({
+    apiKey: key, system: AGENT_SYSTEM, prompt: agentPrompt(), signal: agentAbort.signal,
+    onText: d => { agentLastText += d; if (!frame) frame = requestAnimationFrame(() => { frame = null; out.innerHTML = agentMarkdown(agentLastText); }); }
+  });
+  keyInput.value = ''; // do not keep the key in the page after the request
+  agentAbort = null;
+  document.getElementById('agentRunBtn').disabled = false;
+  document.getElementById('agentStopBtn').classList.add('hidden');
+  out.innerHTML = agentMarkdown(agentLastText);
+  if (!res.ok) { status.textContent = res.error; return; }
+  if (res.stopReason === 'refusal') { status.textContent = 'The model declined this request. Try a different analysis.'; return; }
+  status.textContent = `Done: ${taskLabel} for ${scopeLabel} (${res.model}${res.stopReason === 'max_tokens' ? ', cut off at the length limit' : ''}). Advice only; nothing was changed.`;
+  logAudit(`AI agent analysis run: ${taskLabel} (${scopeLabel}).`);
+  saveState(); renderAuditLog();
+  document.getElementById('agentDecision').classList.remove('hidden');
+}
+
+function agentStop() { if (agentAbort) agentAbort.abort(); }
+
+function agentDecide(accept) {
+  const taskSel = document.getElementById('agentTask');
+  logAudit(`Human ${accept ? 'ACCEPTED' : 'DISCARDED'} AI agent analysis: ${taskSel.options[taskSel.selectedIndex].text}.`);
+  saveState(); renderAuditLog();
+  document.getElementById('agentDecision').classList.add('hidden');
+  showToast(accept ? 'Analysis accepted and logged.' : 'Analysis discarded and logged.');
+}
+// ==================== AGENT-CONNECT END ====================
 
 // ==================== INIT ====================
 state = loadState();
