@@ -536,7 +536,8 @@ function renderPortfolioView(canvas) {
           </span>
         </button>`;
       }).join('')}
-    </div>`;
+    </div>
+    ${renderBenefits('all')}`;
 }
 
 // 2. LIST / GRID VIEW
@@ -1373,6 +1374,7 @@ const GLOSSARY = [
 
   // Governance & delivery
   { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
+  { t: 'Benefits realisation', full: 'Benefits realisation management', cat: 'gov', def: 'Tracking the outcomes a programme was funded for (savings, faster close, fewer outages) against the targets in its business case, with a named owner and a way to measure each one. Delivering on time and on budget is not success if the benefits never arrive.', where: 'Portfolio view, Steering pack' },
   { t: 'Decision log', full: 'Decision log', cat: 'gov', def: 'A dated record of each significant decision: what was decided, by which forum or person, why, which options were rejected, and which risks or change requests it links to. It stops the same question being reopened and shows auditors who approved what.', where: 'RAID & E-Sign tab' },
   { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
   { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
@@ -1662,6 +1664,7 @@ const AGENT_TASKS = {
   health: { label: 'Health check and steering summary', ask: 'Give a steering-committee health check: overall RAG with the reason in one line, the three programmes or workstreams that most need attention and why (cite CPI, SPI, EAC vs BAC, overdue days), and the decisions the SteerCo should take this month.' },
   recovery: { label: 'Recovery plan for at-risk work', ask: 'Pick the at-risk or off-track items and propose a recovery plan for each: the likely root cause suggested by the data, 2–3 concrete actions with an owner from the data, and the expected effect on CPI/SPI or dates. Flag where the data is not enough to be sure.' },
   risks: { label: 'RAID and dependency review', ask: 'Review the RAID register against the schedule data: which risks look under-scored or should become issues, which mitigations look weak, which dependencies threaten critical workstreams, and what is missing from the register.' },
+  benefits: { label: 'Benefits realisation review', ask: 'Review the benefits against their targets and the delivery data: which benefits are at risk and why (link each to the workstreams, risks or decisions that drive it), whether any forecast looks optimistic given CPI/SPI and overdue work, and 2–3 actions with an owner to protect the benefits case. Keep it under 300 words.' },
   forecast: { label: 'Cost and schedule forecast', ask: 'Forecast where cost and schedule will land if current performance continues: EAC vs BAC and the variance, which workstreams will miss baseline dates and by roughly how much, and the two or three levers that would change the outcome most.' }
 };
 
@@ -1705,6 +1708,7 @@ function agentSnapshot(scope) {
       };
     }),
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
+    benefits: scopeBenefits(scope).map(b => ({ programme: b.progId, benefit: b.name, unit: b.unit, target: b.target, forecast: b.forecast, realisedToDate: b.realised, owner: b.owner, measure: b.measure, status: benefitHealth(b) })),
     decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
@@ -1908,6 +1912,10 @@ function renderPack() {
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">${p ? 'Workstreams' : 'Programmes'}</h3>
       <table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
     </section>
+    ${scopeBenefits(scope).length ? `<section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Benefits</h3>
+      <ul class="text-[11px] space-y-0.5">${scopeBenefits(scope).map(b => `<li><strong>${esc(b.name)}</strong>: ${fmtBen(b.realised, b.unit)} realised, forecast ${fmtBen(b.forecast, b.unit)} against ${fmtBen(b.target, b.unit)} (${benefitHealth(b)})</li>`).join('')}</ul>
+    </section>` : ''}
     <section class="mb-2">
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Top risks and issues</h3>
       ${risks.length ? `<table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr><th class="py-1 pr-2">ID</th><th class="py-1 pr-2">Item</th><th class="py-1 pr-2 text-right">Score</th><th class="py-1 pr-2">Owner</th><th class="py-1">Status</th></tr></thead><tbody>${risks.map(x => `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px]">${x.id}</td><td class="py-1.5 pr-2">${esc(x.title)}</td><td class="py-1.5 pr-2 text-right font-semibold ${x.prob * x.impact >= 15 ? 'text-rose-700' : ''}">${x.prob * x.impact}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.owner)}</td><td class="py-1.5">${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-xs text-slate-600">No open RAID items.</p>'}
@@ -2115,6 +2123,61 @@ function setDecisionStatus(id, status) {
   showToast(`${id} marked ${status}.`);
 }
 // ==================== DECISION-LOG END ====================
+
+// ==================== BENEFITS START: benefits realisation tracker ====================
+// Fictional benefits. Money in €M per year (run-rate); other benefits use their own unit.
+const BENEFITS = [
+  { progId: 'p1', name: 'Finance close shortened', unit: 'days', target: 4, forecast: 4, realised: 2, owner: 'Group Finance', measure: 'Month-end close from 9 to 5 working days', when: 'After Westmark cutover' },
+  { progId: 'p1', name: 'Legacy ERP licence and hosting savings', unit: '€M', target: 2.4, forecast: 2.4, realised: 0.6, owner: 'CIO', measure: 'Decommissioned instances × annual run cost', when: 'Phased by region' },
+  { progId: 'p2', name: 'Unplanned plant downtime reduced', unit: '%', target: 15, forecast: 13, realised: 4, owner: 'Operations', measure: 'Downtime hours vs 2025 baseline', when: '12 months after go-live' },
+  { progId: 'p3', name: 'Separation cost avoided through TSA cap', unit: '€M', target: 0.6, forecast: 0.6, realised: 0, owner: 'CFO', measure: 'Service charges avoided vs 18-month TSA', when: 'At TSA exit' },
+  { progId: 'p4', name: 'Manual approval effort removed', unit: 'FTE', target: 12, forecast: 12.5, realised: 7, owner: 'Shared Services', measure: 'Hours saved on automated workflows ÷ 1,650', when: 'Quarterly' },
+  { progId: 'p5', name: 'Reporting effort saved with self-service dashboards', unit: 'FTE', target: 6, forecast: 5, realised: 2, owner: 'Head of Data', measure: 'Retired manual reports × hours per run', when: 'Quarterly' },
+  { progId: 'p6', name: 'NIS2 entities assessed as compliant', unit: '%', target: 100, forecast: 90, realised: 55, owner: 'CISO', measure: 'EU entities passing readiness review', when: 'Before regulator deadline' },
+  { progId: 'p7', name: 'Scope 1 and 2 emissions reduced', unit: '%', target: 12, forecast: 9, realised: 3, owner: 'Sustainability', measure: 'tCO2e vs 2024 baseline', when: 'Annual report' },
+  { progId: 'p8', name: 'Run-rate cost savings', unit: '€M', target: 3.5, forecast: 3.1, realised: 1.4, owner: 'CFO', measure: 'Booked savings in the cost tracker', when: 'Monthly' },
+  { progId: 'p9', name: 'Copilot active users', unit: 'users', target: 1200, forecast: 1050, realised: 640, owner: 'Digital Workplace Lead', measure: 'Weekly active users in the usage report', when: 'Monthly' },
+  { progId: 'p9', name: 'Legacy collaboration tools retired', unit: '€M', target: 0.9, forecast: 0.9, realised: 0.5, owner: 'Digital Workplace Lead', measure: 'Cancelled licences and storage', when: 'Per migration wave' }
+];
+const benefitHealth = b => b.forecast >= b.target * 0.95 ? 'On Track' : b.forecast >= b.target * 0.8 ? 'At Risk' : 'Off Track';
+const fmtBen = (v, unit) => unit === '€M' ? fmtM(v, 1) : unit === '%' ? v + '%' : `${v.toLocaleString('en-GB')} ${v === 1 ? unit.replace(/s$/, '') : unit}`;
+const scopeBenefits = scope => BENEFITS.filter(b => scope === 'all' || b.progId === scope);
+function benefitMoney(scope) {
+  const m = scopeBenefits(scope).filter(b => b.unit === '€M');
+  return { target: m.reduce((a, b) => a + b.target, 0), forecast: m.reduce((a, b) => a + b.forecast, 0), realised: m.reduce((a, b) => a + b.realised, 0) };
+}
+
+function renderBenefits(scope) {
+  const list = scopeBenefits(scope);
+  const m = benefitMoney(scope);
+  const prog = id => programmes.find(p => p.id === id);
+  const cls = h => h === 'On Track' ? 'text-emerald-700' : h === 'At Risk' ? 'text-amber-700' : 'text-rose-700';
+  return `
+    <section id="benefitsSection" class="mt-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Benefits realisation</h3>
+        <span class="text-[11px] text-slate-600">Financial: <strong class="text-slate-900">${fmtM(m.realised, 1)}</strong> realised of ${fmtM(m.target, 1)} target a year (forecast ${fmtM(m.forecast, 1)}) · <button type="button" onclick="openHelp('glossary', 'Benefits realisation')" class="text-brand-700 underline">What is this?</button></span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Benefit</th><th class="py-2 px-3">Owner</th><th class="py-2 px-3 text-right">Target</th><th class="py-2 px-3 text-right">Forecast</th><th class="py-2 px-3 w-40">Realised to date</th><th class="py-2 px-3">Status</th></tr></thead>
+          <tbody>${list.map(b => {
+            const h = benefitHealth(b), pct = Math.round(Math.min(1, b.realised / b.target) * 100);
+            return `<tr class="border-t border-slate-100 align-top">
+              <td class="py-2 px-3 min-w-[220px]"><div class="font-semibold text-slate-900">${esc(b.name)}</div><div class="text-[10px] text-slate-500">${prog(b.progId) ? prog(b.progId).num + '. ' + esc(prog(b.progId).short) : ''} · ${esc(b.measure)} · ${esc(b.when)}</div></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(b.owner)}</td>
+              <td class="py-2 px-3 text-right font-mono whitespace-nowrap">${fmtBen(b.target, b.unit)}</td>
+              <td class="py-2 px-3 text-right font-mono whitespace-nowrap ${cls(h)}">${fmtBen(b.forecast, b.unit)}</td>
+              <td class="py-2 px-3"><div class="flex items-center gap-2"><span class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full bg-brand-500" style="width:${pct}%"></span></span><span class="font-mono text-[11px] whitespace-nowrap">${fmtBen(b.realised, b.unit)}</span></div></td>
+              <td class="py-2 px-3 whitespace-nowrap font-semibold ${cls(h)}">${h === 'On Track' ? '✓' : h === 'At Risk' ? '▲' : '✕'} ${h}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+      <p class="mt-1.5 text-[10px] text-slate-500">Status compares forecast with target: On Track at 95% or more, At Risk from 80%, Off Track below. Benefits keep being tracked after a programme closes.</p>
+    </section>`;
+}
+// ==================== BENEFITS END ====================
 
 // ==================== INIT ====================
 state = loadState();
