@@ -8,6 +8,7 @@
   <meta name="author" content="Evgenii Zherebetskii" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="stratapm-build" content="%VITE_BUILD_LABEL%" />
+  <script>/* apply the saved theme before first paint */try{var t=localStorage.getItem('stratapm-theme')||'system';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
   <!-- GUESS: subdomain. Change SITE_URL here and in public/robots.txt + public/sitemap.xml. -->
   <link rel="canonical" href="https://pm.ezherebetskii.com/" />
 
@@ -208,6 +209,10 @@
           <div class="flex items-center justify-between gap-2">
             <label for="regionSelect">Region:</label>
             <select id="regionSelect" onchange="setRegion(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200 font-semibold"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="themeSelect">Theme:</label>
+            <select id="themeSelect" onchange="setTheme(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200 font-semibold"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
           </div>
           <div class="flex items-center justify-between gap-2">
             <label for="ccySelect">Currency:</label>

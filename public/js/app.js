@@ -2453,6 +2453,28 @@ function renderRegionCcyUI() {
 }
 // ==================== REGION-CURRENCY END ====================
 
+// ==================== THEME START: light, dark or follow the system ====================
+const THEME_KEY = 'stratapm-theme';
+const themePref = () => { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { return 'system'; } };
+const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'system' && darkMQ && darkMQ.matches);
+  document.documentElement.classList.toggle('dark', dark);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#0b1120' : '#4f46e5';
+  const sel = document.getElementById('themeSelect');
+  if (sel) sel.value = pref;
+}
+function setTheme(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+  applyTheme();
+  showToast(pref === 'system' ? 'Theme follows your system setting.' : `${pref === 'dark' ? 'Dark' : 'Light'} theme on.`);
+}
+if (darkMQ) darkMQ.addEventListener('change', () => { if (themePref() === 'system') applyTheme(); });
+applyTheme();
+// ==================== THEME END ====================
+
 // ==================== INIT ====================
 (function stampBuild() {
   const m = document.querySelector('meta[name="stratapm-build"]');

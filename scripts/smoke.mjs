@@ -42,6 +42,9 @@ try {
   await page.selectOption('#ccySelect', 'USD');
   check((await page.innerText('#viewCanvas')).includes('$'), 'currency switch shows dollars');
   await page.selectOption('#ccySelect', 'EUR');
+  await page.selectOption('#themeSelect', 'dark');
+  check(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme applies');
+  await page.selectOption('#themeSelect', 'light');
   check(await page.locator('#benefitsSection tbody tr').count() > 5, 'benefits tracker lists benefits');
   check(await page.locator('#viewCanvas svg[aria-label*="trend"]').count() === 18, 'CPI/SPI sparklines on all 9 programmes');
 
