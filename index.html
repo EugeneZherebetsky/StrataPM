@@ -39,6 +39,7 @@
     </div>
   </noscript>
 
+  <a href="#workspaceSection" class="skip-link text-xs font-semibold text-brand-700">Skip to the interactive app</a>
 
   <!-- Collapsible Top Executive Showcase Banner -->
   <header id="showcaseHeader" class="sticky top-0 z-40 glass border-b border-slate-200 transition-all">
@@ -53,18 +54,26 @@
         </div>
       </div>
 
-      <nav id="showcaseNav" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
+      <nav id="showcaseNav" aria-label="Page sections" class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 whitespace-nowrap">
         <a href="#workspaceSection" class="hover:text-brand-600 transition">Interactive App</a>
         <a href="#roadmapSection" class="hover:text-brand-600 transition">18-Month Build Plan</a>
         <a href="#complianceSection" class="hover:text-brand-600 transition">Governance & Pricing</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openModal('importModal')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
-          <span>⚡</span> Importer
+        <!-- ABOUT-PANEL START: header buttons -->
+        <button type="button" id="tourBtn" onclick="startTour()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-lg hover:bg-brand-100 transition">
+          <span aria-hidden="true">▶</span> 60-sec Tour
         </button>
-        <button id="demoModeBtn" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
-          <span id="demoModeIcon">⛶</span>
+        <button type="button" id="aboutBtn" onclick="openModal('aboutModal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <span aria-hidden="true">👤</span> <span class="hidden sm:inline">About this demo</span><span class="sm:hidden">About</span>
+        </button>
+        <!-- ABOUT-PANEL END -->
+        <button type="button" onclick="openModal('resetModal')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <span aria-hidden="true">↺</span> Reset demo
+        </button>
+        <button id="demoModeBtn" aria-pressed="false" onclick="toggleFullScreenDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-sm transition">
+          <span id="demoModeIcon" aria-hidden="true">⛶</span>
           <span id="demoModeLabel">Full-Screen Demo</span>
         </button>
       </div>
@@ -76,25 +85,37 @@
     <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="max-w-3xl">
         <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-200 text-[11px] font-semibold mb-3">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Live Portfolio Simulation • 9 Transformation Programmes • €43.7M Managed Spend
+          <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          <span id="heroBadgeText">Interactive simulation • fictional company</span>
         </div>
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
           Enterprise PMO & Digital Transformation Suite
         </h1>
         <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
-          Explore a live interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, post-merger integration, cybersecurity, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI), RAID registers, e-signature stage-gates, and EU AI Act-governed agents.
+          Explore an interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, post-merger integration, cybersecurity, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI) calculated from task data, RAID registers, e-signature stage-gates, and a human-in-the-loop assistant pattern.
         </p>
+        <p class="mt-2 text-xs text-slate-400">All companies, people and figures are fictional. Dates are relative to today, and your changes are saved only in this browser.</p>
+        <p id="staleNotice" class="hidden mt-2 text-xs text-amber-200"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
       </div>
       <div class="flex flex-wrap gap-2.5 shrink-0">
-        <button onclick="selectProgramme('all'); switchView('portfolio')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-bold text-white shadow-md transition">
-          Portfolio Roll-Up (€43.7M)
+        <!-- ABOUT-PANEL START: hero tour CTA -->
+        <button type="button" onclick="startTour()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-900 shadow-md transition">
+          ▶ Take the 60-second tour
+        </button>
+        <!-- ABOUT-PANEL END -->
+        <button type="button" id="heroPortfolioBtn" onclick="selectProgramme('all'); switchView('portfolio')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-bold text-white shadow-md transition">
+          Portfolio Roll-Up
         </button>
         <button onclick="selectProgramme('p9'); switchView('list')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">
           ★ Digital Workplace (Core Expertise)
         </button>
       </div>
     </div>
+    <!-- ABOUT-PANEL START: hero credit -->
+    <p class="mt-3 text-xs text-slate-600 px-1">
+      Designed and built by <button type="button" onclick="openModal('aboutModal')" class="font-semibold text-slate-700 underline decoration-dotted hover:text-brand-600">Evgenii Zherebetskii</button>, IT programme manager, as a working showcase of transformation portfolio management. All data is illustrative.
+    </p>
+    <!-- ABOUT-PANEL END -->
   </section>
 
   <!-- Main Embedded Interactive Application -->
@@ -110,52 +131,52 @@
               <span class="w-6 h-6 rounded bg-brand-600 text-white font-bold text-xs flex items-center justify-center">SP</span>
               <span class="text-white font-bold text-xs tracking-wide">Global Transformation PMO</span>
             </div>
-            <button onclick="openModal('searchModal')" title="Global Search (Cmd/Ctrl + K)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 font-mono">
+            <button type="button" onclick="openModal('searchModal')" aria-label="Search (Ctrl or Cmd + K)" title="Search (Ctrl/Cmd + K)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 font-mono">
               ⌘K
             </button>
           </div>
 
           <!-- Quick Operational Tools -->
           <div class="grid grid-cols-2 gap-1.5 mb-4 text-[11px] font-medium">
-            <button onclick="openDrawer('inboxDrawer')" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-200 transition">
+            <button type="button" onclick="openDrawer('inboxDrawer')" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-200 transition">
               <span>📥 Inbox</span>
-              <span id="inboxBadge" class="px-1.5 py-0.2 rounded-full bg-brand-600 text-white text-[10px] font-bold">3</span>
+              <span class="sr-only">unread:</span><span id="inboxBadge" class="px-1.5 py-0.2 rounded-full bg-brand-600 text-white text-[10px] font-bold">3</span>
             </button>
-            <button onclick="toggleAI()" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-brand-600/25 hover:bg-brand-600/35 border border-brand-500/40 text-brand-100 transition">
-              <span>✨ AI PMO</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <button type="button" id="aiToggleBtn" aria-expanded="false" aria-controls="aiPanel" onclick="toggleAI()" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-brand-600/25 hover:bg-brand-600/35 border border-brand-500/40 text-brand-100 transition">
+              <span>✨ Assistant</span>
+              <span class="text-[9px] text-brand-200">demo</span>
             </button>
             <button onclick="openModal('importModal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">
               <span>⚡</span> Importer
             </button>
-            <button onclick="openModal('trashModal')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+            <button type="button" onclick="openModal('trashModal')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">
               <span>🗑️ Trash</span>
-              <span id="trashCount" class="text-[10px] text-slate-400">0</span>
+              <span class="sr-only">items:</span><span id="trashCount" class="text-[10px] text-slate-300">0</span>
             </button>
           </div>
 
           <!-- Portfolio Roll-up Button -->
-          <button id="nav-all" onclick="selectProgramme('all')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-bold flex items-center justify-between mb-3 transition bg-brand-600 text-white">
+          <button type="button" id="nav-all" onclick="selectProgramme('all')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-bold flex items-center justify-between mb-3 transition bg-brand-600 text-white">
             <span class="flex items-center gap-2">🌐 All Programmes (Portfolio)</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/20">53</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/20">0</span>
           </button>
 
           <!-- 9 Programmes List -->
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 mb-1.5">Transformation Programmes (9)</div>
-          <div id="programmeSidebarList" class="space-y-1 text-xs">
+          <h2 id="progListLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold px-2 mb-1.5">Transformation Programmes (9)</h2>
+          <nav id="programmeSidebarList" aria-labelledby="progListLabel" class="space-y-1 text-xs">
             <!-- Populated by JS -->
-          </div>
+          </nav>
         </div>
 
         <!-- Sidebar Footer Status -->
         <div class="p-3.5 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 space-y-1">
           <div class="flex items-center justify-between">
-            <span>Role (ACL Scope):</span>
+            <span>Demo role:</span>
             <span class="text-emerald-400 font-semibold">Programme Director</span>
           </div>
           <div class="flex items-center justify-between">
             <span>Base Currency:</span>
-            <span class="text-slate-200 font-semibold">EUR (€) / USD ($)</span>
+            <span class="text-slate-200 font-semibold">EUR (€)</span>
           </div>
         </div>
       </aside>
@@ -167,99 +188,81 @@
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="activeContextTitle" class="font-extrabold text-slate-900 text-sm sm:text-base truncate">All Programmes — Portfolio Roll-Up</h2>
-              <span id="activeContextBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                ● 6 On Track / 3 At Risk
-              </span>
+              <span id="activeContextBadge"></span>
               <span id="activeStageGateBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/70 text-slate-700">
-                €43.7M Total Budget
+
               </span>
             </div>
           </div>
 
           <!-- View Switcher Tabs -->
-          <div class="flex flex-wrap items-center bg-slate-200/70 p-1 rounded-xl text-xs font-semibold gap-0.5" role="tablist">
-            <button onclick="switchView('portfolio')" id="tab-portfolio" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">Portfolio</button>
-            <button onclick="switchView('list')" id="tab-list" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">List / Grid</button>
-            <button onclick="switchView('kanban')" id="tab-kanban" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Kanban</button>
-            <button onclick="switchView('gantt')" id="tab-gantt" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Gantt & EVM</button>
-            <button onclick="switchView('governance')" id="tab-governance" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">RAID & E-Sign</button>
+          <div id="viewTabs" class="flex flex-wrap items-center bg-slate-200/70 p-1 rounded-xl text-xs font-semibold gap-0.5" role="tablist" aria-label="Workspace views">
+            <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('portfolio')" id="tab-portfolio" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">Portfolio</button>
+            <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('list')" id="tab-list" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">List / Grid</button>
+            <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('kanban')" id="tab-kanban" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Kanban</button>
+            <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('gantt')" id="tab-gantt" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Gantt & EVM</button>
+            <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('governance')" id="tab-governance" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">RAID & E-Sign</button>
           </div>
         </div>
 
         <!-- Dynamic View Canvas -->
-        <div id="viewCanvas" class="flex-1 p-4 sm:p-5 overflow-auto custom-scroll">
+        <div id="viewCanvas" role="tabpanel" tabindex="0" class="flex-1 p-4 sm:p-5 overflow-auto custom-scroll">
           <!-- Populated dynamically by JS -->
         </div>
       </div>
 
       <!-- Dockable Governed AI PMO Assistant Panel -->
-      <aside id="aiPanel" class="hidden w-full lg:w-80 xl:w-96 bg-slate-50 border-l border-slate-200 flex-col justify-between shrink-0">
+      <aside id="aiPanel" aria-label="Demo assistant" class="hidden w-full lg:w-80 xl:w-96 bg-slate-50 border-l border-slate-200 flex-col justify-between shrink-0">
         <div class="p-4 flex flex-col h-full overflow-hidden">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">✨</span>
-              <span class="font-bold text-sm text-slate-900">Governed AI PMO Assistant</span>
+              <span class="font-bold text-sm text-slate-900">PMO Assistant (demo)</span>
             </div>
-            <button onclick="toggleAI()" aria-label="Close AI Panel" class="text-slate-400 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded hover:bg-slate-200">✕</button>
+            <button type="button" onclick="toggleAI()" aria-label="Close assistant" class="text-slate-500 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded hover:bg-slate-200">✕</button>
           </div>
 
           <!-- Governance Badges -->
           <div class="mb-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-[11px] text-indigo-900 space-y-1">
             <div class="font-bold flex items-center justify-between">
-              <span>🛡️ ACL Enforced: Programme Director</span>
-              <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] uppercase">EU AI Act</span>
+              <span>Scripted demo: no AI model is called</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-700 text-white text-[9px] uppercase">HITL</span>
             </div>
-            <div class="text-indigo-700">• Zero customer data training • Human-in-the-Loop (HITL)</div>
+            <div class="text-indigo-800">Answers are built from the live demo data. Proposed actions wait for your approval and are logged.</div>
           </div>
 
           <!-- Pre-built Executive Prompts -->
           <div class="mb-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Executive Prompts</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Executive Prompts</div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="runAIPrompt('risks')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
-                Summarize risks: Haznedar & New Plants
+              <button type="button" onclick="runAIPrompt('risks')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
+                Summarise risks: Turkey integration & new plants
               </button>
-              <button onclick="runAIPrompt('erp')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
-                Propose mitigation for ERP CPI &lt; 0.95
+              <button type="button" onclick="runAIPrompt('erp')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
+                Propose mitigation for ERP cost overrun
               </button>
-              <button onclick="runAIPrompt('compliance')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
+              <button type="button" onclick="runAIPrompt('compliance')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
                 Check CSRD & NIS2 readiness
               </button>
             </div>
           </div>
 
           <!-- AI Output & HITL Action Area -->
-          <div id="aiFeed" class="flex-1 overflow-y-auto custom-scroll space-y-3 mb-3 pr-1">
-            <div class="bg-white rounded-xl border border-amber-200 shadow-sm p-3">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">HITL Approval Required</span>
-                <span class="text-[10px] text-slate-400">Agent #04</span>
-              </div>
-              <p class="text-xs text-slate-700 leading-relaxed mb-2.5">
-                <strong>ERP CPI Alert (0.94):</strong> HWI Americas chart of accounts mapping is +6 days behind baseline. Propose escalating <strong>RISK-02</strong> to Steering Committee and shifting S/4HANA dry-run by +5 days?
-              </p>
-              <div id="hitl-default" class="flex gap-2">
-                <button onclick="resolveHITL('hitl-default', true, 'Escalated RISK-02 & shifted S/4HANA dry-run +5d')" class="flex-1 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition">Approve Action</button>
-                <button onclick="resolveHITL('hitl-default', false, 'Rejected S/4HANA schedule shift proposal')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Reject</button>
-              </div>
-            </div>
-          </div>
+          <div id="aiFeed" aria-live="polite" class="flex-1 overflow-y-auto custom-scroll space-y-3 mb-3 pr-1"></div>
 
           <!-- Free-text AI Input -->
           <form onsubmit="handleCustomAI(event)" class="flex gap-1.5 mb-3">
-            <input id="aiCustomInput" type="text" placeholder="Ask across 9 programmes (ACL-scoped)..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
+            <label for="aiCustomInput" class="sr-only">Ask the demo assistant</label>
+            <input id="aiCustomInput" type="text" maxlength="200" placeholder="Search the demo, e.g. NIS2 or Turkey..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
             <button type="submit" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Send</button>
           </form>
 
           <!-- Immutable AI Audit Log -->
           <div class="border-t border-slate-200 pt-2.5">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Immutable AI Audit Log</span>
-              <span class="text-[10px] text-emerald-700 font-semibold">SIEM Export Ready</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Audit log (saved in this browser)</span>
             </div>
-            <div id="aiAuditLog" class="max-h-24 overflow-y-auto custom-scroll space-y-1 text-[10px] text-slate-600">
-              <div class="p-1.5 bg-white rounded border border-slate-200"><strong>09:14</strong> — Portfolio RAG query verified (ACL: 9/9 programmes visible).</div>
-            </div>
+            <ul id="aiAuditLog" class="max-h-24 overflow-y-auto custom-scroll space-y-1 text-[10px] text-slate-700"></ul>
           </div>
         </div>
       </aside>
@@ -288,7 +291,7 @@
             <li>Unified Inbox, Global Search (⌘K)</li>
             <li>30-Day Trash/Restore & Archiving</li>
             <li>Guided CSV Importer + Rollback</li>
-            <li>MFA, Base RBAC & WCAG 2.2 AA UI</li>
+            <li>MFA, Base RBAC & WCAG 2.2 AA target</li>
           </ul>
         </div>
         <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5">
@@ -328,8 +331,8 @@
           <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
             <li>RAID Logs, Change Control & Stage-Gates</li>
             <li>Multi-Baseline & EVM (CPI / SPI)</li>
-            <li>21 CFR Part 11 / eIDAS E-Signatures</li>
-            <li>SSO/SCIM, RTL, WCAG VPAT & SOC 2</li>
+            <li>E-signatures designed for 21 CFR Part 11 / eIDAS</li>
+            <li>SSO/SCIM, RTL, VPAT & SOC 2 audit readiness</li>
             <li>HITL AI Agents, SIEM Logs & EU AI Act</li>
           </ul>
         </div>
@@ -338,46 +341,157 @@
   </section>
 
   <!-- Enterprise Readiness & Compliance Strip (Hidden in Full-Screen Demo Mode) -->
-  <section id="complianceSection" class="py-12 px-4 sm:px-6 max-w-[1440px] mx-auto">
+  <section id="complianceSection" class="py-12 px-4 sm:px-6 max-w-[1440px] mx-auto" aria-labelledby="complianceTitle">
     <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <h2 id="complianceTitle" class="text-sm font-bold text-slate-900">Enterprise requirements the design addresses</h2>
+      <p class="text-xs text-slate-600 mt-1 mb-4">Design targets for a production build. This demo is not certified or audited against any of them.</p>
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="text-lg font-extrabold text-slate-900">WCAG 2.2 AA</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Full Keyboard & Non-Color Cues</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Target. Demo is keyboard operable with non-colour cues; not formally audited</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-slate-900">SOC 2 & ISO</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Type II, ISO 27001 & AES-256</div>
+          <div class="text-lg font-extrabold text-slate-900">SOC 2 & ISO 27001</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Control set planned for V3; not certified</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="text-lg font-extrabold text-slate-900">Multi-Currency</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">EUR/USD/INR/SAR/TRY FX Tables</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">EUR/USD/INR/SAR/TRY FX tables (V2 roadmap)</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-slate-900">EU AI Act</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">HITL Gates, ACLs & Zero Training</div>
+          <div class="text-lg font-extrabold text-slate-900">E-sign & AI governance</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Part 11 / eIDAS signing flow and EU AI Act human oversight, modelled in the demo</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 col-span-2 md:col-span-1">
           <div class="text-lg font-extrabold text-brand-600">4 Pricing Tiers</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Free → Pro → Business → Enterprise</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Packaging concept: Free → Pro → Business → Enterprise</div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ABOUT-PANEL START: footer -->
+  <footer id="aboutFooter" class="border-t border-slate-200 bg-white">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <p>StrataPM is a portfolio demo by <span class="font-semibold text-slate-700">Evgenii Zherebetskii</span>. Not a commercial product; all programme data is illustrative.</p>
+      <div class="flex items-center gap-4 font-semibold">
+        <button type="button" onclick="openModal('aboutModal')" class="hover:text-brand-600">About this demo</button>
+        <button type="button" onclick="openModal('resetModal')" class="hover:text-brand-600">Reset demo</button>
+        <a href="https://ezherebetskii.com" class="hover:text-brand-600">← Back to ezherebetskii.com</a>
+        <a href="https://www.linkedin.com/in/evgenii-zherebetskii" target="_blank" rel="noopener" class="hover:text-brand-600">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+  <!-- ABOUT-PANEL END -->
+
   <!-- ==================== MODALS & DRAWERS ==================== -->
+
+  <!-- ABOUT-PANEL START: About this demo modal -->
+  <div id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if (event.target === this) closeModal('aboutModal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll border border-slate-200">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-br from-brand-600 to-slate-900 text-white font-extrabold flex items-center justify-center text-base shrink-0" aria-hidden="true">EZ</div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-600">About this demo</p>
+            <h2 id="aboutTitle" class="text-lg font-extrabold text-slate-900 leading-tight">Evgenii Zherebetskii</h2>
+            <p class="text-xs text-slate-500">IT Programme &amp; Project Manager · Digital Workplace · Budapest</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('aboutModal')" aria-label="Close about" class="text-slate-500 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+
+      <div class="px-6 py-5 space-y-6 text-sm text-slate-700 leading-relaxed">
+        <section>
+          <p>
+            I've spent 17 years in IT at a global automotive manufacturer, 14 of them leading delivery across plant, country and regional roles. StrataPM is how I'd want a transformation PMO to work if I could design the tool myself, so I did. It's a working demo, not a product: every programme, task and number inside it is illustrative.
+          </p>
+        </section>
+
+        <section>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Case study: the problem behind the tool</h3>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-900 mb-1">The situation</p>
+              <p class="text-xs">From 2024 to 2026 I ran three programmes at once: the end-user computing workstream of a large regional infrastructure separation, a managed-services transition to a global IT services provider, and the M365 Copilot rollout, with four vendors, two contractors and €2–3M budgets.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-900 mb-1">What I did</p>
+              <p class="text-xs">One governance rhythm across all three: stage gates, a shared RAID log, change control and monthly CIO reporting on budget, KPIs and roadmap. Cutovers went through UAT, pilot waves and explicit go/no-go decisions.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-900 mb-1">The result</p>
+              <p class="text-xs">About 11,000 devices and 4,000+ mailboxes separated on schedule and Green for quality, cost and time. Copilot grew from a 90-user pilot to about 800 users, tracked monthly.</p>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            The pain was always the same: status lived in a dozen spreadsheets and decks, risks got lost between workstreams, and approvals happened in email. StrataPM puts those practices in one place: portfolio roll-up, EVM (CPI/SPI), a RAID register with escalation, signed stage gates, and an AI assistant that has to ask a human before it acts.
+          </p>
+        </section>
+
+        <section>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">What to look at</h3>
+          <ul class="text-xs space-y-1.5">
+            <li>★ <strong>Digital Workplace</strong> programme: closest to my own experience (M365 migration, Intune, Autopilot, Copilot adoption).</li>
+            <li>📊 <strong>Gantt &amp; EVM</strong>: how I report schedule and cost performance to a steering committee.</li>
+            <li>⚠️ <strong>RAID &amp; E-Sign</strong>: risks promoted to issues, and stage gates that need a recorded sign-off.</li>
+          </ul>
+        </section>
+
+        <section class="flex flex-wrap gap-1.5" aria-label="Skills">
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">Programme governance</span>
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">M365 migration</span>
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">IT separations &amp; carve-outs</span>
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">Vendor &amp; SI management</span>
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">Adoption &amp; change</span>
+          <span class="px-2 py-1 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">AI readiness (Copilot)</span>
+        </section>
+
+        <p class="text-[11px] text-slate-500 border-t border-slate-100 pt-3">
+          Built with plain HTML, Tailwind CSS and vanilla JavaScript. Designed by me, built with AI-assisted coding. No data leaves your browser.
+        </p>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 rounded-b-2xl">
+        <button type="button" onclick="closeModal('aboutModal'); startTour()" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">▶ Take the 60-sec tour</button>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://www.linkedin.com/in/evgenii-zherebetskii" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">LinkedIn</a>
+          <a href="https://ezherebetskii.com" class="px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-xs font-bold text-white">Visit my site →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guided tour overlay -->
+  <div id="tourLayer" class="hidden" aria-live="polite">
+    <div id="tourHighlight"></div>
+    <div id="tourCard" role="dialog" aria-labelledby="tourTitle" class="w-[min(340px,calc(100vw-24px))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span id="tourStepLabel" class="text-[11px] font-bold text-brand-600">Step 1 of 7</span>
+        <button type="button" onclick="endTour()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700">Skip tour ✕</button>
+      </div>
+      <h3 id="tourTitle" class="font-extrabold text-slate-900 text-sm mb-1"></h3>
+      <p id="tourText" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="mt-3 h-1 rounded-full bg-slate-100 overflow-hidden"><div id="tourProgressFill" class="h-full bg-brand-600" style="width:0%"></div></div>
+      <div class="mt-3 flex items-center justify-between">
+        <button id="tourBack" onclick="tourGo(-1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">← Back</button>
+        <button id="tourNext" onclick="tourGo(1)" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Next →</button>
+      </div>
+    </div>
+  </div>
+  <!-- ABOUT-PANEL END -->
 
   <!-- Slide-Over Task Detail Drawer -->
   <div id="taskDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
-    <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col">
+    <div role="dialog" aria-modal="true" aria-labelledby="drawerTaskId" class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <span id="drawerTaskId" class="font-mono text-xs font-bold text-brand-600">WRK-101</span>
+        <h2 id="drawerTaskId" class="font-mono text-xs font-bold text-brand-700">Workstream</h2>
         <div class="flex items-center gap-2">
-          <button onclick="softDeleteActiveTask()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">🗑️ Soft-Delete</button>
-          <button onclick="closeDrawer('taskDrawer')" class="text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+          <button type="button" onclick="softDeleteActiveTask()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition"><span aria-hidden="true">🗑️</span> Move to trash</button>
+          <button type="button" data-close onclick="closeDrawer('taskDrawer')" aria-label="Close details" class="text-slate-500 hover:text-slate-800 px-2 py-1">✕</button>
         </div>
       </div>
-      <div id="taskDrawerBody" class="p-5 flex-1 overflow-y-auto custom-scroll space-y-5 text-xs">
+      <div id="taskDrawerBody" class="[&_#taskDrawerTitle]:outline-none p-5 flex-1 overflow-y-auto custom-scroll space-y-5 text-xs">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -385,27 +499,27 @@
 
   <!-- Unified Inbox Drawer -->
   <div id="inboxDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
-    <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col">
+    <div role="dialog" aria-modal="true" aria-labelledby="inboxTitle" class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h3 class="font-bold text-sm text-slate-900">📥 Unified Inbox</h3>
-          <p class="text-[11px] text-slate-500">Quiet Hours: 19:00–08:00 CET • Digest Enabled</p>
+          <h2 id="inboxTitle" class="font-bold text-sm text-slate-900">📥 Unified Inbox</h2>
+          <p class="text-[11px] text-slate-600">Quiet Hours: 19:00–08:00 CET • Digest Enabled</p>
         </div>
-        <button onclick="closeDrawer('inboxDrawer')" class="text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+        <button type="button" onclick="closeDrawer('inboxDrawer')" aria-label="Close inbox" class="text-slate-500 hover:text-slate-800 px-2 py-1">✕</button>
       </div>
       <div id="inboxList" class="p-4 flex-1 overflow-y-auto space-y-2.5 text-xs">
         <div class="p-3 rounded-xl border border-brand-200 bg-brand-50/40">
-          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>@CFO mentioned you in CR-042</span><span class="text-[10px] text-brand-600">Unread</span></div>
-          <p class="text-slate-600 mb-2">"Please e-sign the HWI Americas S/4HANA Re-baseline before Friday's CCB."</p>
-          <button onclick="closeDrawer('inboxDrawer'); switchView('governance')" class="text-brand-600 font-semibold hover:underline">Jump to Approval →</button>
+          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>@CFO mentioned you in CR-042</span><span class="text-[10px] text-brand-700">New</span></div>
+          <p class="text-slate-600 mb-2">"Please e-sign the Westmark Americas S/4HANA re-baseline before Friday's CCB."</p>
+          <button type="button" onclick="closeDrawer('inboxDrawer'); selectProgramme('p1'); switchView('governance')" class="text-brand-700 font-semibold hover:underline">Jump to Approval →</button>
         </div>
         <div class="p-3 rounded-xl border border-slate-200 bg-white">
-          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>Saudi ZATCA e-Invoicing Check</span><span class="text-[10px] text-amber-600">Action</span></div>
-          <p class="text-slate-600 mb-2">Jubail plant Phase 2 XML validation passed dry-run with 1 warning.</p>
-          <button onclick="closeDrawer('inboxDrawer'); selectProgramme('p2'); switchView('list')" class="text-brand-600 font-semibold hover:underline">Open New Plants →</button>
+          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>Saudi ZATCA e-Invoicing Check</span><span class="text-[10px] text-amber-800">Action</span></div>
+          <p class="text-slate-600 mb-2">Saudi plant Phase 2 XML validation passed dry-run with 1 warning.</p>
+          <button type="button" onclick="closeDrawer('inboxDrawer'); selectProgramme('p2'); switchView('list')" class="text-brand-700 font-semibold hover:underline">Open New Plants →</button>
         </div>
         <div class="p-3 rounded-xl border border-slate-200 bg-white">
-          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>Evotix H&S & Calderys Academy</span><span class="text-[10px] text-emerald-600">Milestone</span></div>
+          <div class="flex justify-between font-bold text-slate-900 mb-1"><span>EHS platform & learning academy</span><span class="text-[10px] text-emerald-700">Milestone</span></div>
           <p class="text-slate-600">Global Entra ID SSO federation completed for 18 countries.</p>
         </div>
       </div>
@@ -414,88 +528,105 @@
 
   <!-- Global Search Modal (Cmd/Ctrl + K) -->
   <div id="searchModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-20 p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div role="dialog" aria-modal="true" aria-label="Search" class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-3.5 border-b border-slate-200 flex items-center gap-2.5">
-        <span class="text-slate-400">🔍</span>
-        <input id="globalSearchInput" type="text" placeholder="Search 9 programmes, 53 workstreams, RAID logs (e.g. ZATCA, Evotix, HWI)..." class="w-full text-sm outline-none" oninput="renderSearchResults(this.value)" />
-        <button onclick="closeModal('searchModal')" class="text-[11px] font-mono text-slate-500 px-2 py-1 bg-slate-100 rounded">ESC</button>
+        <span class="text-slate-500" aria-hidden="true">🔍</span>
+        <input id="globalSearchInput" type="search" aria-label="Search workstreams and RAID items" aria-controls="globalSearchResults" placeholder="Search workstreams and RAID logs (e.g. ZATCA, NIS2, Westmark)..." class="w-full text-sm" oninput="renderSearchResults(this.value)" />
+        <button type="button" onclick="closeModal('searchModal')" aria-label="Close search" class="text-[11px] font-mono text-slate-600 px-2 py-1 bg-slate-100 rounded">ESC</button>
       </div>
-      <div id="globalSearchResults" class="p-3 max-h-80 overflow-y-auto custom-scroll space-y-1 text-xs">
+      <ul id="globalSearchResults" aria-live="polite" class="p-3 max-h-80 overflow-y-auto custom-scroll space-y-1 text-xs">
         <!-- Populated by JS -->
-      </div>
+      </ul>
     </div>
   </div>
 
   <!-- Guided Importer Modal -->
   <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="importTitle" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-base text-slate-900">⚡ Guided Migration & Importer</h3>
-        <button onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700">✕</button>
+        <h2 id="importTitle" class="font-bold text-base text-slate-900">⚡ Guided Migration & Importer <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold align-middle">preview</span></h2>
+        <button type="button" onclick="closeModal('importModal')" aria-label="Close importer" class="text-slate-500 hover:text-slate-800">✕</button>
       </div>
-      <p class="text-xs text-slate-600 mb-4">Run a dry-run field mapping validation with automatic dependency preservation and one-click batch rollback.</p>
+      <p class="text-xs text-slate-600 mb-4">Concept: a dry-run field-mapping check that keeps dependencies and supports batch rollback. In this demo the importer is a non-functional preview.</p>
       <div class="grid grid-cols-2 gap-2.5 mb-4">
-        <button onclick="simulateImport('MS Project (.mpp)')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
+        <button type="button" onclick="simulateImport('MS Project (.mpp)')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
           <div class="font-bold text-xs text-slate-900">MS Project (.mpp/.xml)</div>
-          <div class="text-[11px] text-slate-500">WBS, Baselines, FS/SS links</div>
+          <div class="text-[11px] text-slate-600">WBS, Baselines, FS/SS links</div>
         </button>
-        <button onclick="simulateImport('Jira Cloud / DC')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
+        <button type="button" onclick="simulateImport('Jira Cloud / DC')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
           <div class="font-bold text-xs text-slate-900">Jira Cloud / DC</div>
-          <div class="text-[11px] text-slate-500">Epics, Sprints, Custom Fields</div>
+          <div class="text-[11px] text-slate-600">Epics, Sprints, Custom Fields</div>
         </button>
-        <button onclick="simulateImport('Asana')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
+        <button type="button" onclick="simulateImport('Asana')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
           <div class="font-bold text-xs text-slate-900">Asana</div>
-          <div class="text-[11px] text-slate-500">Multi-homed tasks & sections</div>
+          <div class="text-[11px] text-slate-600">Multi-homed tasks & sections</div>
         </button>
-        <button onclick="simulateImport('Excel / CSV')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
+        <button type="button" onclick="simulateImport('Excel / CSV')" class="p-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
           <div class="font-bold text-xs text-slate-900">Excel / CSV</div>
-          <div class="text-[11px] text-slate-500">Smart schema auto-detection</div>
+          <div class="text-[11px] text-slate-600">Smart schema auto-detection</div>
         </button>
       </div>
-      <div id="importDryRunBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-2"></div>
+      <div id="importDryRunBox" aria-live="polite" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-2"></div>
     </div>
   </div>
 
   <!-- 30-Day Trash / Restore Modal -->
   <div id="trashModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="trashTitle" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-sm text-slate-900">🗑️ Recycle Bin (30-Day Retention)</h3>
-        <button onclick="closeModal('trashModal')" class="text-slate-400 hover:text-slate-700">✕</button>
+        <h2 id="trashTitle" class="font-bold text-sm text-slate-900">🗑️ Recycle Bin (30-Day Retention)</h2>
+        <button type="button" data-close onclick="closeModal('trashModal')" aria-label="Close recycle bin" class="text-slate-500 hover:text-slate-800">✕</button>
       </div>
       <div id="trashList" class="space-y-2 text-xs text-slate-600 max-h-60 overflow-y-auto">
-        <p class="text-slate-400 italic">No soft-deleted workstreams. Delete any task from its slide-over drawer to test one-click restoration.</p>
+        
       </div>
     </div>
   </div>
 
-  <!-- Compliant E-Signature Re-Authentication Modal -->
+  <!-- E-Signature Modal (simulated) -->
   <div id="esignModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <form role="dialog" aria-modal="true" aria-labelledby="esignTitle" onsubmit="completeESign(event)" novalidate class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-2">
-        <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold uppercase">21 CFR Part 11 / eIDAS</span>
-        <button onclick="closeModal('esignModal')" class="text-slate-400 hover:text-slate-700">✕</button>
+        <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-bold uppercase">Simulated • modelled on 21 CFR Part 11 / eIDAS</span>
+        <button type="button" onclick="closeModal('esignModal')" aria-label="Close e-signature" class="text-slate-500 hover:text-slate-800">✕</button>
       </div>
-      <h3 class="font-bold text-base text-slate-900 mb-1">Confirm Compliant E-Signature</h3>
-      <p class="text-xs text-slate-600 mb-4">You are signing <strong>CR-042: HWI Americas S/4HANA Re-baseline (+€1.1M)</strong>. This action applies a cryptographic timestamp and locks the approval record.</p>
+      <h2 id="esignTitle" class="font-bold text-base text-slate-900 mb-1">Sign change request</h2>
+      <p class="text-xs text-slate-700 mb-4">You are signing <strong>CR-042: Westmark Americas S/4HANA Re-baseline (+€1.1M)</strong>. A production build would re-authenticate you and apply a trusted timestamp. Here, your name, the meaning of the signature and the time are saved in this browser only.</p>
       <div class="space-y-3 mb-4">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Full Legal Name</label>
-          <input id="esignName" type="text" value="Programme Director (Executive)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          <label for="esignName" class="block text-[11px] font-semibold text-slate-700 mb-1">Your name <span aria-hidden="true">*</span></label>
+          <input id="esignName" type="text" required maxlength="80" autocomplete="off" data-autofocus aria-describedby="esignError" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          <p id="esignError" class="hidden text-[11px] text-rose-700 mt-1">Enter a name to sign.</p>
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 mb-1">SSO / MFA Verification PIN</label>
-          <input id="esignPin" type="password" value="••••••" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          <label for="esignMeaning" class="block text-[11px] font-semibold text-slate-700 mb-1">Meaning of signature</label>
+          <select id="esignMeaning" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+            <option>Approved</option>
+            <option>Reviewed</option>
+            <option>Approved with conditions</option>
+          </select>
         </div>
       </div>
-      <button onclick="completeESign()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 shadow-sm transition">
-        ✍️ Authenticate, Sign & Lock Record
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 shadow-sm transition">
+        ✍️ Sign & lock record
       </button>
+    </form>
+  </div>
+
+  <!-- Reset Demo Confirmation -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h2 id="resetTitle" class="font-bold text-base text-slate-900 mb-1">Reset the demo?</h2>
+      <p id="resetDesc" class="text-xs text-slate-700 mb-4">This clears your changes (statuses, progress, comments, signatures, trash) and reloads fresh data dated from today.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('resetModal')" data-autofocus class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200">Cancel</button>
+        <button type="button" onclick="resetDemo()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Reset demo</button>
+      </div>
     </div>
   </div>
 
   <!-- Toast Banner -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3">
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3">
     <span id="toastMsg"></span>
   </div>
 

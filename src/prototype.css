@@ -7,3 +7,11 @@
 .dark-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
 .kanban-card.dragging { opacity: 0.45; transform: scale(0.98); }
 .kanban-col.drag-over { background-color: #eef2ff; border-color: #6366f1; }
+/* ABOUT-PANEL START: styles */
+#tourHighlight { position: fixed; z-index: 70; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(15,23,42,.62), 0 0 0 3px #6366f1; transition: all .35s ease; pointer-events: none; }
+#tourCard { position: fixed; z-index: 71; transition: top .35s ease, left .35s ease; }
+#tourProgressFill { transition: width .35s ease; }
+/* ABOUT-PANEL END */
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 60; background: #fff; padding: .5rem .75rem; border-radius: .5rem; }
