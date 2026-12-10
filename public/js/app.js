@@ -774,6 +774,8 @@ function renderGovernanceView(canvas) {
         </div>
       </div>
 
+      ${renderGateReadiness(sel)}
+
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</h3>
@@ -1384,7 +1386,7 @@ const GLOSSARY = [
   { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
   { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
   { t: 'SteerCo', full: 'Steering Committee', cat: 'gov', def: 'The senior group that sponsors a programme, takes escalated decisions and reviews status, usually monthly.' },
-  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue.', where: 'Context bar, programme cards' },
+  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue. StrataPM checks the live criteria (CPI, SPI, overdue critical work, high risks, pending decisions) and lists the PMO checks to tick.', where: 'RAID & E-Sign tab (Stage-gate readiness), context bar, programme cards' },
   { t: 'AI agent', full: 'AI model working on a task', cat: 'gov', def: 'An AI model given data and a goal, such as "find the programmes that need recovery plans". In StrataPM it only advises: a person accepts or discards its analysis, and that decision is logged.', where: 'Sidebar → Connect AI agent' },
   { t: 'API key', full: 'Application Programming Interface key', cat: 'sys', def: 'A secret that lets software call a paid service. In StrataPM you can paste your own Anthropic key to run an analysis; it is sent only to Anthropic and never stored.', where: 'Connect AI agent' },
   { t: 'HITL', full: 'Human-in-the-Loop', cat: 'gov', def: 'A design rule that an automated or AI system proposes actions but a named person must approve them, and the decision is logged.', where: 'Assistant panel' },
@@ -2217,6 +2219,76 @@ function trendArrow(vals) {
   return d > 0.01 ? '<span class="text-emerald-700" aria-hidden="true">↗</span>' : d < -0.01 ? '<span class="text-rose-700" aria-hidden="true">↘</span>' : '<span class="text-slate-500" aria-hidden="true">→</span>';
 }
 // ==================== TRENDS END ====================
+
+// ==================== GATE-CRITERIA START: stage-gate readiness checklist ====================
+// Live criteria are calculated from the data; the rest are ticked by the PMO and saved.
+const GATE_MANUAL = {
+  p1: ['Cutover runbook rehearsed in the last dry-run'], p2: ['Site acceptance tests signed by plant managers'],
+  p3: ['Legal entity and TSA scope agreed with the buyer'], p4: ['Process owners signed off the automated flows'],
+  p5: ['AI use cases assessed against the AI policy'], p6: ['Penetration test findings rated high are closed'],
+  p7: ['Emission factors approved by the sustainability lead'], p8: ['Savings booked and validated by Finance'],
+  p9: ['Adoption and support model handed over to service owners']
+};
+const GATE_COMMON = ['Business case refreshed and benefit owners confirmed', 'Next-phase plan and resources approved'];
+function gateCriteria(pid) {
+  const r = progRollup(pid);
+  const highs = openRaid().filter(x => x.progId === pid && x.prob * x.impact >= 15);
+  const pend = ensureDecisions().filter(d => d.progId === pid && d.status === 'Pending');
+  const ticks = (state.gateTicks || {})[pid] || {};
+  const live = [
+    { text: 'Cost performance CPI ≥ 0.95', ok: r.cpi >= 0.95, note: `CPI ${fmtIdx(r.cpi)}` },
+    { text: 'Schedule performance SPI ≥ 0.95', ok: r.spi >= 0.95, note: `SPI ${fmtIdx(r.spi)}` },
+    { text: 'No overdue critical workstreams', ok: !r.overdueCritical, note: r.overdueCritical ? `${r.overdueCritical} overdue` : '' },
+    { text: 'No open high risks or issues (score ≥ 15)', ok: !highs.length, note: highs.map(x => x.id).join(', ') },
+    { text: 'No pending decisions', ok: !pend.length, note: pend.map(x => x.id).join(', ') }
+  ];
+  if (pid === 'p1') live.push({ text: 'Change requests approved (CR-042)', ok: !!state.cr042.signed, note: state.cr042.signed ? '' : 'awaiting e-sign' });
+  const manual = [...GATE_COMMON, ...(GATE_MANUAL[pid] || [])].map((text, i) => ({ text, ok: !!ticks[i], manual: i }));
+  return [...live.map(c => ({ ...c, live: true })), ...manual];
+}
+const gateReady = pid => gateCriteria(pid).every(c => c.ok);
+
+function toggleGateTick(pid, i) {
+  state.gateTicks = state.gateTicks || {};
+  state.gateTicks[pid] = state.gateTicks[pid] || {};
+  state.gateTicks[pid][i] = !state.gateTicks[pid][i];
+  const c = [...GATE_COMMON, ...(GATE_MANUAL[pid] || [])][i];
+  logAudit(`Gate criterion ${state.gateTicks[pid][i] ? 'confirmed' : 'unticked'} for ${programmes.find(p => p.id === pid).short}: ${c}.`);
+  saveState(); renderAll();
+}
+
+function renderGateReadiness(sel) {
+  if (sel === 'all') {
+    return `
+      <div id="gateReadiness">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600 mb-3">Stage-gate readiness</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Programme</th><th class="py-2 px-3">Current gate</th><th class="py-2 px-3">Criteria met</th><th class="py-2 px-3">Blocking</th></tr></thead>
+          <tbody>${programmes.map(p => {
+            const c = gateCriteria(p.id), met = c.filter(x => x.ok).length, block = c.filter(x => x.live && !x.ok);
+            return `<tr class="border-t border-slate-100 align-top"><td class="py-2 px-3"><button type="button" onclick="selectProgramme('${p.id}')" class="font-semibold text-slate-900 hover:text-brand-700 underline-offset-2 hover:underline text-left">${p.num}. ${esc(p.short)}</button></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(p.gate)}</td>
+              <td class="py-2 px-3 whitespace-nowrap"><span class="font-mono">${met}/${c.length}</span> ${met === c.length ? '<span class="text-emerald-700 font-semibold">✓ Ready</span>' : ''}</td>
+              <td class="py-2 px-3 text-[11px] text-slate-600">${block.map(x => esc(x.text.replace(/ \(.*\)$/, '')) + (x.note ? ` (${esc(x.note)})` : '')).join('; ') || (met === c.length ? '' : 'PMO checks outstanding')}</td></tr>`;
+          }).join('')}</tbody></table>
+        </div>
+      </div>`;
+  }
+  const p = programmes.find(x => x.id === sel), c = gateCriteria(sel), met = c.filter(x => x.ok).length, ready = met === c.length;
+  const item = x => `<li class="flex items-start gap-2 py-1">${x.live
+      ? `<span class="mt-0.5 w-4 text-center font-bold ${x.ok ? 'text-emerald-700' : 'text-rose-700'}" aria-hidden="true">${x.ok ? '✓' : '✕'}</span><span><span class="sr-only">${x.ok ? 'Met: ' : 'Not met: '}</span>${esc(x.text)}${x.note ? ` <span class="text-slate-500">(${esc(x.note)})</span>` : ''} <span class="text-[10px] text-slate-500">live</span></span>`
+      : `<input type="checkbox" id="gate-${sel}-${x.manual}" ${x.ok ? 'checked' : ''} onchange="toggleGateTick('${sel}', ${x.manual})" class="mt-0.5 accent-brand-600" /><label for="gate-${sel}-${x.manual}">${esc(x.text)} <span class="text-[10px] text-slate-500">PMO check</span></label>`}</li>`;
+  return `
+    <div id="gateReadiness" class="p-4 rounded-2xl border ${ready ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'}">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Stage-gate readiness · ${esc(p.gate)}</h3>
+        <span class="text-xs font-bold ${ready ? 'text-emerald-700' : 'text-amber-800'}">${met}/${c.length} criteria met · ${ready ? '✓ Ready for gate review' : 'Not ready yet'}</span>
+      </div>
+      <ul class="text-xs text-slate-700 grid sm:grid-cols-2 gap-x-6">${c.map(item).join('')}</ul>
+      <p class="mt-2 text-[10px] text-slate-500">Live criteria update from the data. A programme passes the gate only when every criterion is met and the forum records it in the decision log.</p>
+    </div>`;
+}
+// ==================== GATE-CRITERIA END ====================
 
 // ==================== INIT ====================
 state = loadState();
