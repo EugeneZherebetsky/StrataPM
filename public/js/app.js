@@ -1140,7 +1140,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal'];
 const dialogReturn = {};
 const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -1491,6 +1491,7 @@ const ROLE_GUIDES = [
       { text: 'Scan the programme cards for <strong>At Risk ▲</strong> or <strong>Off Track ✕</strong>. Health is calculated, not self-reported: below 0.95 CPI or SPI, or an overdue critical workstream, makes a programme At Risk.' },
       { text: 'Click a flagged card to drill in, then open <strong>Gantt &amp; EVM</strong> to see whether the problem is cost (CPI) or time (SPI), and how many days it is slipping.', go: showMe(() => { selectProgramme('p1'); switchView('gantt'); }) },
       { text: 'Open <strong>✨ Assistant</strong> and choose <em>Summarise risks</em> for a briefing built from live data. Anything the assistant proposes waits for a human Approve or Reject.', go: showMe(() => { if (document.getElementById('aiPanel').classList.contains('hidden')) toggleAI(); }) },
+      { text: 'Open <strong>📄 Steering pack</strong> for a one-page report of the portfolio or any programme, with the decisions needed. Print it or save it as a PDF.', go: () => { closeModal('helpModal'); openPack('all'); }, label: 'Open steering pack' },
       { text: 'Check <strong>RAID &amp; E-Sign</strong> for change requests awaiting your board, and items scored 15+ that need a decision.', go: showMe(() => { selectProgramme('all'); switchView('governance'); }) }
     ]
   },
@@ -1810,6 +1811,96 @@ function agentDecide(accept) {
   showToast(accept ? 'Analysis accepted and logged.' : 'Analysis discarded and logged.');
 }
 // ==================== AGENT-CONNECT END ====================
+
+// ==================== STEERING-PACK START: one-page steering report from live data ====================
+function openPack(scope) {
+  const sel = document.getElementById('packScope');
+  sel.innerHTML = `<option value="all">Whole portfolio</option>` + programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.name)}</option>`).join('');
+  sel.value = scope || state.ui.prog;
+  renderPack();
+  openModal('packModal');
+}
+
+function printPack() {
+  logAudit(`Steering pack printed (${document.getElementById('packScope').selectedOptions[0].text}).`);
+  saveState(); renderAuditLog();
+  document.body.classList.add('printing-pack');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-pack'), 500);
+}
+
+function packDecisions(scope) {
+  const d = [];
+  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
+    .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
+  const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
+  progs.forEach(p => { const r = progRollup(p.id); if (health(r) === 'Off Track') d.push(`<strong>${esc(p.short)}</strong> is Off Track (CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}): agree a recovery plan and owner.`); });
+  return d;
+}
+
+function renderPack() {
+  const scope = document.getElementById('packScope').value;
+  const today = todayDay();
+  const tasks = scope === 'all' ? liveTasks() : progTasks(scope);
+  const r = rollup(tasks);
+  const h = health(r);
+  const p = scope === 'all' ? null : programmes.find(x => x.id === scope);
+  const title = p ? `${p.num}. ${p.name}` : 'Transformation portfolio';
+  const tile = (label, value, sub, cls = 'text-slate-900') => `<div class="p-3 rounded-lg border border-slate-200"><div class="text-[10px] font-bold uppercase text-slate-500">${label}</div><div class="text-lg font-extrabold ${cls}">${value}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
+  const ragCell = x => `<span class="font-semibold ${x === 'On Track' ? 'text-emerald-700' : x === 'At Risk' ? 'text-amber-700' : 'text-rose-700'}">${x === 'On Track' ? '✓' : x === 'At Risk' ? '▲' : '✕'} ${x}</span>`;
+  const rows = p
+    ? tasks.slice().sort((a, b) => (isOverdue(b, today) - isOverdue(a, today)) || (['In Progress', 'In Review / Gate', 'Backlog', 'Done'].indexOf(a.status) - ['In Progress', 'In Review / Gate', 'Backlog', 'Done'].indexOf(b.status))).map(t => {
+        const e = taskEvm(t, today), bd = baselineDue(t);
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px] text-slate-500 whitespace-nowrap">${t.id}</td><td class="py-1.5 pr-2">${esc(t.title)}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(t.status)}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(t.owner)}</td><td class="py-1.5 pr-2 text-right font-mono">${t.pct}%</td><td class="py-1.5 pr-2 whitespace-nowrap ${isOverdue(t, today) ? 'text-rose-700 font-semibold' : ''}">${fmtDate(bd)}${isOverdue(t, today) ? ' ▲' : ''}</td><td class="py-1.5 text-right font-mono">${fmtIdx(e.ac > 0 ? e.ev / e.ac : 1)}</td></tr>`;
+      }).join('')
+    : programmes.map(x => {
+        const pr = progRollup(x.id);
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.cpi)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.spi)}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
+      }).join('');
+  const head = p
+    ? '<th class="py-1.5 pr-2">ID</th><th class="py-1.5 pr-2">Workstream</th><th class="py-1.5 pr-2">Status</th><th class="py-1.5 pr-2">Owner</th><th class="py-1.5 pr-2 text-right">Done</th><th class="py-1.5 pr-2">Baseline due</th><th class="py-1.5 text-right">CPI</th>'
+    : '<th class="py-1.5 pr-2">Programme</th><th class="py-1.5 pr-2">Health</th><th class="py-1.5 pr-2">Stage gate</th><th class="py-1.5 pr-2 text-right">BAC</th><th class="py-1.5 pr-2 text-right">EAC</th><th class="py-1.5 pr-2 text-right">CPI</th><th class="py-1.5 pr-2 text-right">SPI</th><th class="py-1.5 text-right">Overdue</th>';
+  const risks = openRaid().filter(x => scope === 'all' || x.progId === scope).sort((a, b) => b.prob * b.impact - a.prob * a.impact).slice(0, 5);
+  const decisions = packDecisions(scope);
+  const worst = (scope === 'all' ? programmes.map(x => ({ x, r: progRollup(x.id) })) : [])
+    .filter(o => health(o.r) !== 'On Track').map(o => o.x.short);
+  const lead = p
+    ? `${esc(p.short)} is <strong>${h}</strong>: CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}, forecast ${fmtM(r.eac, 2)} against a ${fmtM(r.bac, 2)} budget, ${r.overdue} overdue workstream${r.overdue === 1 ? '' : 's'}. Current gate: ${esc(p.gate)}.`
+    : `The portfolio is <strong>${h}</strong> overall: CPI ${fmtIdx(r.cpi)}, SPI ${fmtIdx(r.spi)}, forecast ${fmtM(r.eac)} against ${fmtM(r.bac)}. ${worst.length ? `Needs attention: ${worst.map(esc).join(', ')}.` : 'All programmes are on track.'}`;
+  document.getElementById('packBody').innerHTML = `
+    <header class="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-3 mb-4">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Steering committee pack · ${fmtMonth(today)}</p>
+        <h2 id="packTitle" class="text-xl font-extrabold text-slate-900 leading-tight">${esc(title)}</h2>
+        <p class="text-[11px] text-slate-500">As of ${fmtDate(today)} · prepared by the PMO from live StrataPM data · EUR</p>
+      </div>
+      <div class="text-right shrink-0">${ragBadge(h)}</div>
+    </header>
+    <p class="text-sm leading-relaxed mb-4">${lead}</p>
+    <section class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-5">
+      ${tile('Budget (BAC)', fmtM(r.bac), `${r.count} workstreams`)}
+      ${tile('Forecast (EAC)', fmtM(r.eac), r.eac > r.bac ? `▲ ${fmtM(r.eac - r.bac, 2)} over` : `${fmtM(r.bac - r.eac, 2)} under`, r.eac > r.bac ? 'text-rose-700' : 'text-emerald-700')}
+      ${tile('CPI', fmtIdx(r.cpi), 'EV ÷ AC', idxClass(r.cpi, 0.95))}
+      ${tile('SPI', fmtIdx(r.spi), 'EV ÷ PV', idxClass(r.spi, 0.95))}
+      ${tile('Earned', Math.round(r.pct) + '%', `${r.done} done`)}
+      ${tile('Overdue', r.overdue, `${r.overdueCritical} critical`, r.overdue ? 'text-rose-700' : 'text-slate-900')}
+    </section>
+    <section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Decisions needed</h3>
+      ${decisions.length ? `<ol class="list-decimal pl-5 space-y-1 text-xs">${decisions.map(x => `<li>${x}</li>`).join('')}</ol>` : '<p class="text-xs text-slate-600">No decisions needed this period.</p>'}
+    </section>
+    <section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">${p ? 'Workstreams' : 'Programmes'}</h3>
+      <table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+    </section>
+    <section class="mb-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Top risks and issues</h3>
+      ${risks.length ? `<table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr><th class="py-1 pr-2">ID</th><th class="py-1 pr-2">Item</th><th class="py-1 pr-2 text-right">Score</th><th class="py-1 pr-2">Owner</th><th class="py-1">Status</th></tr></thead><tbody>${risks.map(x => `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px]">${x.id}</td><td class="py-1.5 pr-2">${esc(x.title)}</td><td class="py-1.5 pr-2 text-right font-semibold ${x.prob * x.impact >= 15 ? 'text-rose-700' : ''}">${x.prob * x.impact}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.owner)}</td><td class="py-1.5">${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-xs text-slate-600">No open RAID items.</p>'}
+    </section>
+    <p class="mt-4 pt-2 border-t border-slate-200 text-[10px] text-slate-500">Health rule: Off Track if CPI or SPI &lt; 0.85; At Risk if either &lt; 0.95 or a critical workstream is overdue. Fictional demo data · StrataPM by Evgenii Zherebetskii.</p>`;
+}
+// ==================== STEERING-PACK END ====================
 
 // ==================== INIT ====================
 state = loadState();

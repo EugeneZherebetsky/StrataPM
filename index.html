@@ -213,6 +213,7 @@
           </div>
 
           <!-- View Switcher Tabs -->
+          <!-- STEERING-PACK START: button --><button type="button" id="packBtn" onclick="openPack()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"><span aria-hidden="true">📄</span> Steering pack</button><!-- STEERING-PACK END -->
           <div id="viewTabs" class="flex flex-wrap items-center bg-slate-200/70 p-1 rounded-xl text-xs font-semibold gap-0.5" role="tablist" aria-label="Workspace views">
             <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('portfolio')" id="tab-portfolio" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">Portfolio</button>
             <button type="button" role="tab" aria-controls="viewCanvas" onclick="switchView('list')" id="tab-list" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">List / Grid</button>
@@ -614,6 +615,24 @@
     </div>
   </div>
   <!-- AGENT-CONNECT END -->
+
+  <!-- STEERING-PACK START: one-page steering report, printable / save as PDF -->
+  <div id="packModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="packTitle" class="pack-sheet bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[min(92vh,980px)] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="no-print px-5 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs">
+          <label for="packScope" class="font-semibold text-slate-700">Steering pack for</label>
+          <select id="packScope" onchange="renderPack()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"></select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printPack()" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">🖨️ Print / save as PDF</button>
+          <button type="button" data-close onclick="closeModal('packModal')" aria-label="Close steering pack" class="text-slate-500 hover:text-slate-700 text-lg leading-none px-1">✕</button>
+        </div>
+      </div>
+      <div id="packBody" class="pack-body flex-1 min-h-0 overflow-y-auto custom-scroll px-6 sm:px-8 py-6 text-slate-800"></div>
+    </div>
+  </div>
+  <!-- STEERING-PACK END -->
 
   <!-- Slide-Over Task Detail Drawer -->
   <div id="taskDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
