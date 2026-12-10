@@ -626,6 +626,38 @@
   </div>
   <!-- STEERING-PACK END -->
 
+  <!-- RAID-EDIT START: add / edit a RAID item -->
+  <div id="raidModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <form role="dialog" aria-modal="true" aria-labelledby="raidFormTitle" onsubmit="saveRaid(event)" novalidate class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 text-xs">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="raidFormTitle" class="font-bold text-base text-slate-900">Add RAID item</h2>
+        <button type="button" data-close onclick="closeModal('raidModal')" aria-label="Close" class="text-slate-500 hover:text-slate-800">✕</button>
+      </div>
+      <input type="hidden" id="raidId" />
+      <div class="grid grid-cols-2 gap-3">
+        <div><label for="raidType" class="block font-semibold text-slate-700 mb-1">Type</label>
+          <select id="raidType" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>Risk</option><option>Issue</option><option>Assumption</option><option>Dependency</option></select></div>
+        <div><label for="raidProg" class="block font-semibold text-slate-700 mb-1">Programme</label>
+          <select id="raidProg" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"></select></div>
+        <div class="col-span-2"><label for="raidTitle" class="block font-semibold text-slate-700 mb-1">Description <span aria-hidden="true">*</span></label>
+          <input id="raidTitle" type="text" maxlength="160" required data-autofocus aria-describedby="raidError" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          <p id="raidError" class="hidden text-[11px] text-rose-700 mt-1">Describe the item.</p></div>
+        <div><label for="raidProb" class="block font-semibold text-slate-700 mb-1">Probability (1–5)</label>
+          <select id="raidProb" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="raidImpact" class="block font-semibold text-slate-700 mb-1">Impact (1–5)</label>
+          <select id="raidImpact" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="raidOwner" class="block font-semibold text-slate-700 mb-1">Owner</label>
+          <input id="raidOwner" type="text" maxlength="40" list="raidOwnerList" class="w-full px-3 py-2 border border-slate-300 rounded-lg" /><datalist id="raidOwnerList"></datalist></div>
+        <div><label for="raidStatus" class="block font-semibold text-slate-700 mb-1">Status</label>
+          <input id="raidStatus" type="text" maxlength="40" class="w-full px-3 py-2 border border-slate-300 rounded-lg" /></div>
+        <div class="col-span-2"><label for="raidMitigation" class="block font-semibold text-slate-700 mb-1">Mitigation / response</label>
+          <textarea id="raidMitigation" rows="2" maxlength="300" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea></div>
+      </div>
+      <button type="submit" class="mt-4 w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700">Save</button>
+    </form>
+  </div>
+  <!-- RAID-EDIT END -->
+
   <!-- Slide-Over Task Detail Drawer -->
   <div id="taskDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
     <div role="dialog" aria-modal="true" aria-labelledby="drawerTaskId" class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col">

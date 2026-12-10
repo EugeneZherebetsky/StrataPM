@@ -740,7 +740,9 @@ function renderGanttView(canvas) {
 // 5. GOVERNANCE (RAID, change control, e-sign)
 function renderGovernanceView(canvas) {
   const sel = state.ui.prog;
-  const items = state.raid.filter(r => sel === 'all' || r.progId === sel);
+  const scoped = state.raid.filter(r => sel === 'all' || r.progId === sel);
+  const items = scoped.filter(r => (state.ui.raidShowClosed || r.status !== 'Closed') && (!state.ui.raidCell || `${r.prob}-${r.impact}` === state.ui.raidCell))
+    .sort((a, b) => b.prob * b.impact - a.prob * a.impact);
   const cr = state.cr042;
   canvas.innerHTML = `
     <div class="space-y-6">
@@ -767,16 +769,23 @@ function renderGovernanceView(canvas) {
       </div>
 
       <div>
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</h3>
-          <span class="text-[11px] text-slate-600">Probability × Impact (1–5 each) · <button type="button" onclick="openHelp('glossary', 'RAID')" class="text-brand-700 underline">What is RAID?</button></span>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+            <span>Probability × Impact (1–5 each) · <button type="button" onclick="openHelp('glossary', 'RAID')" class="text-brand-700 underline">What is RAID?</button></span>
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${state.ui.raidShowClosed ? 'checked' : ''} onchange="state.ui.raidShowClosed = this.checked; saveState(); renderView()" class="accent-brand-600" /> Show closed</label>
+            <button type="button" onclick="openRaidForm()" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold">＋ Add item</button>
+          </div>
         </div>
+        <div class="flex flex-col sm:flex-row gap-4">
+        ${raidHeatmap(scoped)}
+        <div class="flex-1 min-w-0">
         <div class="space-y-2.5">
-          ${items.length === 0 ? '<p class="text-xs text-slate-600 italic">No open RAID items for this programme. Switch to "All Programmes" to view the full register.</p>' : items.map(r => {
+          ${items.length === 0 ? '<p class="text-xs text-slate-600 italic">No RAID items match. Clear the cell filter, show closed items, or add one.</p>' : items.map(r => {
             const score = r.prob * r.impact;
             const high = score >= 15;
             return `
-              <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 ${r.status === 'Closed' ? 'bg-slate-50 opacity-70' : 'bg-white'} flex flex-wrap items-center justify-between gap-3">
                 <div class="max-w-2xl">
                   <div class="flex flex-wrap items-center gap-2 mb-1">
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.type === 'Issue' ? 'bg-rose-100 text-rose-800' : r.type === 'Risk' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${esc(r.type)}</span>
@@ -785,11 +794,17 @@ function renderGovernanceView(canvas) {
                   </div>
                   <div class="text-[11px] text-slate-700"><strong>Mitigation:</strong> ${esc(r.mitigation)} • <strong>Owner:</strong> ${esc(r.owner)} • <strong>Status:</strong> ${esc(r.status)}</div>
                 </div>
-                ${r.type === 'Risk'
+                <div class="flex flex-wrap gap-1.5">
+                ${r.type === 'Risk' && r.status !== 'Closed'
                   ? `<button type="button" onclick="promoteRisk('${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Promote Risk → Issue</button>`
                   : ''}
+                  <button type="button" onclick="openRaidForm('${r.id}')" aria-label="Edit ${r.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold">Edit</button>
+                  <button type="button" onclick="toggleRaidClosed('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold">${r.status === 'Closed' ? 'Reopen' : 'Close'}</button>
+                </div>
               </div>`;
           }).join('')}
+        </div>
+        </div>
         </div>
       </div>
     </div>`;
@@ -1141,7 +1156,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal'];
 const dialogReturn = {};
 const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -1937,6 +1952,71 @@ function renderRoleUI() {
   document.getElementById('roleTip').innerHTML = `<span class="font-bold"><span aria-hidden="true">${r.icon}</span> Viewing as ${esc(r.label)}.</span> ${esc(r.tip)}${owner} <button type="button" onclick="openHelp('roles'); helpRole='${r.guide}'; renderRoleGuide()" class="ml-1 underline font-semibold">Guide</button>`;
 }
 // ==================== ROLE-SWITCHER END ====================
+
+// ==================== RAID-EDIT START: heat map, add / edit / close ====================
+function raidHeatmap(items) {
+  const open = items.filter(r => r.status !== 'Closed');
+  const cell = (p, i) => {
+    const n = open.filter(r => r.prob === p && r.impact === i).length;
+    const score = p * i;
+    const bg = score >= 15 ? 'bg-rose-200 text-rose-900' : score >= 8 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-900';
+    const on = state.ui.raidCell === `${p}-${i}`;
+    return `<button type="button" onclick="state.ui.raidCell = state.ui.raidCell === '${p}-${i}' ? null : '${p}-${i}'; saveState(); renderView()" aria-pressed="${on}" aria-label="Probability ${p}, impact ${i}: ${n} item${n === 1 ? '' : 's'}" class="h-8 rounded text-[11px] font-bold ${bg} ${on ? 'ring-2 ring-slate-900' : ''} ${n ? '' : 'opacity-60'}">${n || ''}</button>`;
+  };
+  let rows = '';
+  for (let p = 5; p >= 1; p--) rows += `<div class="text-[10px] text-slate-500 flex items-center justify-end pr-1">${p}</div>${[1, 2, 3, 4, 5].map(i => cell(p, i)).join('')}`;
+  return `<div class="shrink-0 w-full sm:w-56">
+    <div class="grid gap-1" style="grid-template-columns: 16px repeat(5, 1fr)">${rows}<div></div>${[1, 2, 3, 4, 5].map(i => `<div class="text-center text-[10px] text-slate-500">${i}</div>`).join('')}</div>
+    <div class="mt-1 flex justify-between text-[10px] text-slate-500"><span>↑ Probability</span><span>Impact →</span></div>
+    ${state.ui.raidCell ? `<button type="button" onclick="state.ui.raidCell = null; saveState(); renderView()" class="mt-1 text-[11px] text-brand-700 underline">Clear cell filter</button>` : ''}
+  </div>`;
+}
+
+function openRaidForm(id) {
+  const r = id ? state.raid.find(x => x.id === id) : null;
+  document.getElementById('raidFormTitle').textContent = r ? `Edit ${r.id}` : 'Add RAID item';
+  document.getElementById('raidId').value = r ? r.id : '';
+  document.getElementById('raidProg').innerHTML = programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.short)}</option>`).join('');
+  document.getElementById('raidOwnerList').innerHTML = roleOwners().map(o => `<option value="${esc(o)}">`).join('');
+  document.getElementById('raidType').value = r ? r.type : 'Risk';
+  document.getElementById('raidProg').value = r ? r.progId : (state.ui.prog === 'all' ? 'p1' : state.ui.prog);
+  document.getElementById('raidTitle').value = r ? r.title : '';
+  document.getElementById('raidProb').value = String(r ? r.prob : 3);
+  document.getElementById('raidImpact').value = String(r ? r.impact : 3);
+  document.getElementById('raidOwner').value = r ? r.owner : '';
+  document.getElementById('raidStatus').value = r ? r.status : 'Open';
+  document.getElementById('raidMitigation').value = r ? r.mitigation : '';
+  document.getElementById('raidError').classList.add('hidden');
+  openModal('raidModal');
+}
+
+function nextRaidId(type) {
+  const prefix = { Risk: 'RISK', Issue: 'ISS', Assumption: 'ASM', Dependency: 'DEP' }[type];
+  const n = Math.max(0, ...state.raid.filter(r => r.id.startsWith(prefix + '-')).map(r => parseInt(r.id.split('-')[1], 10) || 0)) + 1;
+  return `${prefix}-${String(n).padStart(2, '0')}`;
+}
+
+function saveRaid(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('raidTitle')) { document.getElementById('raidError').classList.remove('hidden'); document.getElementById('raidTitle').focus(); return; }
+  const data = { type: v('raidType'), progId: v('raidProg'), title: v('raidTitle').slice(0, 160), prob: +v('raidProb'), impact: +v('raidImpact'),
+    owner: v('raidOwner').slice(0, 40) || 'Unassigned', status: v('raidStatus').slice(0, 40) || 'Open', mitigation: v('raidMitigation').slice(0, 300) || 'To be defined.' };
+  const id = v('raidId');
+  if (id) { Object.assign(state.raid.find(x => x.id === id), data); logAudit(`${id} edited (score ${data.prob * data.impact}).`); }
+  else { const nid = nextRaidId(data.type); state.raid.push({ id: nid, ...data }); logAudit(`${nid} added: ${data.title.slice(0, 50)}.`); }
+  saveState(); closeModal('raidModal'); renderAll();
+  showToast(id ? `${id} updated.` : 'RAID item added.');
+}
+
+function toggleRaidClosed(id) {
+  const r = state.raid.find(x => x.id === id);
+  r.status = r.status === 'Closed' ? 'Open' : 'Closed';
+  logAudit(`${id} ${r.status === 'Closed' ? 'closed' : 'reopened'}.`);
+  saveState(); renderAll();
+  showToast(`${id} ${r.status === 'Closed' ? 'closed' : 'reopened'}.`);
+}
+// ==================== RAID-EDIT END ====================
 
 // ==================== INIT ====================
 state = loadState();
