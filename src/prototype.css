@@ -23,6 +23,7 @@
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 /* STEERING-PACK END */
+abbr.gloss-abbr { text-decoration: underline dotted rgb(148 163 184); text-underline-offset: 2px; cursor: help; }
 :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 60; background: #fff; padding: .5rem .75rem; border-radius: .5rem; }

@@ -223,6 +223,7 @@ function buildSeedState() {
     seededDay: today,
     tasks,
     raid: SEED_RAID.map(r => ({ ...r })),
+    decisions: seedDecisions(),
     cr042: { signed: false },
     hitlDefault: null,
     inboxRead: false,
@@ -464,6 +465,7 @@ function renderView() {
   else if (v === 'kanban') renderKanbanView(canvas);
   else if (v === 'gantt') renderGanttView(canvas);
   else renderGovernanceView(canvas);
+  glossify(canvas);
 }
 
 // 1. PORTFOLIO OVERVIEW
@@ -523,6 +525,10 @@ function renderPortfolioView(canvas) {
               <span>Budget: <strong class="text-slate-900">${fmtM(pr.bac)}</strong></span>
               <span>CPI: <strong class="${idxClass(pr.cpi, 0.95)}">${fmtIdx(pr.cpi)}</strong> • SPI: <strong class="${idxClass(pr.spi, 0.95)}">${fmtIdx(pr.spi)}</strong></span>
             </span>
+            <span class="flex items-center justify-between text-[10px] text-slate-500 mb-3 -mt-1">
+              <span title="Demo history: earlier weeks are reconstructed, today's value is live">8-week trend (demo history)</span>
+              <span class="flex items-center gap-2"><span>CPI ${sparkline(trendSeries(p.id, 'cpi'), 'CPI')}</span><span>SPI ${sparkline(trendSeries(p.id, 'spi'), 'SPI')}</span></span>
+            </span>
           </span>
           <span class="block w-full">
             <span class="flex items-center justify-between text-[11px] text-slate-600 mb-1">
@@ -535,7 +541,8 @@ function renderPortfolioView(canvas) {
           </span>
         </button>`;
       }).join('')}
-    </div>`;
+    </div>
+    ${renderBenefits('all')}`;
 }
 
 // 2. LIST / GRID VIEW
@@ -592,12 +599,13 @@ function renderKanbanView(canvas) {
   const tasks = getFilteredTasks();
   canvas.innerHTML = `
     <p class="mb-3 text-xs text-slate-600" id="kanbanHint">Drag cards between columns, or focus a card and press <kbd class="px-1 rounded bg-slate-100 border">←</kbd> / <kbd class="px-1 rounded bg-slate-100 border">→</kbd> to move it. <kbd class="px-1 rounded bg-slate-100 border">Enter</kbd> opens details. WIP limits flag bottlenecks.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <p class="md:hidden mb-2 text-[11px] font-semibold text-slate-600">Swipe sideways for the other columns →</p>
+    <div class="kanban-board flex items-start md:items-stretch md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 pb-2 md:pb-0">
       ${kanbanColumns.map(col => {
         const colTasks = tasks.filter(t => t.status === col.name);
         const overWip = colTasks.length > col.wip;
         return `
-          <section aria-label="${esc(col.name)} column, ${colTasks.length} cards${overWip ? ', over WIP limit' : ''}" class="kanban-col bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col min-h-[420px] transition"
+          <section aria-label="${esc(col.name)} column, ${colTasks.length} cards${overWip ? ', over WIP limit' : ''}" class="kanban-col w-[82%] shrink-0 snap-start md:w-auto md:shrink bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col min-h-[420px] transition"
                ondragover="event.preventDefault(); this.classList.add('drag-over')"
                ondragleave="this.classList.remove('drag-over')"
                ondrop="handleDrop(event, '${col.name}'); this.classList.remove('drag-over')">
@@ -695,9 +703,9 @@ function renderGanttView(canvas) {
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div class="text-xs font-bold text-slate-800">Baseline vs forecast schedule${all.length > tasks.length ? ` <span class="font-normal text-slate-600">(first ${tasks.length} of ${all.length}; pick a programme to see all)</span>` : ''}</div>
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-xs min-w-0 max-w-full">
         <label for="baselineSelect" class="text-slate-600">Compare against:</label>
-        <select id="baselineSelect" onchange="state.ui.baseline=this.value; saveState(); renderAll()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+        <select id="baselineSelect" onchange="state.ui.baseline=this.value; saveState(); renderAll()" class="max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
           <option value="v1" ${state.ui.baseline === 'v1' ? 'selected' : ''}>Baseline v1: Original Approved</option>
           <option value="v2" ${state.ui.baseline === 'v2' ? 'selected' : ''} ${v2Ready ? '' : 'disabled'}>Baseline v2: Post CR-042${v2Ready ? '' : ' (sign CR-042 to create)'}</option>
         </select>
@@ -768,6 +776,8 @@ function renderGovernanceView(canvas) {
         </div>
       </div>
 
+      ${renderGateReadiness(sel)}
+
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</h3>
@@ -807,6 +817,8 @@ function renderGovernanceView(canvas) {
         </div>
         </div>
       </div>
+      ${renderDecisionLog(sel)}
+      ${renderVendors(sel)}
     </div>`;
 }
 
@@ -858,6 +870,7 @@ function completeESign(e) {
   const r2 = state.raid.find(r => r.id === 'RISK-02');
   if (r2 && r2.type === 'Risk') r2.status = 'Mitigating (CR-042 approved)';
   logAudit(`CR-042 signed by ${name.slice(0, 80)} (${meaning}). Baseline v2 created.`);
+  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+€1.1M, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
   saveState();
   closeModal('esignModal');
   renderAll();
@@ -1156,7 +1169,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal', 'decModal'];
 const dialogReturn = {};
 const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -1370,11 +1383,14 @@ const GLOSSARY = [
 
   // Governance & delivery
   { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
+  { t: 'Benefits realisation', full: 'Benefits realisation management', cat: 'gov', def: 'Tracking the outcomes a programme was funded for (savings, faster close, fewer outages) against the targets in its business case, with a named owner and a way to measure each one. Delivering on time and on budget is not success if the benefits never arrive.', where: 'Portfolio view, Steering pack' },
+  { t: 'Service credit', full: 'Service credit', cat: 'gov', def: 'A fee reduction a supplier owes when it misses an agreed service level (SLA). The supplier view flags contracts whose SLA is at risk, that are nearly spent, or that end within 90 days.', where: 'RAID & E-Sign tab (Suppliers and contracts)' },
+  { t: 'Decision log', full: 'Decision log', cat: 'gov', def: 'A dated record of each significant decision: what was decided, by which forum or person, why, which options were rejected, and which risks or change requests it links to. It stops the same question being reopened and shows auditors who approved what.', where: 'RAID & E-Sign tab' },
   { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
   { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
   { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
   { t: 'SteerCo', full: 'Steering Committee', cat: 'gov', def: 'The senior group that sponsors a programme, takes escalated decisions and reviews status, usually monthly.' },
-  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue.', where: 'Context bar, programme cards' },
+  { t: 'Stage gate', full: 'Phase-end decision point', cat: 'gov', def: 'A checkpoint between phases (e.g. Gate 3 – Build → Gate 4 – Rollout) where a programme must show it meets the exit criteria before it gets approval to continue. StrataPM checks the live criteria (CPI, SPI, overdue critical work, high risks, pending decisions) and lists the PMO checks to tick.', where: 'RAID & E-Sign tab (Stage-gate readiness), context bar, programme cards' },
   { t: 'AI agent', full: 'AI model working on a task', cat: 'gov', def: 'An AI model given data and a goal, such as "find the programmes that need recovery plans". In StrataPM it only advises: a person accepts or discards its analysis, and that decision is logged.', where: 'Sidebar → Connect AI agent' },
   { t: 'API key', full: 'Application Programming Interface key', cat: 'sys', def: 'A secret that lets software call a paid service. In StrataPM you can paste your own Anthropic key to run an analysis; it is sent only to Anthropic and never stored.', where: 'Connect AI agent' },
   { t: 'HITL', full: 'Human-in-the-Loop', cat: 'gov', def: 'A design rule that an automated or AI system proposes actions but a named person must approve them, and the decision is logged.', where: 'Assistant panel' },
@@ -1658,6 +1674,7 @@ const AGENT_TASKS = {
   health: { label: 'Health check and steering summary', ask: 'Give a steering-committee health check: overall RAG with the reason in one line, the three programmes or workstreams that most need attention and why (cite CPI, SPI, EAC vs BAC, overdue days), and the decisions the SteerCo should take this month.' },
   recovery: { label: 'Recovery plan for at-risk work', ask: 'Pick the at-risk or off-track items and propose a recovery plan for each: the likely root cause suggested by the data, 2–3 concrete actions with an owner from the data, and the expected effect on CPI/SPI or dates. Flag where the data is not enough to be sure.' },
   risks: { label: 'RAID and dependency review', ask: 'Review the RAID register against the schedule data: which risks look under-scored or should become issues, which mitigations look weak, which dependencies threaten critical workstreams, and what is missing from the register.' },
+  benefits: { label: 'Benefits realisation review', ask: 'Review the benefits against their targets and the delivery data: which benefits are at risk and why (link each to the workstreams, risks or decisions that drive it), whether any forecast looks optimistic given CPI/SPI and overdue work, and 2–3 actions with an owner to protect the benefits case. Keep it under 300 words.' },
   forecast: { label: 'Cost and schedule forecast', ask: 'Forecast where cost and schedule will land if current performance continues: EAC vs BAC and the variance, which workstreams will miss baseline dates and by roughly how much, and the two or three levers that would change the outcome most.' }
 };
 
@@ -1687,6 +1704,7 @@ function agentSnapshot(scope) {
       return {
         id: p.id, name: p.name, stageGate: p.gate, region: p.region, coreExpertise: isCore(p),
         health: health(r), ...evm(r), workstreamCount: r.count, done: r.done, overdue: r.overdue,
+        weeklyTrend8w: { cpi: trendSeries(p.id, 'cpi'), spi: trendSeries(p.id, 'spi') },
         workstreams: progTasks(p.id).map(t => {
           const e = taskEvm(t, today);
           const bd = baselineDue(t);
@@ -1701,6 +1719,9 @@ function agentSnapshot(scope) {
       };
     }),
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
+    benefits: scopeBenefits(scope).map(b => ({ programme: b.progId, benefit: b.name, unit: b.unit, target: b.target, forecast: b.forecast, realisedToDate: b.realised, owner: b.owner, measure: b.measure, status: benefitHealth(b) })),
+    suppliers: scopeVendors(scope).map(v => ({ supplier: v.name, role: v.role, programmes: v.progs, contractValue: v.value, spentToDate: v.spent, contractEnd: new Date((todayDay() + v.endIn) * DAY_MS).toISOString().slice(0, 10), sla: v.sla, flags: vendorFlags(v), note: v.note })),
+    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
 }
@@ -1839,6 +1860,8 @@ function printPack() {
 function packDecisions(scope) {
   const d = [];
   if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  ensureDecisions().filter(x => x.status === 'Pending' && (scope === 'all' || x.progId === scope))
+    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(x.title)}. ${esc(x.why)}`));
   openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
     .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
   const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
@@ -1863,7 +1886,7 @@ function renderPack() {
       }).join('')
     : programmes.map(x => {
         const pr = progRollup(x.id);
-        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.cpi)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtIdx(pr.spi)}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
+        return `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-semibold">${x.num}. ${esc(x.short)}${isCore(x) ? ' ★' : ''}</td><td class="py-1.5 pr-2">${ragCell(health(pr))}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.gate)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.bac)}</td><td class="py-1.5 pr-2 text-right font-mono">${fmtM(pr.eac)}</td><td class="py-1.5 pr-2 text-right font-mono whitespace-nowrap">${fmtIdx(pr.cpi)} ${trendArrow(trendSeries(x.id, 'cpi'))}</td><td class="py-1.5 pr-2 text-right font-mono whitespace-nowrap">${fmtIdx(pr.spi)} ${trendArrow(trendSeries(x.id, 'spi'))}</td><td class="py-1.5 text-right">${pr.overdue || '–'}</td></tr>`;
       }).join('');
   const head = p
     ? '<th class="py-1.5 pr-2">ID</th><th class="py-1.5 pr-2">Workstream</th><th class="py-1.5 pr-2">Status</th><th class="py-1.5 pr-2">Owner</th><th class="py-1.5 pr-2 text-right">Done</th><th class="py-1.5 pr-2">Baseline due</th><th class="py-1.5 text-right">CPI</th>'
@@ -1901,6 +1924,10 @@ function renderPack() {
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">${p ? 'Workstreams' : 'Programmes'}</h3>
       <table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
     </section>
+    ${scopeBenefits(scope).length ? `<section class="mb-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Benefits</h3>
+      <ul class="text-[11px] space-y-0.5">${scopeBenefits(scope).map(b => `<li><strong>${esc(b.name)}</strong>: ${fmtBen(b.realised, b.unit)} realised, forecast ${fmtBen(b.forecast, b.unit)} against ${fmtBen(b.target, b.unit)} (${benefitHealth(b)})</li>`).join('')}</ul>
+    </section>` : ''}
     <section class="mb-2">
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Top risks and issues</h3>
       ${risks.length ? `<table class="w-full text-left text-[11px]"><thead class="text-slate-500"><tr><th class="py-1 pr-2">ID</th><th class="py-1 pr-2">Item</th><th class="py-1 pr-2 text-right">Score</th><th class="py-1 pr-2">Owner</th><th class="py-1">Status</th></tr></thead><tbody>${risks.map(x => `<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 font-mono text-[10px]">${x.id}</td><td class="py-1.5 pr-2">${esc(x.title)}</td><td class="py-1.5 pr-2 text-right font-semibold ${x.prob * x.impact >= 15 ? 'text-rose-700' : ''}">${x.prob * x.impact}</td><td class="py-1.5 pr-2 whitespace-nowrap">${esc(x.owner)}</td><td class="py-1.5">${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-xs text-slate-600">No open RAID items.</p>'}
@@ -2018,7 +2045,359 @@ function toggleRaidClosed(id) {
 }
 // ==================== RAID-EDIT END ====================
 
+// ==================== DECISION-LOG START: who decided what, when and why ====================
+function seedDecisions() {
+  const t = todayDay();
+  return [
+    { id: 'DEC-01', progId: 'p1', day: t - 34, forum: 'Steering Committee', by: 'Programme Director', status: 'Decided', links: 'RISK-02', title: 'Run a third S/4HANA dry-run before the Westmark Americas cutover', why: 'Two dry-runs left 14 open reconciliation breaks. Option rejected: go live and fix in hypercare (close risk too high).' },
+    { id: 'DEC-02', progId: 'p3', day: t - 27, forum: 'Steering Committee', by: 'CFO', status: 'Decided', links: 'RISK-03', title: 'Cap the carve-out TSA at 12 months with no shared-ERP extension', why: 'Keeps the buyer accountable for separation; an 18-month TSA was costed at +€0.6M in service charges.' },
+    { id: 'DEC-03', progId: 'p6', day: t - 20, forum: 'Design Authority', by: 'CISO', status: 'Decided', links: 'DEP-01', title: 'Buy 24/7 SOC as a managed MDR service instead of building in-house', why: 'In-house needs 9 FTE and 9 months to staff; MDR meets the NIS2 timeline.' },
+    { id: 'DEC-04', progId: 'p5', day: t - 13, forum: 'Programme Board', by: 'Head of Data', status: 'Decided', links: '', title: 'No customer or employee personal data in generative AI pilots until the AI policy is approved', why: 'Pilots keep running on public and synthetic data, so delivery is not blocked.' },
+    { id: 'DEC-05', progId: 'p9', day: t - 6, forum: 'Programme Board', by: 'Digital Workplace Lead', status: 'Decided', links: 'RISK-04', title: 'Reassign Copilot licences after 30 days without use', why: 'About 18% of licences were idle; reassignment funds the next 120 users at no extra cost.' },
+    { id: 'DEC-06', progId: 'p3', day: t - 2, forum: 'Steering Committee', by: 'CFO', status: 'Pending', links: 'RISK-03', title: 'Choose the Day 1 operating model for the divested unit: stand-alone or buyer-integrated', why: 'Options paper tabled. Stand-alone costs more but removes TSA dependency on shared ERP.' }
+  ];
+}
+const ensureDecisions = () => { if (!Array.isArray(state.decisions)) state.decisions = seedDecisions(); return state.decisions; };
+
+function nextDecisionId() {
+  return 'DEC-' + String(Math.max(0, ...ensureDecisions().map(d => parseInt(d.id.split('-')[1], 10) || 0)) + 1).padStart(2, '0');
+}
+
+function addDecision(d) {
+  const rec = { id: nextDecisionId(), day: todayDay(), links: '', why: '', ...d };
+  ensureDecisions().push(rec);
+  return rec;
+}
+
+function renderDecisionLog(sel) {
+  const list = ensureDecisions().filter(d => sel === 'all' || d.progId === sel)
+    .sort((a, b) => (a.status === 'Pending') === (b.status === 'Pending') ? b.day - a.day : a.status === 'Pending' ? -1 : 1);
+  const badge = s => s === 'Pending' ? 'bg-amber-100 text-amber-800' : s === 'Superseded' ? 'bg-slate-100 text-slate-500 line-through' : 'bg-emerald-100 text-emerald-800';
+  const prog = id => programmes.find(p => p.id === id);
+  return `
+    <div id="decisionLog">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Decision log</h3>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <span>Who decided what, when and why · <button type="button" onclick="openHelp('glossary', 'Decision log')" class="text-brand-700 underline">Why keep one?</button></span>
+          <button type="button" onclick="openDecisionForm()" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold">＋ Log decision</button>
+        </div>
+      </div>
+      ${list.length === 0 ? '<p class="text-xs text-slate-600 italic">No decisions logged for this programme yet.</p>' : `
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">ID</th><th class="py-2 px-3">Date</th><th class="py-2 px-3">Decision</th><th class="py-2 px-3">Forum</th><th class="py-2 px-3">Status</th><th class="py-2 px-3"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>${list.map(d => `
+            <tr class="border-t border-slate-100 align-top ${d.status === 'Superseded' ? 'opacity-60' : ''}">
+              <td class="py-2 px-3 font-mono text-[10px] text-slate-500 whitespace-nowrap">${d.id}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${fmtDate(d.day)}</td>
+              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(d.title)}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">${esc(d.why)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${esc(prog(d.progId) ? prog(d.progId).short : '')}${d.links ? ' · Linked: ' + esc(d.links) : ''}</div></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(d.forum)}<div class="text-[10px] text-slate-500">${esc(d.by)}</div></td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badge(d.status)}">${esc(d.status)}</span></td>
+              <td class="py-2 px-3 whitespace-nowrap">${d.status === 'Pending'
+                ? `<button type="button" onclick="setDecisionStatus('${d.id}', 'Decided')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Record as decided</button>`
+                : d.status === 'Decided' ? `<button type="button" onclick="setDecisionStatus('${d.id}', 'Superseded')" aria-label="Mark ${d.id} superseded" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-semibold">Supersede</button>` : ''}</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>`}
+    </div>`;
+}
+
+function openDecisionForm() {
+  document.getElementById('decProg').innerHTML = programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.short)}</option>`).join('');
+  document.getElementById('decProg').value = state.ui.prog === 'all' ? 'p1' : state.ui.prog;
+  ['decTitle', 'decBy', 'decWhy', 'decLinks'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('decForum').value = 'Steering Committee';
+  document.getElementById('decStatus').value = 'Decided';
+  document.getElementById('decError').classList.add('hidden');
+  openModal('decModal');
+}
+
+function saveDecision(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('decTitle')) { document.getElementById('decError').classList.remove('hidden'); document.getElementById('decTitle').focus(); return; }
+  const d = addDecision({ progId: v('decProg'), forum: v('decForum'), title: v('decTitle').slice(0, 160), by: v('decBy').slice(0, 40) || 'Not recorded',
+    status: v('decStatus'), why: v('decWhy').slice(0, 300), links: v('decLinks').slice(0, 60).toUpperCase() });
+  logAudit(`${d.id} logged (${d.status}): ${d.title.slice(0, 50)}.`);
+  saveState(); closeModal('decModal'); renderAll();
+  showToast(`${d.id} added to the decision log.`);
+}
+
+function setDecisionStatus(id, status) {
+  const d = ensureDecisions().find(x => x.id === id);
+  d.status = status;
+  if (status === 'Decided') d.day = todayDay();
+  logAudit(`${id} marked ${status}.`);
+  saveState(); renderAll();
+  showToast(`${id} marked ${status}.`);
+}
+// ==================== DECISION-LOG END ====================
+
+// ==================== BENEFITS START: benefits realisation tracker ====================
+// Fictional benefits. Money in €M per year (run-rate); other benefits use their own unit.
+const BENEFITS = [
+  { progId: 'p1', name: 'Finance close shortened', unit: 'days', target: 4, forecast: 4, realised: 2, owner: 'Group Finance', measure: 'Month-end close from 9 to 5 working days', when: 'After Westmark cutover' },
+  { progId: 'p1', name: 'Legacy ERP licence and hosting savings', unit: '€M', target: 2.4, forecast: 2.4, realised: 0.6, owner: 'CIO', measure: 'Decommissioned instances × annual run cost', when: 'Phased by region' },
+  { progId: 'p2', name: 'Unplanned plant downtime reduced', unit: '%', target: 15, forecast: 13, realised: 4, owner: 'Operations', measure: 'Downtime hours vs 2025 baseline', when: '12 months after go-live' },
+  { progId: 'p3', name: 'Separation cost avoided through TSA cap', unit: '€M', target: 0.6, forecast: 0.6, realised: 0, owner: 'CFO', measure: 'Service charges avoided vs 18-month TSA', when: 'At TSA exit' },
+  { progId: 'p4', name: 'Manual approval effort removed', unit: 'FTE', target: 12, forecast: 12.5, realised: 7, owner: 'Shared Services', measure: 'Hours saved on automated workflows ÷ 1,650', when: 'Quarterly' },
+  { progId: 'p5', name: 'Reporting effort saved with self-service dashboards', unit: 'FTE', target: 6, forecast: 5, realised: 2, owner: 'Head of Data', measure: 'Retired manual reports × hours per run', when: 'Quarterly' },
+  { progId: 'p6', name: 'NIS2 entities assessed as compliant', unit: '%', target: 100, forecast: 90, realised: 55, owner: 'CISO', measure: 'EU entities passing readiness review', when: 'Before regulator deadline' },
+  { progId: 'p7', name: 'Scope 1 and 2 emissions reduced', unit: '%', target: 12, forecast: 9, realised: 3, owner: 'Sustainability', measure: 'tCO2e vs 2024 baseline', when: 'Annual report' },
+  { progId: 'p8', name: 'Run-rate cost savings', unit: '€M', target: 3.5, forecast: 3.1, realised: 1.4, owner: 'CFO', measure: 'Booked savings in the cost tracker', when: 'Monthly' },
+  { progId: 'p9', name: 'Copilot active users', unit: 'users', target: 1200, forecast: 1050, realised: 640, owner: 'Digital Workplace Lead', measure: 'Weekly active users in the usage report', when: 'Monthly' },
+  { progId: 'p9', name: 'Legacy collaboration tools retired', unit: '€M', target: 0.9, forecast: 0.9, realised: 0.5, owner: 'Digital Workplace Lead', measure: 'Cancelled licences and storage', when: 'Per migration wave' }
+];
+const benefitHealth = b => b.forecast >= b.target * 0.95 ? 'On Track' : b.forecast >= b.target * 0.8 ? 'At Risk' : 'Off Track';
+const fmtBen = (v, unit) => unit === '€M' ? fmtM(v, 1) : unit === '%' ? v + '%' : `${v.toLocaleString('en-GB')} ${v === 1 ? unit.replace(/s$/, '') : unit}`;
+const scopeBenefits = scope => BENEFITS.filter(b => scope === 'all' || b.progId === scope);
+function benefitMoney(scope) {
+  const m = scopeBenefits(scope).filter(b => b.unit === '€M');
+  return { target: m.reduce((a, b) => a + b.target, 0), forecast: m.reduce((a, b) => a + b.forecast, 0), realised: m.reduce((a, b) => a + b.realised, 0) };
+}
+
+function renderBenefits(scope) {
+  const list = scopeBenefits(scope);
+  const m = benefitMoney(scope);
+  const prog = id => programmes.find(p => p.id === id);
+  const cls = h => h === 'On Track' ? 'text-emerald-700' : h === 'At Risk' ? 'text-amber-700' : 'text-rose-700';
+  return `
+    <section id="benefitsSection" class="mt-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Benefits realisation</h3>
+        <span class="text-[11px] text-slate-600">Financial: <strong class="text-slate-900">${fmtM(m.realised, 1)}</strong> realised of ${fmtM(m.target, 1)} target a year (forecast ${fmtM(m.forecast, 1)}) · <button type="button" onclick="openHelp('glossary', 'Benefits realisation')" class="text-brand-700 underline">What is this?</button></span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Benefit</th><th class="py-2 px-3">Owner</th><th class="py-2 px-3 text-right">Target</th><th class="py-2 px-3 text-right">Forecast</th><th class="py-2 px-3 w-40">Realised to date</th><th class="py-2 px-3">Status</th></tr></thead>
+          <tbody>${list.map(b => {
+            const h = benefitHealth(b), pct = Math.round(Math.min(1, b.realised / b.target) * 100);
+            return `<tr class="border-t border-slate-100 align-top">
+              <td class="py-2 px-3 min-w-[220px]"><div class="font-semibold text-slate-900">${esc(b.name)}</div><div class="text-[10px] text-slate-500">${prog(b.progId) ? prog(b.progId).num + '. ' + esc(prog(b.progId).short) : ''} · ${esc(b.measure)} · ${esc(b.when)}</div></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(b.owner)}</td>
+              <td class="py-2 px-3 text-right font-mono whitespace-nowrap">${fmtBen(b.target, b.unit)}</td>
+              <td class="py-2 px-3 text-right font-mono whitespace-nowrap ${cls(h)}">${fmtBen(b.forecast, b.unit)}</td>
+              <td class="py-2 px-3"><div class="flex items-center gap-2"><span class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full bg-brand-500" style="width:${pct}%"></span></span><span class="font-mono text-[11px] whitespace-nowrap">${fmtBen(b.realised, b.unit)}</span></div></td>
+              <td class="py-2 px-3 whitespace-nowrap font-semibold ${cls(h)}">${h === 'On Track' ? '✓' : h === 'At Risk' ? '▲' : '✕'} ${h}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+      <p class="mt-1.5 text-[10px] text-slate-500">Status compares forecast with target: On Track at 95% or more, At Risk from 80%, Off Track below. Benefits keep being tracked after a programme closes.</p>
+    </section>`;
+}
+// ==================== BENEFITS END ====================
+
+// ==================== TRENDS START: 8-week CPI / SPI sparklines ====================
+// The demo has no real history, so earlier weeks are reconstructed: they drift from an
+// illustrative starting value (seeded per programme) to today's live value.
+function trendSeries(pid, key) {
+  const p = programmes.find(x => x.id === pid);
+  const live = progRollup(pid)[key];
+  if (!isFinite(live)) return [];
+  const n = p.num, drift = (((n * (key === 'cpi' ? 7 : 11)) % 8) - 3) * 0.02; // -0.06 .. +0.08
+  const start = clamp(live + drift, 0.6, 1.2);
+  return Array.from({ length: 8 }, (_, k) => {
+    const wobble = k === 7 || k === 0 ? 0 : (((n * 13 + k * 5 + (key === 'cpi' ? 0 : 3)) % 5) - 2) / 100;
+    return +(start + (live - start) * (k / 7) + wobble).toFixed(3);
+  });
+}
+function sparkline(vals, label) {
+  if (vals.length < 2) return '';
+  const w = 64, h = 18, lo = Math.min(0.97, ...vals) - 0.02, hi = Math.max(1.0, ...vals) + 0.02;
+  const y = v => (h - 2 - (v - lo) / (hi - lo) * (h - 4)).toFixed(1);
+  const pts = vals.map((v, i) => `${(i * (w - 4) / (vals.length - 1) + 2).toFixed(1)},${y(v)}`).join(' ');
+  const last = vals[vals.length - 1], first = vals[0];
+  const col = last < 0.85 ? '#be123c' : last < 0.95 ? '#b45309' : '#047857';
+  const dir = last - first > 0.01 ? 'improving' : first - last > 0.01 ? 'worsening' : 'flat';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label} 8-week trend ${dir}: ${fmtIdx(first)} to ${fmtIdx(last)}" class="inline-block align-middle">
+    <line x1="2" x2="${w - 2}" y1="${y(1)}" y2="${y(1)}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2" />
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="${w - 2}" cy="${y(last)}" r="2" fill="${col}" /></svg>`;
+}
+function trendArrow(vals) {
+  if (vals.length < 2) return '';
+  const d = vals[vals.length - 1] - vals[0];
+  return d > 0.01 ? '<span class="text-emerald-700" aria-hidden="true">↗</span>' : d < -0.01 ? '<span class="text-rose-700" aria-hidden="true">↘</span>' : '<span class="text-slate-500" aria-hidden="true">→</span>';
+}
+// ==================== TRENDS END ====================
+
+// ==================== GATE-CRITERIA START: stage-gate readiness checklist ====================
+// Live criteria are calculated from the data; the rest are ticked by the PMO and saved.
+const GATE_MANUAL = {
+  p1: ['Cutover runbook rehearsed in the last dry-run'], p2: ['Site acceptance tests signed by plant managers'],
+  p3: ['Legal entity and TSA scope agreed with the buyer'], p4: ['Process owners signed off the automated flows'],
+  p5: ['AI use cases assessed against the AI policy'], p6: ['Penetration test findings rated high are closed'],
+  p7: ['Emission factors approved by the sustainability lead'], p8: ['Savings booked and validated by Finance'],
+  p9: ['Adoption and support model handed over to service owners']
+};
+const GATE_COMMON = ['Business case refreshed and benefit owners confirmed', 'Next-phase plan and resources approved'];
+function gateCriteria(pid) {
+  const r = progRollup(pid);
+  const highs = openRaid().filter(x => x.progId === pid && x.prob * x.impact >= 15);
+  const pend = ensureDecisions().filter(d => d.progId === pid && d.status === 'Pending');
+  const ticks = (state.gateTicks || {})[pid] || {};
+  const live = [
+    { text: 'Cost performance CPI ≥ 0.95', ok: r.cpi >= 0.95, note: `CPI ${fmtIdx(r.cpi)}` },
+    { text: 'Schedule performance SPI ≥ 0.95', ok: r.spi >= 0.95, note: `SPI ${fmtIdx(r.spi)}` },
+    { text: 'No overdue critical workstreams', ok: !r.overdueCritical, note: r.overdueCritical ? `${r.overdueCritical} overdue` : '' },
+    { text: 'No open high risks or issues (score ≥ 15)', ok: !highs.length, note: highs.map(x => x.id).join(', ') },
+    { text: 'No pending decisions', ok: !pend.length, note: pend.map(x => x.id).join(', ') }
+  ];
+  if (pid === 'p1') live.push({ text: 'Change requests approved (CR-042)', ok: !!state.cr042.signed, note: state.cr042.signed ? '' : 'awaiting e-sign' });
+  const manual = [...GATE_COMMON, ...(GATE_MANUAL[pid] || [])].map((text, i) => ({ text, ok: !!ticks[i], manual: i }));
+  return [...live.map(c => ({ ...c, live: true })), ...manual];
+}
+const gateReady = pid => gateCriteria(pid).every(c => c.ok);
+
+function toggleGateTick(pid, i) {
+  state.gateTicks = state.gateTicks || {};
+  state.gateTicks[pid] = state.gateTicks[pid] || {};
+  state.gateTicks[pid][i] = !state.gateTicks[pid][i];
+  const c = [...GATE_COMMON, ...(GATE_MANUAL[pid] || [])][i];
+  logAudit(`Gate criterion ${state.gateTicks[pid][i] ? 'confirmed' : 'unticked'} for ${programmes.find(p => p.id === pid).short}: ${c}.`);
+  saveState(); renderAll();
+}
+
+function renderGateReadiness(sel) {
+  if (sel === 'all') {
+    return `
+      <div id="gateReadiness">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600 mb-3">Stage-gate readiness</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Programme</th><th class="py-2 px-3">Current gate</th><th class="py-2 px-3">Criteria met</th><th class="py-2 px-3">Blocking</th></tr></thead>
+          <tbody>${programmes.map(p => {
+            const c = gateCriteria(p.id), met = c.filter(x => x.ok).length, block = c.filter(x => x.live && !x.ok);
+            return `<tr class="border-t border-slate-100 align-top"><td class="py-2 px-3"><button type="button" onclick="selectProgramme('${p.id}')" class="font-semibold text-slate-900 hover:text-brand-700 underline-offset-2 hover:underline text-left">${p.num}. ${esc(p.short)}</button></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(p.gate)}</td>
+              <td class="py-2 px-3 whitespace-nowrap"><span class="font-mono">${met}/${c.length}</span> ${met === c.length ? '<span class="text-emerald-700 font-semibold">✓ Ready</span>' : ''}</td>
+              <td class="py-2 px-3 text-[11px] text-slate-600">${block.map(x => esc(x.text.replace(/ \(.*\)$/, '')) + (x.note ? ` (${esc(x.note)})` : '')).join('; ') || (met === c.length ? '' : 'PMO checks outstanding')}</td></tr>`;
+          }).join('')}</tbody></table>
+        </div>
+      </div>`;
+  }
+  const p = programmes.find(x => x.id === sel), c = gateCriteria(sel), met = c.filter(x => x.ok).length, ready = met === c.length;
+  const item = x => `<li class="flex items-start gap-2 py-1">${x.live
+      ? `<span class="mt-0.5 w-4 text-center font-bold ${x.ok ? 'text-emerald-700' : 'text-rose-700'}" aria-hidden="true">${x.ok ? '✓' : '✕'}</span><span><span class="sr-only">${x.ok ? 'Met: ' : 'Not met: '}</span>${esc(x.text)}${x.note ? ` <span class="text-slate-500">(${esc(x.note)})</span>` : ''} <span class="text-[10px] text-slate-500">live</span></span>`
+      : `<input type="checkbox" id="gate-${sel}-${x.manual}" ${x.ok ? 'checked' : ''} onchange="toggleGateTick('${sel}', ${x.manual})" class="mt-0.5 accent-brand-600" /><label for="gate-${sel}-${x.manual}">${esc(x.text)} <span class="text-[10px] text-slate-500">PMO check</span></label>`}</li>`;
+  return `
+    <div id="gateReadiness" class="p-4 rounded-2xl border ${ready ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'}">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Stage-gate readiness · ${esc(p.gate)}</h3>
+        <span class="text-xs font-bold ${ready ? 'text-emerald-700' : 'text-amber-800'}">${met}/${c.length} criteria met · ${ready ? '✓ Ready for gate review' : 'Not ready yet'}</span>
+      </div>
+      <ul class="text-xs text-slate-700 grid sm:grid-cols-2 gap-x-6">${c.map(item).join('')}</ul>
+      <p class="mt-2 text-[10px] text-slate-500">Live criteria update from the data. A programme passes the gate only when every criterion is met and the forum records it in the decision log.</p>
+    </div>`;
+}
+// ==================== GATE-CRITERIA END ====================
+
+// ==================== GLOSSARY-TIPS START: hover / focus tooltips on abbreviations ====================
+// Wraps the first use of each glossary abbreviation in the current view in <abbr>, so the
+// full term shows on hover; Alt+click (or the Help panel) gives the full definition.
+let GLOSS_RE = null, GLOSS_MAP = null;
+function glossify(root) {
+  if (!root) return;
+  if (!GLOSS_RE) {
+    GLOSS_MAP = {};
+    GLOSSARY.forEach(g => { if (/[A-Z]{2}/.test(g.t) && /^[A-Z0-9][A-Za-z0-9/&+.-]*[A-Z0-9]$/.test(g.t) && !['AP', 'AC', 'EV', 'PV'].includes(g.t)) GLOSS_MAP[g.t] = g; });
+    const keys = Object.keys(GLOSS_MAP).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\/&]/g, '\\$&'));
+    GLOSS_RE = new RegExp(`(?<![A-Za-z0-9/])(${keys.join('|')})(?![A-Za-z0-9/])`, 'g');
+  }
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('button, a, input, select, textarea, label, abbr, svg, script, style, .font-mono') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const text = node.nodeValue;
+    GLOSS_RE.lastIndex = 0;
+    let m, last = 0, frag = null;
+    while ((m = GLOSS_RE.exec(text))) {
+      const term = m[1];
+      if (seen.has(term)) continue;
+      seen.add(term);
+      frag = frag || document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const a = document.createElement('abbr');
+      a.textContent = term;
+      a.title = `${GLOSS_MAP[term].full}. Alt+click for the definition.`;
+      a.className = 'gloss-abbr';
+      frag.append(a);
+      last = m.index + term.length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('abbr.gloss-abbr');
+  if (a && e.altKey) { e.preventDefault(); openHelp('glossary', a.textContent); }
+});
+// ==================== GLOSSARY-TIPS END ====================
+
+// ==================== VENDORS START: suppliers and contracts ====================
+// Fictional suppliers. Values in €M; contract end is days from today so the demo never goes stale.
+const VENDORS = [
+  { name: 'Norvane Systems', role: 'S/4HANA system integrator', progs: ['p1'], value: 4.8, spent: 3.9, endIn: 210, sla: 'At Risk', note: 'Dry-run defects above the agreed threshold; service credits under review.' },
+  { name: 'Plantwyre OT Services', role: 'OT network and MES integration', progs: ['p2'], value: 1.9, spent: 1.2, endIn: 300, sla: 'On Track', note: '' },
+  { name: 'Merrow & Vale Advisory', role: 'Carve-out and TSA advisers', progs: ['p3', 'p8'], value: 0.9, spent: 0.84, endIn: 45, sla: 'On Track', note: 'Extension decision needed before the Day 1 operating model is agreed (DEC-06).' },
+  { name: 'Flowstead Automation', role: 'Workflow platform licences and build', progs: ['p4'], value: 1.1, spent: 0.6, endIn: 400, sla: 'On Track', note: '' },
+  { name: 'Quarrent Analytics', role: 'Data platform and AI pilot partner', progs: ['p5'], value: 1.6, spent: 0.9, endIn: 260, sla: 'On Track', note: '' },
+  { name: 'Helixa MDR', role: '24/7 SOC and managed detection (MDR)', progs: ['p6'], value: 1.3, spent: 0.3, endIn: 1050, sla: 'At Risk', note: 'Onboarding of plant OT log sources is 3 weeks late (DEP-01).' },
+  { name: 'Carbonlyte', role: 'Carbon accounting SaaS', progs: ['p7'], value: 0.4, spent: 0.25, endIn: 75, sla: 'On Track', note: 'Renewal due; compare with the data platform option.' },
+  { name: 'Tallowmere Workplace', role: 'M365 migration and adoption partner', progs: ['p9'], value: 2.2, spent: 1.5, endIn: 180, sla: 'On Track', note: 'Wave-based fixed price; adoption KPIs linked to 10% of fees.' }
+];
+const vendorFlags = v => {
+  const f = [];
+  if (v.endIn <= 90) f.push(`ends in ${v.endIn}d`);
+  if (v.spent / v.value >= 0.85) f.push(`${Math.round(v.spent / v.value * 100)}% of value spent`);
+  if (v.sla !== 'On Track') f.push(`SLA ${v.sla}`);
+  return f;
+};
+const scopeVendors = scope => VENDORS.filter(v => scope === 'all' || v.progs.includes(scope));
+
+function renderVendors(sel) {
+  const list = scopeVendors(sel);
+  if (!list.length) return '';
+  const tot = list.reduce((a, v) => ({ value: a.value + v.value, spent: a.spent + v.spent }), { value: 0, spent: 0 });
+  const prog = id => programmes.find(p => p.id === id);
+  return `
+    <div id="vendorSection">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Suppliers and contracts</h3>
+        <span class="text-[11px] text-slate-600">${list.length} contracts · ${fmtM(tot.spent, 1)} spent of ${fmtM(tot.value, 1)} committed · ${list.filter(v => vendorFlags(v).length).length} need attention</span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">Supplier</th><th class="py-2 px-3">Programmes</th><th class="py-2 px-3 w-44">Spent / contract value</th><th class="py-2 px-3">Contract end</th><th class="py-2 px-3">SLA</th><th class="py-2 px-3">Attention</th></tr></thead>
+          <tbody>${list.sort((a, b) => vendorFlags(b).length - vendorFlags(a).length).map(v => {
+            const pct = Math.round(Math.min(1, v.spent / v.value) * 100), flags = vendorFlags(v);
+            return `<tr class="border-t border-slate-100 align-top">
+              <td class="py-2 px-3 min-w-[180px]"><div class="font-semibold text-slate-900">${esc(v.name)}</div><div class="text-[10px] text-slate-500">${esc(v.role)}</div></td>
+              <td class="py-2 px-3 text-[11px] whitespace-nowrap">${v.progs.map(id => prog(id) ? `${prog(id).num}. ${esc(prog(id).short)}` : '').join('<br>')}</td>
+              <td class="py-2 px-3"><div class="flex items-center gap-2"><span class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full ${pct >= 85 ? 'bg-amber-500' : 'bg-brand-500'}" style="width:${pct}%"></span></span><span class="font-mono text-[11px] whitespace-nowrap">${fmtM(v.spent, 2)} / ${fmtM(v.value, 1)}</span></div></td>
+              <td class="py-2 px-3 whitespace-nowrap ${v.endIn <= 90 ? 'text-amber-800 font-semibold' : ''}">${fmtDate(todayDay() + v.endIn)}</td>
+              <td class="py-2 px-3 whitespace-nowrap font-semibold ${v.sla === 'On Track' ? 'text-emerald-700' : 'text-amber-700'}">${v.sla === 'On Track' ? '✓' : '▲'} ${esc(v.sla)}</td>
+              <td class="py-2 px-3 text-[11px] text-slate-700 min-w-[200px]">${flags.length ? `<span class="font-semibold text-amber-800">${esc(flags.join(' · '))}</span>` : '<span class="text-slate-500">None</span>'}${v.note ? `<div class="text-slate-600">${esc(v.note)}</div>` : ''}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+// ==================== VENDORS END ====================
+
 // ==================== INIT ====================
+(function stampBuild() {
+  const m = document.querySelector('meta[name="stratapm-build"]');
+  const label = m && !m.content.startsWith('%') ? m.content : 'single-file prototype';
+  const el = document.getElementById('buildStamp');
+  if (el) el.textContent = label;
+})();
 state = loadState();
 saveState();
 renderAll();

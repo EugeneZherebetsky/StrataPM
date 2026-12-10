@@ -23,6 +23,18 @@ and step-by-step guides per role. Its markup and script sit between `HELP-PANEL 
 the content arrays are `GLOSSARY` and `ROLE_GUIDES` in `public/js/app.js` (edit them in the
 single-file prototype and re-run `npm run split`).
 
+## PMO features (marker comments in the source)
+
+- `ROLE-SWITCHER`: "View as" lands each stakeholder on their view.
+- `STEERING-PACK`: one-page printable pack with decisions needed and benefits.
+- `RAID-EDIT`: heat map and add, edit and close of RAID items.
+- `DECISION-LOG`: dated decisions with forum, rationale and links.
+- `BENEFITS`: benefits realisation tracker (portfolio view).
+- `TRENDS`: 8-week CPI/SPI sparklines (earlier weeks are reconstructed demo history).
+- `GATE-CRITERIA`: stage-gate readiness, with live criteria and PMO checks.
+- `VENDORS`: suppliers and contracts with expiry, spend and SLA flags.
+- `GLOSSARY-TIPS`: dotted-underline tooltips on abbreviations; Alt+click opens the definition.
+
 ## AI agent connect
 
 Sidebar **Connect AI agent** lets a visitor analyse the portfolio or one programme (health check, recovery plan,
@@ -67,3 +79,11 @@ are included. There, add the domain in the host and a CNAME `pm` → the host's 
 - CSP allows `'unsafe-inline'` scripts because the markup uses ~56 inline `onclick`/`ondrop` handlers.
   Moving them to `addEventListener` would allow a strict CSP.
 - `public/js/app.js` isn't content-hashed (it's served with `must-revalidate` instead).
+
+## Smoke test and CI
+
+`npm run build && npm run smoke` serves `dist/` and clicks through every view, the Help panel, the steering pack, adding a RAID item and a decision, a reload (saved state) and a phone-width check. It also fails if a forbidden company name appears in the build. GitHub Actions (`.github/workflows/ci.yml`) runs it on every pull request and push to `main`. Set `CHROMIUM_PATH` to use a browser that is already installed.
+
+## Analytics
+
+Cloudflare Web Analytics (cookie-free, no banner needed). In Cloudflare, open Analytics & Logs > Web Analytics, add `pm.ezherebetskii.com` and copy the site token. Then set `CF_BEACON_TOKEN` to that token under Workers & Pages > stratapm > Settings > Build > Variables and secrets, and redeploy. With no token, the build adds no beacon. The CSP in `public/_headers` already allows the beacon.
