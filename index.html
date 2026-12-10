@@ -97,7 +97,7 @@
           Enterprise PMO & Digital Transformation Suite
         </h1>
         <p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
-          Explore an interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, post-merger integration, cybersecurity, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI) calculated from task data, RAID registers, e-signature stage-gates, and a human-in-the-loop assistant pattern.
+          Explore an interactive workspace covering global ERP harmonisation, new plant IT/OT rollouts, M&amp;A and carve-out studies, cybersecurity, data &amp; AI, ESG carbon reporting, and Digital Workplace transformation—complete with EVM (CPI/SPI) calculated from task data, RAID registers, e-signature stage-gates, and a human-in-the-loop assistant pattern.
         </p>
         <p class="mt-2 text-xs text-slate-400">All companies, people and figures are fictional. Dates are relative to today, and your changes are saved only in this browser.</p>
         <p id="staleNotice" class="hidden mt-2 text-xs text-amber-200"><span></span> <button type="button" onclick="openModal('resetModal')" class="underline font-semibold">Reset the demo</button></p>
@@ -111,7 +111,7 @@
         <button type="button" id="heroPortfolioBtn" onclick="selectProgramme('all'); switchView('portfolio')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-bold text-white shadow-md transition">
           Portfolio Roll-Up
         </button>
-        <button onclick="selectProgramme('p9'); switchView('list')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">
+        <button type="button" id="heroCoreBtn" onclick="selectProgramme(coreProg().id); switchView('list')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">
           ★ Digital Workplace (Core Expertise)
         </button>
       </div>
@@ -179,6 +179,10 @@
             <span>Demo role:</span>
             <span class="text-emerald-400 font-semibold">Programme Director</span>
           </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="coreSelect">★ Core programme:</label>
+            <select id="coreSelect" onchange="setCoreProgramme(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200 font-semibold"></select>
+          </div>
           <div class="flex items-center justify-between">
             <span>Base Currency:</span>
             <span class="text-slate-200 font-semibold">EUR (€)</span>
@@ -241,7 +245,7 @@
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Executive Prompts</div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="runAIPrompt('risks')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
-                Summarise risks: Turkey integration & new plants
+                Summarise risks: M&amp;A studies & new plants
               </button>
               <button type="button" onclick="runAIPrompt('erp')" class="text-[11px] text-left px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-slate-700 transition">
                 Propose mitigation for ERP cost overrun
@@ -258,7 +262,7 @@
           <!-- Free-text AI Input -->
           <form onsubmit="handleCustomAI(event)" class="flex gap-1.5 mb-3">
             <label for="aiCustomInput" class="sr-only">Ask the demo assistant</label>
-            <input id="aiCustomInput" type="text" maxlength="200" placeholder="Search the demo, e.g. NIS2 or Turkey..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
+            <input id="aiCustomInput" type="text" maxlength="200" placeholder="Search the demo, e.g. NIS2 or carve-out..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-brand-500" />
             <button type="submit" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Send</button>
           </form>
 

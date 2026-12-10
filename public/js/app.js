@@ -6,7 +6,7 @@
 // SEED_REF lands on the day the demo is first opened (see buildSeedState).
 // =====================================================================
 const SEED_REF = '2026-02-15';
-const STORAGE_KEY = 'stratapm-demo-state-v2';
+const STORAGE_KEY = 'stratapm-demo-state-v3';
 const STALE_AFTER_DAYS = 30;
 
 const SEED_PROGRAMMES = [
@@ -37,15 +37,15 @@ const SEED_PROGRAMMES = [
     ]
   },
   {
-    id: 'p3', num: 3, name: 'Anatolia Minerals (Turkey) Integration', short: 'Turkey Integration',
-    seedCpi: 0.96, seedSpi: 0.89, gate: 'Gate 2 – Integration Design', region: 'Turkey / EMEA', coreExpertise: false,
+    id: 'p3', num: 3, name: 'M&A & Carve-out Studies', short: 'M&A & Carve-outs',
+    seedCpi: 0.96, seedSpi: 0.89, gate: 'Gate 2 – Feasibility', region: 'Global / EMEA', coreExpertise: false,
     workstreams: [
-      { title: 'IT due diligence & post-merger integration roadmap', status: 'Done', priority: 'High', owner: 'E. Aydin', due: '2026-01-10', budget: 0.3, region: 'Turkey', compliance: 'M&A Gov' },
-      { title: 'Email & identity migration into group M365/Entra tenant', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-02-25', budget: 0.5, region: 'Turkey', compliance: 'Entra ID' },
-      { title: 'Finance reporting link to group consolidation + Turkish e-Fatura & e-Defter compliance', status: 'In Progress', priority: 'Critical', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.8, region: 'Turkey', compliance: 'e-Fatura' },
-      { title: 'Connecting to / rolling out group ERP', status: 'Backlog', priority: 'High', owner: 'P. Hartley', due: '2026-07-15', budget: 1.0, region: 'Turkey', compliance: 'SAP Std' },
-      { title: 'Bringing cybersecurity posture up to group baseline', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-05', budget: 0.5, region: 'Turkey', compliance: 'ISO 27001' },
-      { title: 'Aligning policies & ways of working (change management workstream)', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Turkey', compliance: 'HR / IT' }
+      { title: 'Acquisition target screening & IT due diligence playbook', status: 'Done', priority: 'High', owner: 'E. Aydin', due: '2026-01-10', budget: 0.3, region: 'Global', compliance: 'M&A Gov' },
+      { title: 'Carve-out feasibility study: IT separation options & TSA scope', status: 'In Progress', priority: 'Critical', owner: 'P. Hartley', due: '2026-03-10', budget: 0.6, region: 'EMEA', compliance: 'TSA' },
+      { title: 'Entanglement analysis of shared applications, data, licences & contracts', status: 'In Review / Gate', priority: 'Critical', owner: 'I. Sandberg', due: '2026-02-25', budget: 0.5, region: 'EMEA', compliance: 'Contracts' },
+      { title: 'Standalone IT cost model & Day-1 readiness assessment', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.4, region: 'EMEA', compliance: 'Deal Model' },
+      { title: 'Virtual data room & clean-team data sharing', status: 'Backlog', priority: 'Critical', owner: 'O. Dahl', due: '2026-06-15', budget: 0.4, region: 'Global', compliance: 'M&A VDR' },
+      { title: 'Integration playbook & synergy tracking for future acquisitions', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Global', compliance: 'PMI Std' }
     ]
   },
   {
@@ -60,19 +60,21 @@ const SEED_PROGRAMMES = [
     ]
   },
   {
-    id: 'p5', num: 5, name: 'Data & Analytics', short: 'Data & Analytics',
+    id: 'p5', num: 5, name: 'Data, Analytics & AI', short: 'Data, Analytics & AI',
     seedCpi: 1.01, seedSpi: 0.99, gate: 'Gate 3 – Platform Build', region: 'Global', coreExpertise: false,
     workstreams: [
       { title: 'Snowflake / Databricks data platform fed from SAP & Salesforce', status: 'In Progress', priority: 'Critical', owner: 'W. Tan', due: '2026-03-25', budget: 1.4, region: 'Global', compliance: 'SOC 2' },
       { title: 'Standard Power BI reporting suite (sales, margin, inventory, plant performance)', status: 'In Review / Gate', priority: 'High', owner: 'W. Tan', due: '2026-02-28', budget: 0.8, region: 'Global', compliance: 'BI Gov' },
       { title: 'Master data governance & data quality programme', status: 'In Progress', priority: 'High', owner: 'P. Hartley', due: '2026-04-10', budget: 0.7, region: 'Global', compliance: 'DAMA' },
       { title: 'Pricing analytics to support passing inflation to customers', status: 'Done', priority: 'High', owner: 'C. Moreau', due: '2026-01-18', budget: 0.5, region: 'Global', compliance: 'Commercial' },
-      { title: 'Screening & governing AI use cases', status: 'In Progress', priority: 'High', owner: 'K. Brooks', due: '2026-03-15', budget: 0.4, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'AI use-case intake, risk screening & EU AI Act register', status: 'In Progress', priority: 'High', owner: 'K. Brooks', due: '2026-03-15', budget: 0.4, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'Generative AI pilots with human-in-the-loop controls (quality reports, document search)', status: 'In Progress', priority: 'High', owner: 'W. Tan', due: '2026-04-20', budget: 0.5, region: 'Global', compliance: 'HITL' },
+      { title: 'AI acceptable-use policy & responsible-AI training', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.1, region: 'Global', compliance: 'EU AI Act' },
       { title: 'Customer digital services (refractory lining wear analytics)', status: 'Backlog', priority: 'Medium', owner: 'P. Nowicki', due: '2026-07-30', budget: 0.7, region: 'Global', compliance: 'IoT Sec' }
     ]
   },
   {
-    id: 'p6', num: 6, name: 'Cybersecurity & AI Controls', short: 'Cybersecurity & AI',
+    id: 'p6', num: 6, name: 'Cybersecurity', short: 'Cybersecurity',
     seedCpi: 0.99, seedSpi: 1.03, gate: 'Gate 4 – Hardening', region: 'Global / EU', coreExpertise: false,
     workstreams: [
       { title: 'Maturity assessment against ISO 27001 / NIST', status: 'Done', priority: 'High', owner: 'K. Brooks', due: '2026-01-12', budget: 0.3, region: 'Global', compliance: 'ISO 27001' },
@@ -80,7 +82,8 @@ const SEED_PROGRAMMES = [
       { title: 'Separating plant control networks (OT) from office IT', status: 'In Progress', priority: 'Critical', owner: 'Y. Al-Mansour', due: '2026-04-15', budget: 0.9, region: 'Global Plants', compliance: 'IEC 62443' },
       { title: 'EDR/XDR, vulnerability management & outsourced SOC/MDR', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-02-20', budget: 0.8, region: 'Global', compliance: '24/7 SOC' },
       { title: 'Backup, disaster recovery & ransomware resilience tests', status: 'In Progress', priority: 'High', owner: 'O. Dahl', due: '2026-03-22', budget: 0.5, region: 'Global', compliance: 'DRP / BCP' },
-      { title: 'Security awareness training & AI acceptable-use policy', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.2, region: 'Global', compliance: 'EU AI Act' },
+      { title: 'Security awareness & phishing simulation programme', status: 'Done', priority: 'High', owner: 'S. Kaya', due: '2026-01-28', budget: 0.1, region: 'Global', compliance: 'ISO 27001' },
+      { title: 'Security baseline checks for acquired & divested entities', status: 'In Review / Gate', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-05', budget: 0.5, region: 'Global', compliance: 'ISO 27001' },
       { title: 'NIS2 readiness for EU entities', status: 'In Progress', priority: 'Critical', owner: 'K. Brooks', due: '2026-03-31', budget: 0.5, region: 'EU Entities', compliance: 'NIS2' }
     ]
   },
@@ -98,17 +101,16 @@ const SEED_PROGRAMMES = [
   },
   {
     id: 'p8', num: 8, name: 'Cost Reduction & Sale Readiness', short: 'Cost & Sale Readiness',
-    seedCpi: 1.08, seedSpi: 0.93, gate: 'Gate 3 – Carve-Out Prep', region: 'Global / Central Europe', coreExpertise: false,
+    seedCpi: 1.08, seedSpi: 0.93, gate: 'Gate 3 – Savings Delivery', region: 'Global / Central Europe', coreExpertise: false,
     workstreams: [
       { title: 'Procurement spend analytics & source-to-pay tool', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-03-20', budget: 0.6, region: 'Global', compliance: 'Procure' },
       { title: 'IT cost optimisation (app rationalisation, licence/vendor consolidation, cloud FinOps)', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-04-10', budget: 0.5, region: 'Global', compliance: 'FinOps' },
       { title: 'Shared-services build-out (Finance / IT hub in Central Europe)', status: 'In Review / Gate', priority: 'Critical', owner: 'Z. Farkas', due: '2026-03-01', budget: 0.9, region: 'Central Europe', compliance: 'SSC Gov' },
-      { title: 'Faster month-end close & audit-ready standalone reporting', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-04-25', budget: 0.5, region: 'Global', compliance: 'Big-4 Audit' },
-      { title: 'Virtual data room & regional carve-out readiness', status: 'Backlog', priority: 'Critical', owner: 'P. Hartley', due: '2026-06-15', budget: 0.4, region: 'Global', compliance: 'M&A VDR' }
+      { title: 'Faster month-end close & audit-ready standalone reporting', status: 'In Progress', priority: 'High', owner: 'N. Kapoor', due: '2026-04-25', budget: 0.5, region: 'Global', compliance: 'Big-4 Audit' }
     ]
   },
   {
-    id: 'p9', num: 9, name: 'Digital Workplace & Business Applications', short: 'Digital Workplace ★',
+    id: 'p9', num: 9, name: 'Digital Workplace & Business Applications', short: 'Digital Workplace',
     seedCpi: 1.03, seedSpi: 1.04, gate: 'Gate 4 – Global Rollout', region: 'Global (30+ Countries)', coreExpertise: true,
     workstreams: [
       { title: 'M365 & Teams standardisation + global device refresh', status: 'Done', priority: 'High', owner: 'D. Kovac', due: '2026-01-22', budget: 1.4, region: 'Global', compliance: 'Intune Std' },
@@ -118,14 +120,17 @@ const SEED_PROGRAMMES = [
     ]
   }
 ];
+const DEFAULT_CORE = 'p9'; // Digital Workplace; visitors can switch the core programme in the sidebar
+const isCore = p => p.id === ((state && state.ui && state.ui.core) || DEFAULT_CORE);
+const coreProg = () => programmes.find(isCore) || programmes.find(p => p.id === DEFAULT_CORE);
 const programmes = SEED_PROGRAMMES; // static programme metadata; live figures come from tasks
 
 const SEED_RAID = [
   { id: 'RISK-01', progId: 'p2', type: 'Risk', title: 'India GST & Saudi ZATCA e-invoicing regulatory deadline at the India and Saudi plants', prob: 4, impact: 5, owner: 'S. Menon', status: 'Mitigating', mitigation: 'Dedicated local tax integrator engaged; Phase 2 XML dry-run scheduled.' },
   { id: 'RISK-02', progId: 'p1', type: 'Risk', title: 'Westmark (Americas) chart of accounts mapping conflict delaying S/4HANA consolidation', prob: 4, impact: 5, owner: 'L. Ferreira', status: 'Mitigating', mitigation: 'CR-042 submitted to CCB for +5d dry-run buffer and external SAP FI specialist.' },
-  { id: 'RISK-03', progId: 'p3', type: 'Risk', title: 'Turkish e-Fatura & e-Defter cutover risk during group consolidation link', prob: 4, impact: 4, owner: 'E. Aydin', status: 'Mitigating', mitigation: 'Parallel statutory ledger run for 2 closing cycles prior to switchover.' },
+  { id: 'RISK-03', progId: 'p3', type: 'Risk', title: 'Carve-out entanglement: shared ERP instance and enterprise licences may not separate before the TSA ends', prob: 4, impact: 4, owner: 'P. Hartley', status: 'Mitigating', mitigation: 'App-by-app entanglement map; TSA exit criteria and licence novation plan agreed with Legal and Procurement.' },
   { id: 'ISS-01', progId: 'p2', type: 'Issue', title: 'OT/IT network segmentation planned downtime window constrained at the Saudi plant', prob: 5, impact: 4, owner: 'K. Brooks', status: 'Active', mitigation: 'Aligning firewall cutover with scheduled kiln maintenance window.' },
-  { id: 'DEP-01', progId: 'p6', type: 'Dependency', title: 'NIS2 EU entity readiness depends on SOC/MDR onboarding & Turkey security baseline', prob: 3, impact: 5, owner: 'K. Brooks', status: 'Tracking', mitigation: 'Weekly joint sync between Cybersecurity and Turkey Integration leads.' },
+  { id: 'DEP-01', progId: 'p6', type: 'Dependency', title: 'NIS2 EU entity readiness depends on SOC/MDR onboarding & plant OT network separation', prob: 3, impact: 5, owner: 'K. Brooks', status: 'Tracking', mitigation: 'Weekly joint sync between Cybersecurity and plant OT leads.' },
   { id: 'ASM-01', progId: 'p8', type: 'Assumption', title: 'Shared-services hub hiring completes next quarter to support month-end close', prob: 3, impact: 4, owner: 'Z. Farkas', status: 'Monitoring', mitigation: 'Interim contractor bridge approved in FinOps budget.' }
 ];
 
@@ -206,7 +211,7 @@ function buildSeedState() {
     });
   });
   return {
-    version: 2,
+    version: 3,
     seededDay: today,
     tasks,
     raid: SEED_RAID.map(r => ({ ...r })),
@@ -214,7 +219,7 @@ function buildSeedState() {
     hitlDefault: null,
     inboxRead: false,
     audit: [{ ts: now, msg: 'Demo workspace created with fictional data.' }],
-    ui: { prog: 'all', view: 'portfolio', baseline: 'v1' }
+    ui: { prog: 'all', view: 'portfolio', baseline: 'v1', core: DEFAULT_CORE }
   };
 }
 
@@ -223,7 +228,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && s.version === 2 && Array.isArray(s.tasks)) return s;
+      if (s && s.version === 3 && Array.isArray(s.tasks)) return s;
     }
   } catch (e) { /* storage blocked or corrupt: fall back to seed */ }
   return buildSeedState();
@@ -343,6 +348,7 @@ function renderHero() {
   const n = programmes.length;
   document.getElementById('heroBadgeText').textContent = `Interactive simulation • fictional company • ${n} programmes • ${fmtM(r.bac)} simulated budget`;
   document.getElementById('heroPortfolioBtn').textContent = `Portfolio Roll-Up (${fmtM(r.bac)})`;
+  document.getElementById('heroCoreBtn').textContent = `★ ${coreProg().short} (Core Expertise)`;
   const age = todayDay() - state.seededDay;
   const stale = document.getElementById('staleNotice');
   if (age > STALE_AFTER_DAYS) {
@@ -362,6 +368,8 @@ function renderSidebar() {
   allBtn.setAttribute('aria-current', sel === 'all' ? 'true' : 'false');
   allBtn.querySelector('span:last-child').textContent = liveTasks().length;
 
+  const coreSel = document.getElementById('coreSelect');
+  coreSel.innerHTML = programmes.map(p => `<option value="${p.id}" ${isCore(p) ? 'selected' : ''}>${p.num}. ${esc(p.short)}</option>`).join('');
   list.innerHTML = programmes.map(p => {
     const r = progRollup(p.id);
     const h = health(r);
@@ -374,7 +382,7 @@ function renderSidebar() {
           <span class="sr-only">(${h})</span>
         </span>
         <span class="flex items-center gap-1 shrink-0">
-          ${p.coreExpertise ? '<span class="px-1.5 py-0.2 rounded bg-brand-500/30 text-brand-200 text-[9px] font-bold">CORE</span>' : ''}
+          ${isCore(p) ? '<span class="px-1.5 py-0.2 rounded bg-brand-500/30 text-brand-200 text-[9px] font-bold">CORE</span>' : ''}
           <span class="text-[10px] text-slate-400 font-mono">${r.count}<span class="sr-only"> workstreams</span></span>
         </span>
       </button>`;
@@ -394,11 +402,19 @@ function renderSidebar() {
   } else {
     const p = programmes.find(x => x.id === sel);
     const r = progRollup(p.id);
-    titleEl.innerHTML = `${p.num}. ${esc(p.name)} ${p.coreExpertise ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">★ Core Expertise</span>' : ''}`;
+    titleEl.innerHTML = `${p.num}. ${esc(p.name)} ${isCore(p) ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">★ Core Expertise</span>' : ''}`;
     badgeEl.innerHTML = ragBadge(health(r));
     badgeEl.className = '';
     gateEl.textContent = `${p.gate} • ${fmtM(r.bac)}`;
   }
+}
+
+function setCoreProgramme(id) {
+  state.ui.core = id;
+  logAudit(`Core expertise programme set to ${programmes.find(p => p.id === id).short}.`);
+  saveState();
+  renderAll();
+  showToast(`★ ${programmes.find(p => p.id === id).short} is now the core programme.`);
 }
 
 function selectProgramme(id) {
@@ -484,12 +500,12 @@ function renderPortfolioView(canvas) {
         const h = health(pr);
         const pct = Math.round(pr.pct);
         return `
-        <button type="button" onclick="selectProgramme('${p.id}')" class="text-left group bg-white rounded-2xl border ${p.coreExpertise ? 'border-brand-400 ring-1 ring-brand-200' : 'border-slate-200'} hover:border-brand-500 hover:shadow-md p-4 transition flex flex-col justify-between">
+        <button type="button" onclick="selectProgramme('${p.id}')" class="text-left group bg-white rounded-2xl border ${isCore(p) ? 'border-brand-400 ring-1 ring-brand-200' : 'border-slate-200'} hover:border-brand-500 hover:shadow-md p-4 transition flex flex-col justify-between">
           <span class="block w-full">
             <span class="flex items-start justify-between gap-2 mb-2">
               <span class="text-[11px] font-bold text-slate-500">PROG #${p.num}</span>
               <span class="flex items-center gap-1.5">
-                ${p.coreExpertise ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white">★ Core Expertise</span>' : ''}
+                ${isCore(p) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white">★ Core Expertise</span>' : ''}
                 ${ragBadge(h)}
               </span>
             </span>
@@ -1017,12 +1033,12 @@ function runAIPrompt(type) {
     const p3 = progRollup('p3'), p2 = progRollup('p2');
     const top = openRaid().filter(r => r.progId === 'p2' || r.progId === 'p3').sort((a, b) => b.prob * b.impact - a.prob * a.impact);
     html = `<div class="bg-white rounded-xl border border-slate-200 p-3 text-xs text-slate-700 space-y-1.5">
-      <div class="font-bold text-slate-900">Risk summary: Turkey integration & new plants</div>
-      <p>• <strong>Turkey integration:</strong> CPI ${fmtIdx(p3.cpi)}, SPI ${fmtIdx(p3.spi)}, ${p3.overdue} overdue workstream(s) → ${health(p3)}.</p>
+      <div class="font-bold text-slate-900">Risk summary: M&A & carve-out studies and new plants</div>
+      <p>• <strong>M&A & carve-out studies:</strong> CPI ${fmtIdx(p3.cpi)}, SPI ${fmtIdx(p3.spi)}, ${p3.overdue} overdue workstream(s) → ${health(p3)}.</p>
       <p>• <strong>New plants:</strong> CPI ${fmtIdx(p2.cpi)}, SPI ${fmtIdx(p2.spi)} → ${health(p2)}.</p>
       ${top.slice(0, 3).map(r => `<p>• ${r.id} (score ${r.prob * r.impact}): ${esc(r.title)}</p>`).join('')}
     </div>`;
-    logText = 'Assistant: risk summary for Turkey integration and new plants.';
+    logText = 'Assistant: risk summary for M&A studies and new plants.';
   } else if (type === 'erp') {
     const r = progRollup('p1');
     html = hitlCard(id, `ERP CPI ${fmtIdx(r.cpi)} (EAC ${fmtM(r.eac, 2)} vs BAC ${fmtM(r.bac, 2)}):`,
@@ -1059,7 +1075,7 @@ function handleCustomAI(e) {
       <div class="font-bold text-brand-700 mb-1">You asked: "${esc(q)}"</div>
       ${hits.length
         ? `<p class="mb-1">Closest matching workstreams (keyword match):</p>${hits.map(({ t }) => `<p>• <button type="button" class="underline text-left" onclick="openTaskDrawer('${t.id}')">${t.id}: ${esc(t.title)}</button> — ${esc(t.status)}, ${t.pct}%</p>`).join('')}`
-        : '<p>No matching workstreams. This demo assistant is scripted and only searches the demo data; try "ERP", "NIS2" or "Turkey".</p>'}
+        : '<p>No matching workstreams. This demo assistant is scripted and only searches the demo data; try "ERP", "NIS2" or "carve-out".</p>'}
     </div>`);
   logAudit(`Assistant query: "${q.slice(0, 40)}"`);
   saveState();
@@ -1206,7 +1222,7 @@ const tourSteps = [
     text: 'StrataPM simulates a portfolio of nine transformation programmes. Everything here is clickable, and all data is illustrative.',
     before: () => { if (aiPanelOpen()) toggleAI(); } },
   { el: '#programmeSidebarList', title: 'One portfolio, nine programmes',
-    text: 'Each programme carries its own RAG status, budget and stage gate. The roll-up above them is what a steering committee sees.',
+    text: 'Each programme carries its own RAG status, budget and stage gate. The roll-up above them is what a steering committee sees. Pick which one is your ★ core programme in the sidebar footer.',
     before: () => { selectProgramme('all'); switchView('portfolio'); } },
   { el: '#viewCanvas', title: 'Portfolio roll-up',
     text: 'Budget, health and stage gates across the whole portfolio in one view, the conversation I used to rebuild from spreadsheets every month.',
@@ -1217,9 +1233,12 @@ const tourSteps = [
   { el: '#viewCanvas', title: 'Risks that escalate, gates that get signed',
     text: 'The RAID register lets a risk be promoted to an issue, and stage gates need a recorded e-signature before work moves on.',
     before: () => switchView('governance') },
-  { el: '#viewCanvas', title: '★ Digital Workplace: my home turf',
-    text: 'M365 migration, Intune, Autopilot and Copilot adoption, the kind of programme I led for 11,000 devices. Try dragging a card.',
-    before: () => { selectProgramme('p9'); switchView('kanban'); } },
+  { el: '#viewCanvas',
+    title: () => coreProg().id === 'p9' ? '★ Digital Workplace: my home turf' : `★ ${coreProg().short}: the core programme`,
+    text: () => coreProg().id === 'p9'
+      ? 'M365 migration, Intune, Autopilot and Copilot adoption, the kind of programme I led for 11,000 devices. Try dragging a card.'
+      : 'The programme marked as core expertise. You can switch it in the sidebar footer. Try dragging a card.',
+    before: () => { selectProgramme(coreProg().id); switchView('kanban'); } },
   { el: '#aiPanel', title: 'AI with a human in the loop',
     text: 'The assistant drafts status reports and flags risks, but asks for approval before it changes anything.',
     before: () => { if (!aiPanelOpen()) toggleAI(); } },
@@ -1251,8 +1270,8 @@ function showTourStep() {
   const s = tourSteps[tourIndex];
   if (s.before) s.before();
   document.getElementById('tourStepLabel').textContent = `Step ${tourIndex + 1} of ${tourSteps.length} · ~60 sec`;
-  document.getElementById('tourTitle').textContent = s.title;
-  document.getElementById('tourText').textContent = s.text;
+  document.getElementById('tourTitle').textContent = typeof s.title === 'function' ? s.title() : s.title;
+  document.getElementById('tourText').textContent = typeof s.text === 'function' ? s.text() : s.text;
   document.getElementById('tourProgressFill').style.width = `${((tourIndex + 1) / tourSteps.length) * 100}%`;
   document.getElementById('tourBack').style.visibility = tourIndex === 0 ? 'hidden' : 'visible';
   document.getElementById('tourNext').textContent = tourIndex === tourSteps.length - 1 ? 'Finish' : 'Next →';
@@ -1348,7 +1367,10 @@ const GLOSSARY = [
   { t: 'SLA', full: 'Service Level Agreement', cat: 'gov', def: 'An agreed, measurable level of service, such as response or resolution time.' },
   { t: 'ITIL', full: 'IT Infrastructure Library', cat: 'gov', def: 'A widely used framework of IT service management practices (incident, change, problem, service desk).' },
   { t: 'ITSM', full: 'IT Service Management', cat: 'gov', def: 'How IT services are designed, delivered and supported, usually through a service desk tool.' },
-  { t: 'M&A', full: 'Mergers & Acquisitions', cat: 'gov', def: 'Buying, selling or combining companies. The Turkey integration programme is a post-merger integration.' },
+  { t: 'M&A', full: 'Mergers & Acquisitions', cat: 'gov', def: 'Buying, selling or combining companies. Programme 3 runs the IT side of acquisition and carve-out studies.' },
+  { t: 'TSA', full: 'Transition Services Agreement', cat: 'gov', def: 'After a sale, the seller keeps running some IT or business services for the buyer for an agreed period and fee, until the buyer can stand alone.', where: 'M&A & Carve-outs programme' },
+  { t: 'Day 1', full: 'Deal closing day', cat: 'gov', def: 'The first day a sold or acquired business operates under new ownership. Day-1 readiness means the essential systems, access and reporting work from that morning.', where: 'M&A & Carve-outs programme' },
+  { t: 'PMI', full: 'Post-Merger Integration', cat: 'gov', def: 'Bringing an acquired company\'s people, processes and systems into the group, usually run from a standard playbook.', where: 'M&A & Carve-outs programme' },
   { t: 'Carve-out', full: 'Separating part of a business', cat: 'gov', def: 'Preparing a business unit to be sold or run standalone, including separating its IT, data and reporting.', where: 'Cost & Sale Readiness programme' },
   { t: 'VDR', full: 'Virtual Data Room', cat: 'gov', def: 'A secure online repository where buyers review documents during a sale or acquisition.' },
   { t: 'SSC', full: 'Shared Services Centre', cat: 'gov', def: 'A central hub that performs common functions (finance, IT, HR) for many entities.' },
@@ -1430,7 +1452,6 @@ const GLOSSARY = [
   { t: 'EUR / USD / INR / SAR / TRY', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar, Indian rupee, Saudi riyal and Turkish lira. Budgets in the demo are in EUR (€M = millions of euros).' },
   { t: 'GST', full: 'Goods and Services Tax (India)', cat: 'org', def: 'India\'s indirect tax; larger businesses must issue e-invoices through a government portal.' },
   { t: 'ZATCA', full: 'Zakat, Tax and Customs Authority (Saudi Arabia)', cat: 'org', def: 'The Saudi authority that runs the mandatory e-invoicing (FATOORA) programme.' },
-  { t: 'e-Fatura / e-Defter', full: 'Turkish e-invoice / e-ledger', cat: 'org', def: 'Turkey\'s mandatory electronic invoicing and electronic statutory ledger systems.' }
 ];
 
 // How each role uses the tool. Steps with `go` get a "Show me" button that closes Help and opens that view.
@@ -1442,7 +1463,7 @@ const ROLE_GUIDES = [
     goal: 'Get the story in under five minutes.',
     steps: [
       { text: 'Take the <strong>60-second tour</strong>. It walks through every main screen and changes the view for you.', go: () => { closeModal('helpModal'); startTour(); }, label: 'Start tour' },
-      { text: 'Open <strong>★ Digital Workplace</strong> in the sidebar. It is the programme closest to the author\'s real experience.', go: showMe(() => { selectProgramme('p9'); switchView('list'); }) },
+      { text: 'Open the <strong>★ core programme</strong> (Digital Workplace by default). It is the programme closest to the author\'s real experience; you can switch which programme is core in the sidebar footer.', go: showMe(() => { selectProgramme(coreProg().id); switchView('list'); }) },
       { text: 'Click anything. Drag a Kanban card, move a % complete slider, sign the change request. Nothing breaks, and <strong>Reset demo</strong> puts everything back.' },
       { text: 'Read <strong>About this demo</strong> for the case study behind the tool.', go: () => { closeModal('helpModal'); openModal('aboutModal'); }, label: 'Open About' }
     ]
