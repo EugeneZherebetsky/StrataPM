@@ -303,7 +303,7 @@ const openRaid = () => state.raid.filter(r => r.status !== 'Closed');
 const highRisks = () => openRaid().filter(r => r.prob * r.impact >= 15).length;
 
 function getFilteredTasks() {
-  return liveTasks().filter(t => state.ui.prog === 'all' || t.progId === state.ui.prog);
+  return liveTasks().filter(t => (state.ui.prog === 'all' || t.progId === state.ui.prog) && (currentRole() !== 'owner' || t.owner === state.ui.me));
 }
 
 // ==================== BADGES (text + icon + colour, never colour alone) ====================
@@ -343,6 +343,7 @@ let isFullScreen = false;
 // ==================== TOP-LEVEL RENDER ====================
 function renderAll() {
   renderHero();
+  renderRoleUI();
   renderSidebar();
   updateTabStyles();
   renderView();
@@ -943,7 +944,7 @@ function addComment(e, taskId) {
   const text = input.value.trim().slice(0, 500);
   if (!text) return;
   const t = state.tasks.find(x => x.id === taskId);
-  t.comments.push({ author: 'You (Programme Director)', ts: Date.now(), text });
+  t.comments.push({ author: `You (${ROLES[currentRole()].label})`, ts: Date.now(), text });
   saveState();
   openTaskDrawer(taskId, true);
   document.getElementById('newCommentInput').focus();
@@ -1578,7 +1579,7 @@ function renderRoleGuide() {
       <span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</button></li>`).join('');
   const r = ROLE_GUIDES.find(x => x.id === helpRole);
   document.getElementById('helpRoleBody').innerHTML = `
-    <h3 class="text-base font-extrabold text-slate-900"><span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</h3>
+    <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900"><span aria-hidden="true">${r.icon}</span> ${esc(r.name)}</h3>${ROLES[r.id] ? `<button type="button" onclick="closeModal('helpModal'); setRole('${r.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold">View the demo as this role →</button>` : ''}</div>
     <p class="mt-1 text-xs text-slate-600 leading-relaxed">${esc(r.who)}</p>
     <p class="mt-2 inline-block text-[11px] font-semibold text-brand-800 bg-brand-50 border border-brand-200 rounded-lg px-2 py-1">Goal: ${esc(r.goal)}</p>
     <ol class="mt-4 space-y-2.5">
@@ -1901,6 +1902,50 @@ function renderPack() {
     <p class="mt-4 pt-2 border-t border-slate-200 text-[10px] text-slate-500">Health rule: Off Track if CPI or SPI &lt; 0.85; At Risk if either &lt; 0.95 or a critical workstream is overdue. Fictional demo data · StrataPM by Evgenii Zherebetskii.</p>`;
 }
 // ==================== STEERING-PACK END ====================
+
+// ==================== ROLE-SWITCHER START: view the demo as a different stakeholder ====================
+const ROLES = {
+  exec: { label: 'Executive sponsor', icon: '🏛️', guide: 'exec',
+    tip: 'Start with the portfolio tiles and anything ▲ At Risk or ✕ Off Track, then open the 📄 Steering pack for the decisions waiting for you.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'portfolio'; } },
+  director: { label: 'Programme Director', icon: '🎯', guide: 'director',
+    tip: 'Work the overdue items in your programme, compare baseline and forecast in Gantt & EVM, and sign CR-042 in RAID & E-Sign.',
+    land: () => { state.ui.prog = 'p1'; state.ui.view = 'list'; } },
+  pmo: { label: 'PMO lead', icon: '🧭', guide: 'pmo',
+    tip: 'Check flow across all programmes: columns over their WIP limit (▲) are bottlenecks. Then review RAID scores and the audit log.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'kanban'; } },
+  owner: { label: 'Workstream owner', icon: '🛠️', guide: 'owner',
+    tip: 'This is your own work only. Open a workstream to update % complete, tick the gate checklist and post blockers as comments.',
+    land: () => { state.ui.prog = 'all'; state.ui.view = 'list'; } },
+  approver: { label: 'Change board approver', icon: '✍️', guide: 'approver',
+    tip: 'CR-042 is waiting for a decision. Read its cost and schedule impact and the linked RISK-02, then sign with a recorded meaning.',
+    land: () => { state.ui.prog = 'p1'; state.ui.view = 'governance'; } }
+};
+const currentRole = () => ROLES[state.ui.role] ? state.ui.role : 'director';
+const roleOwners = () => [...new Set(liveTasks().map(t => t.owner))].sort();
+
+function setRole(id) {
+  state.ui.role = id;
+  if (id === 'owner' && !state.ui.me) state.ui.me = 'D. Kovac';
+  ROLES[id].land();
+  logAudit(`Viewing the demo as ${ROLES[id].label}.`);
+  saveState();
+  renderAll();
+  showToast(`Now viewing as ${ROLES[id].label}.`);
+}
+
+function setMe(name) { state.ui.me = name; saveState(); renderAll(); }
+
+function renderRoleUI() {
+  const role = currentRole(), r = ROLES[role];
+  const sel = document.getElementById('roleSelect');
+  sel.innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === role ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+  const owner = role === 'owner'
+    ? ` <label class="ml-1 inline-flex items-center gap-1">I am <select onchange="setMe(this.value)" class="px-1.5 py-0.5 border border-brand-200 rounded bg-white text-[11px] font-semibold">${roleOwners().map(o => `<option ${o === state.ui.me ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
+    : '';
+  document.getElementById('roleTip').innerHTML = `<span class="font-bold"><span aria-hidden="true">${r.icon}</span> Viewing as ${esc(r.label)}.</span> ${esc(r.tip)}${owner} <button type="button" onclick="openHelp('roles'); helpRole='${r.guide}'; renderRoleGuide()" class="ml-1 underline font-semibold">Guide</button>`;
+}
+// ==================== ROLE-SWITCHER END ====================
 
 // ==================== INIT ====================
 state = loadState();

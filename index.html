@@ -184,8 +184,8 @@
         <!-- Sidebar Footer Status -->
         <div class="p-3.5 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 space-y-1">
           <div class="flex items-center justify-between">
-            <span>Demo role:</span>
-            <span class="text-emerald-400 font-semibold">Programme Director</span>
+            <label for="roleSelect">View as:</label>
+            <select id="roleSelect" onchange="setRole(this.value)" class="min-w-0 max-w-[150px] bg-slate-800 border border-emerald-700 rounded px-1.5 py-0.5 text-[11px] text-emerald-300 font-semibold"></select>
           </div>
           <div class="flex items-center justify-between gap-2">
             <label for="coreSelect">★ Core programme:</label>
@@ -223,6 +223,7 @@
           </div>
         </div>
 
+        <!-- ROLE-SWITCHER START: role tip strip --><div id="roleTip" class="px-4 sm:px-5 py-2 border-b border-brand-100 bg-brand-50/60 text-[11px] text-brand-900"></div><!-- ROLE-SWITCHER END -->
         <!-- Dynamic View Canvas -->
         <div id="viewCanvas" role="tabpanel" tabindex="0" class="flex-1 p-4 sm:p-5 overflow-auto custom-scroll">
           <!-- Populated dynamically by JS -->
