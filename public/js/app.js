@@ -223,6 +223,7 @@ function buildSeedState() {
     seededDay: today,
     tasks,
     raid: SEED_RAID.map(r => ({ ...r })),
+    decisions: seedDecisions(),
     cr042: { signed: false },
     hitlDefault: null,
     inboxRead: false,
@@ -807,6 +808,7 @@ function renderGovernanceView(canvas) {
         </div>
         </div>
       </div>
+      ${renderDecisionLog(sel)}
     </div>`;
 }
 
@@ -858,6 +860,7 @@ function completeESign(e) {
   const r2 = state.raid.find(r => r.id === 'RISK-02');
   if (r2 && r2.type === 'Risk') r2.status = 'Mitigating (CR-042 approved)';
   logAudit(`CR-042 signed by ${name.slice(0, 80)} (${meaning}). Baseline v2 created.`);
+  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+€1.1M, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
   saveState();
   closeModal('esignModal');
   renderAll();
@@ -1156,7 +1159,7 @@ function toggleFullScreenDemo() {
 }
 
 // ==================== DIALOGS (focus moves in, is trapped, and returns) ====================
-const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal'];
+const DIALOGS = ['taskDrawer', 'inboxDrawer', 'searchModal', 'importModal', 'trashModal', 'esignModal', 'resetModal', 'aboutModal', 'helpModal', 'agentModal', 'packModal', 'raidModal', 'decModal'];
 const dialogReturn = {};
 const dialogStack = []; // open order, so the most recently opened dialog is on top
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
@@ -1370,6 +1373,7 @@ const GLOSSARY = [
 
   // Governance & delivery
   { t: 'PMO', full: 'Programme / Project Management Office', cat: 'gov', def: 'The team that sets delivery standards, runs governance (stage gates, RAID, change control) and produces portfolio reporting for leadership.' },
+  { t: 'Decision log', full: 'Decision log', cat: 'gov', def: 'A dated record of each significant decision: what was decided, by which forum or person, why, which options were rejected, and which risks or change requests it links to. It stops the same question being reopened and shows auditors who approved what.', where: 'RAID & E-Sign tab' },
   { t: 'RAID', full: 'Risks, Assumptions, Issues, Dependencies', cat: 'gov', def: 'A single register for the things that can derail delivery. A risk might happen; an issue is happening now; an assumption is something believed true but unproven; a dependency is something you need from someone else. Each item has a score = probability × impact (1–5 each), so 15+ out of 25 counts as high.', where: 'RAID & E-Sign tab' },
   { t: 'CR', full: 'Change Request', cat: 'gov', def: 'A formal request to change agreed scope, schedule or budget. It is assessed for impact and approved or rejected by the CCB. Example in the demo: CR-042.', where: 'RAID & E-Sign tab' },
   { t: 'CCB', full: 'Change Control Board', cat: 'gov', def: 'The group that approves or rejects change requests. In the demo CR-042 needs a sequential chain: SAP architect, then Group Finance, then the Programme Director\'s e-signature.', where: 'RAID & E-Sign tab' },
@@ -1701,6 +1705,7 @@ function agentSnapshot(scope) {
       };
     }),
     raid: state.raid.filter(r => scope === 'all' || r.progId === scope).map(r => ({ ...r, score: r.prob * r.impact })),
+    decisions: ensureDecisions().filter(d => scope === 'all' || d.progId === scope).map(d => ({ id: d.id, programme: d.progId, date: new Date(d.day * DAY_MS).toISOString().slice(0, 10), forum: d.forum, decidedBy: d.by, status: d.status, decision: d.title, rationale: d.why, linked: d.links })),
     pendingChangeRequests: state.cr042.signed ? [] : [{ id: 'CR-042', programme: 'p1', title: 'Westmark Americas S/4HANA re-baseline', cost: 1.1, scheduleImpactDays: 5, awaiting: 'Programme Director e-signature' }]
   };
 }
@@ -1839,6 +1844,8 @@ function printPack() {
 function packDecisions(scope) {
   const d = [];
   if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  ensureDecisions().filter(x => x.status === 'Pending' && (scope === 'all' || x.progId === scope))
+    .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(x.title)}. ${esc(x.why)}`));
   openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
     .forEach(r => d.push(`<strong>${r.id}</strong> (score ${r.prob * r.impact}/25): confirm the mitigation or escalate. ${esc(r.mitigation)}`));
   const progs = scope === 'all' ? programmes : programmes.filter(p => p.id === scope);
@@ -2017,6 +2024,97 @@ function toggleRaidClosed(id) {
   showToast(`${id} ${r.status === 'Closed' ? 'closed' : 'reopened'}.`);
 }
 // ==================== RAID-EDIT END ====================
+
+// ==================== DECISION-LOG START: who decided what, when and why ====================
+function seedDecisions() {
+  const t = todayDay();
+  return [
+    { id: 'DEC-01', progId: 'p1', day: t - 34, forum: 'Steering Committee', by: 'Programme Director', status: 'Decided', links: 'RISK-02', title: 'Run a third S/4HANA dry-run before the Westmark Americas cutover', why: 'Two dry-runs left 14 open reconciliation breaks. Option rejected: go live and fix in hypercare (close risk too high).' },
+    { id: 'DEC-02', progId: 'p3', day: t - 27, forum: 'Steering Committee', by: 'CFO', status: 'Decided', links: 'RISK-03', title: 'Cap the carve-out TSA at 12 months with no shared-ERP extension', why: 'Keeps the buyer accountable for separation; an 18-month TSA was costed at +€0.6M in service charges.' },
+    { id: 'DEC-03', progId: 'p6', day: t - 20, forum: 'Design Authority', by: 'CISO', status: 'Decided', links: 'DEP-01', title: 'Buy 24/7 SOC as a managed MDR service instead of building in-house', why: 'In-house needs 9 FTE and 9 months to staff; MDR meets the NIS2 timeline.' },
+    { id: 'DEC-04', progId: 'p5', day: t - 13, forum: 'Programme Board', by: 'Head of Data', status: 'Decided', links: '', title: 'No customer or employee personal data in generative AI pilots until the AI policy is approved', why: 'Pilots keep running on public and synthetic data, so delivery is not blocked.' },
+    { id: 'DEC-05', progId: 'p9', day: t - 6, forum: 'Programme Board', by: 'Digital Workplace Lead', status: 'Decided', links: 'RISK-04', title: 'Reassign Copilot licences after 30 days without use', why: 'About 18% of licences were idle; reassignment funds the next 120 users at no extra cost.' },
+    { id: 'DEC-06', progId: 'p3', day: t - 2, forum: 'Steering Committee', by: 'CFO', status: 'Pending', links: 'RISK-03', title: 'Choose the Day 1 operating model for the divested unit: stand-alone or buyer-integrated', why: 'Options paper tabled. Stand-alone costs more but removes TSA dependency on shared ERP.' }
+  ];
+}
+const ensureDecisions = () => { if (!Array.isArray(state.decisions)) state.decisions = seedDecisions(); return state.decisions; };
+
+function nextDecisionId() {
+  return 'DEC-' + String(Math.max(0, ...ensureDecisions().map(d => parseInt(d.id.split('-')[1], 10) || 0)) + 1).padStart(2, '0');
+}
+
+function addDecision(d) {
+  const rec = { id: nextDecisionId(), day: todayDay(), links: '', why: '', ...d };
+  ensureDecisions().push(rec);
+  return rec;
+}
+
+function renderDecisionLog(sel) {
+  const list = ensureDecisions().filter(d => sel === 'all' || d.progId === sel)
+    .sort((a, b) => (a.status === 'Pending') === (b.status === 'Pending') ? b.day - a.day : a.status === 'Pending' ? -1 : 1);
+  const badge = s => s === 'Pending' ? 'bg-amber-100 text-amber-800' : s === 'Superseded' ? 'bg-slate-100 text-slate-500 line-through' : 'bg-emerald-100 text-emerald-800';
+  const prog = id => programmes.find(p => p.id === id);
+  return `
+    <div id="decisionLog">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Decision log</h3>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <span>Who decided what, when and why · <button type="button" onclick="openHelp('glossary', 'Decision log')" class="text-brand-700 underline">Why keep one?</button></span>
+          <button type="button" onclick="openDecisionForm()" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold">＋ Log decision</button>
+        </div>
+      </div>
+      ${list.length === 0 ? '<p class="text-xs text-slate-600 italic">No decisions logged for this programme yet.</p>' : `
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 text-left"><tr><th class="py-2 px-3">ID</th><th class="py-2 px-3">Date</th><th class="py-2 px-3">Decision</th><th class="py-2 px-3">Forum</th><th class="py-2 px-3">Status</th><th class="py-2 px-3"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>${list.map(d => `
+            <tr class="border-t border-slate-100 align-top ${d.status === 'Superseded' ? 'opacity-60' : ''}">
+              <td class="py-2 px-3 font-mono text-[10px] text-slate-500 whitespace-nowrap">${d.id}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${fmtDate(d.day)}</td>
+              <td class="py-2 px-3 min-w-[260px]"><div class="font-semibold text-slate-900">${esc(d.title)}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">${esc(d.why)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${esc(prog(d.progId) ? prog(d.progId).short : '')}${d.links ? ' · Linked: ' + esc(d.links) : ''}</div></td>
+              <td class="py-2 px-3 whitespace-nowrap">${esc(d.forum)}<div class="text-[10px] text-slate-500">${esc(d.by)}</div></td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badge(d.status)}">${esc(d.status)}</span></td>
+              <td class="py-2 px-3 whitespace-nowrap">${d.status === 'Pending'
+                ? `<button type="button" onclick="setDecisionStatus('${d.id}', 'Decided')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Record as decided</button>`
+                : d.status === 'Decided' ? `<button type="button" onclick="setDecisionStatus('${d.id}', 'Superseded')" aria-label="Mark ${d.id} superseded" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-semibold">Supersede</button>` : ''}</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>`}
+    </div>`;
+}
+
+function openDecisionForm() {
+  document.getElementById('decProg').innerHTML = programmes.map(p => `<option value="${p.id}">${p.num}. ${esc(p.short)}</option>`).join('');
+  document.getElementById('decProg').value = state.ui.prog === 'all' ? 'p1' : state.ui.prog;
+  ['decTitle', 'decBy', 'decWhy', 'decLinks'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('decForum').value = 'Steering Committee';
+  document.getElementById('decStatus').value = 'Decided';
+  document.getElementById('decError').classList.add('hidden');
+  openModal('decModal');
+}
+
+function saveDecision(e) {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('decTitle')) { document.getElementById('decError').classList.remove('hidden'); document.getElementById('decTitle').focus(); return; }
+  const d = addDecision({ progId: v('decProg'), forum: v('decForum'), title: v('decTitle').slice(0, 160), by: v('decBy').slice(0, 40) || 'Not recorded',
+    status: v('decStatus'), why: v('decWhy').slice(0, 300), links: v('decLinks').slice(0, 60).toUpperCase() });
+  logAudit(`${d.id} logged (${d.status}): ${d.title.slice(0, 50)}.`);
+  saveState(); closeModal('decModal'); renderAll();
+  showToast(`${d.id} added to the decision log.`);
+}
+
+function setDecisionStatus(id, status) {
+  const d = ensureDecisions().find(x => x.id === id);
+  d.status = status;
+  if (status === 'Decided') d.day = todayDay();
+  logAudit(`${id} marked ${status}.`);
+  saveState(); renderAll();
+  showToast(`${id} marked ${status}.`);
+}
+// ==================== DECISION-LOG END ====================
 
 // ==================== INIT ====================
 state = loadState();
