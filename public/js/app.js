@@ -116,7 +116,13 @@ const SEED_PROGRAMMES = [
       { title: 'M365 & Teams standardisation + global device refresh', status: 'Done', priority: 'High', owner: 'D. Kovac', due: '2026-01-22', budget: 1.4, region: 'Global', compliance: 'Intune Std' },
       { title: 'Consolidating ITSM tools & global service desk', status: 'In Review / Gate', priority: 'Critical', owner: 'D. Kovac', due: '2026-02-28', budget: 1.0, region: 'Global', compliance: 'ITIL v4' },
       { title: 'Rolling out the EHS (health & safety) platform & group learning academy', status: 'In Progress', priority: 'High', owner: 'S. Kaya', due: '2026-03-18', budget: 0.9, region: 'Global', compliance: 'ISO 45001' },
-      { title: 'Moving to a single global identity system (Entra ID) for multi-country workforce', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-03-05', budget: 0.8, region: 'Global', compliance: 'Entra / SSO' }
+      { title: 'Moving to a single global identity system (Entra ID) for multi-country workforce', status: 'In Progress', priority: 'Critical', owner: 'D. Kovac', due: '2026-03-05', budget: 0.8, region: 'Global', compliance: 'Entra / SSO' },
+      { title: 'Exchange Online mailbox migration in waves (4,000+ mailboxes, pilot → regional waves → cutover)', status: 'In Progress', priority: 'Critical', owner: 'M. Varga', due: '2026-03-25', budget: 0.7, region: 'Global', compliance: 'GDPR' },
+      { title: 'Intune & Autopilot zero-touch device provisioning (11,000 devices)', status: 'In Progress', priority: 'High', owner: 'T. Novak', due: '2026-04-15', budget: 1.1, region: 'Global', compliance: 'Intune Std' },
+      { title: 'M365 Copilot: 90-user pilot to 800-user scale-up with monthly adoption KPIs', status: 'In Progress', priority: 'High', owner: 'M. Varga', due: '2026-05-20', budget: 0.6, region: 'EMEA / US', compliance: 'EU AI Act' },
+      { title: 'Teams & SharePoint governance (lifecycle, sensitivity labels, external sharing)', status: 'In Review / Gate', priority: 'High', owner: 'S. Kaya', due: '2026-02-26', budget: 0.3, region: 'Global', compliance: 'Purview' },
+      { title: 'Adoption & change network (champions, training, usage analytics)', status: 'In Progress', priority: 'Medium', owner: 'S. Kaya', due: '2026-04-30', budget: 0.3, region: 'Global', compliance: 'ADKAR' },
+      { title: 'Digital employee experience monitoring & service desk shift-left', status: 'Backlog', priority: 'Medium', owner: 'T. Novak', due: '2026-07-10', budget: 0.4, region: 'Global', compliance: 'ITIL v4' }
     ]
   }
 ];
@@ -131,6 +137,8 @@ const SEED_RAID = [
   { id: 'RISK-03', progId: 'p3', type: 'Risk', title: 'Carve-out entanglement: shared ERP instance and enterprise licences may not separate before the TSA ends', prob: 4, impact: 4, owner: 'P. Hartley', status: 'Mitigating', mitigation: 'App-by-app entanglement map; TSA exit criteria and licence novation plan agreed with Legal and Procurement.' },
   { id: 'ISS-01', progId: 'p2', type: 'Issue', title: 'OT/IT network segmentation planned downtime window constrained at the Saudi plant', prob: 5, impact: 4, owner: 'K. Brooks', status: 'Active', mitigation: 'Aligning firewall cutover with scheduled kiln maintenance window.' },
   { id: 'DEP-01', progId: 'p6', type: 'Dependency', title: 'NIS2 EU entity readiness depends on SOC/MDR onboarding & plant OT network separation', prob: 3, impact: 5, owner: 'K. Brooks', status: 'Tracking', mitigation: 'Weekly joint sync between Cybersecurity and plant OT leads.' },
+  { id: 'RISK-04', progId: 'p9', type: 'Risk', title: 'Copilot adoption plateaus after the first 300 users because licences go to low-usage roles', prob: 3, impact: 4, owner: 'M. Varga', status: 'Mitigating', mitigation: 'Monthly usage review; reassign idle licences after 30 days; champions run role-based prompt clinics.' },
+  { id: 'DEP-02', progId: 'p9', type: 'Dependency', title: 'Mailbox migration waves 3–5 depend on Entra ID consolidation finishing for the affected countries', prob: 3, impact: 4, owner: 'D. Kovac', status: 'Tracking', mitigation: 'Wave plan sequenced by identity readiness; go/no-go per wave in the weekly cutover call.' },
   { id: 'ASM-01', progId: 'p8', type: 'Assumption', title: 'Shared-services hub hiring completes next quarter to support month-end close', prob: 3, impact: 4, owner: 'Z. Farkas', status: 'Monitoring', mitigation: 'Interim contractor bridge approved in FinOps budget.' }
 ];
 
@@ -1367,6 +1375,10 @@ const GLOSSARY = [
   { t: 'MVP', full: 'Minimum Viable Product', cat: 'gov', def: 'The smallest release that delivers real value and lets you learn from users. Phase 1 of the build plan.', where: '18-month build plan' },
   { t: 'SOP', full: 'Standard Operating Procedure', cat: 'gov', def: 'A documented, repeatable way of doing a task.' },
   { t: 'SLA', full: 'Service Level Agreement', cat: 'gov', def: 'An agreed, measurable level of service, such as response or resolution time.' },
+  { t: 'Purview', full: 'Microsoft Purview', cat: 'sec', def: 'Microsoft\'s data governance and compliance suite: sensitivity labels, retention and data loss prevention for M365.', where: 'Digital Workplace programme' },
+  { t: 'ADKAR', full: 'Awareness, Desire, Knowledge, Ability, Reinforcement', cat: 'gov', def: 'A change management model describing the five steps people go through to adopt a change.', where: 'Digital Workplace programme' },
+  { t: 'Autopilot / Intune', full: 'Windows Autopilot and Microsoft Intune', cat: 'sys', def: 'Microsoft tools to set up new laptops straight from the box (Autopilot) and manage devices and apps centrally (Intune).', where: 'Digital Workplace programme' },
+  { t: 'Copilot', full: 'Microsoft 365 Copilot', cat: 'sys', def: 'The generative AI assistant built into Microsoft 365 apps; rolled out with licences, training and usage tracking.', where: 'Digital Workplace programme' },
   { t: 'ITIL', full: 'IT Infrastructure Library', cat: 'gov', def: 'A widely used framework of IT service management practices (incident, change, problem, service desk).' },
   { t: 'ITSM', full: 'IT Service Management', cat: 'gov', def: 'How IT services are designed, delivered and supported, usually through a service desk tool.' },
   { t: 'M&A', full: 'Mergers & Acquisitions', cat: 'gov', def: 'Buying, selling or combining companies. Programme 3 runs the IT side of acquisition and carve-out studies.' },
