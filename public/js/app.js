@@ -149,7 +149,7 @@ const isoToDay = iso => Math.floor(Date.parse(iso + 'T00:00:00Z') / DAY_MS);
 function todayDay() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS); }
 const fmtDate = day => new Date(day * DAY_MS).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const fmtMonth = day => new Date(day * DAY_MS).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
-const fmtM = (v, dp = 1) => '€' + v.toFixed(dp) + 'M';
+const fmtM = (v, dp = 1) => (typeof state !== 'undefined' && state && typeof ccySym === 'function' ? ccySym() + (v * CURRENCIES[currentCcy()].rate).toFixed(dp) : '€' + v.toFixed(dp)) + 'M';
 const fmtIdx = v => (isFinite(v) ? v.toFixed(2) : '—');
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -296,7 +296,7 @@ function health(r) {
   return 'On Track';
 }
 
-const liveTasks = () => state.tasks.filter(t => !t.deleted);
+const liveTasks = () => state.tasks.filter(t => !t.deleted && inRegion(t));
 const progTasks = pid => liveTasks().filter(t => t.progId === pid);
 const progRollup = pid => rollup(progTasks(pid));
 const portfolioRollup = () => rollup(liveTasks());
@@ -345,6 +345,7 @@ let isFullScreen = false;
 function renderAll() {
   renderHero();
   renderRoleUI();
+  renderRegionCcyUI();
   renderSidebar();
   updateTabStyles();
   renderView();
@@ -506,7 +507,7 @@ function renderPortfolioView(canvas) {
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      ${programmes.map(p => {
+      ${programmes.filter(p => currentRegion() === 'all' || progRollup(p.id).count > 0).map(p => {
         const pr = progRollup(p.id);
         const h = health(pr);
         const pct = Math.round(pr.pct);
@@ -759,7 +760,7 @@ function renderGovernanceView(canvas) {
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">Change Control Board (CCB)</span>
-              <span class="text-xs font-bold text-slate-900">CR-042: Westmark Americas S/4HANA Re-baseline (+€1.1M)</span>
+              <span class="text-xs font-bold text-slate-900">CR-042: Westmark Americas S/4HANA Re-baseline (+${fmtM(1.1)})</span>
             </div>
             <div class="text-xs text-slate-700 mt-1">
               Sequential chain: <span class="text-emerald-700 font-semibold">1. SAP Architect ✓</span> → <span class="text-emerald-700 font-semibold">2. Group Finance ✓</span> → <span class="${cr.signed ? 'text-emerald-700' : 'text-amber-800'} font-bold">3. Programme Director (${cr.signed ? 'Signed ✓' : 'Awaiting e-sign'})</span>
@@ -870,7 +871,7 @@ function completeESign(e) {
   const r2 = state.raid.find(r => r.id === 'RISK-02');
   if (r2 && r2.type === 'Risk') r2.status = 'Mitigating (CR-042 approved)';
   logAudit(`CR-042 signed by ${name.slice(0, 80)} (${meaning}). Baseline v2 created.`);
-  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: 'Approve CR-042: re-baseline Westmark Americas S/4HANA (+€1.1M, +5 days)', why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
+  addDecision({ progId: 'p1', forum: 'Change Control Board', by: name.slice(0, 40), status: 'Decided', links: 'CR-042, RISK-02', title: `Approve CR-042: re-baseline Westmark Americas S/4HANA (+${fmtM(1.1)}, +5 days)`, why: `Signed with meaning "${meaning}". Creates Baseline v2.` });
   saveState();
   closeModal('esignModal');
   renderAll();
@@ -1079,8 +1080,8 @@ function runAIPrompt(type) {
   } else if (type === 'erp') {
     const r = progRollup('p1');
     html = hitlCard(id, `ERP CPI ${fmtIdx(r.cpi)} (EAC ${fmtM(r.eac, 2)} vs BAC ${fmtM(r.bac, 2)}):`,
-      'Reallocate €0.4M from S&OP contingency to Westmark Americas master data cleansing?',
-      'Reallocated €0.4M to master data cleansing', 'Rejected €0.4M ERP reallocation');
+      `Reallocate ${fmtM(0.4)} from S&OP contingency to Westmark Americas master data cleansing?`,
+      `Reallocated ${fmtM(0.4)} to master data cleansing`, `Rejected ${fmtM(0.4)} ERP reallocation`);
     logText = `Assistant: proposed mitigation for ERP CPI ${fmtIdx(r.cpi)}.`;
   } else {
     const csrd = state.tasks.find(t => t.compliance === 'CSRD');
@@ -1486,7 +1487,7 @@ const GLOSSARY = [
   { t: 'KSA', full: 'Kingdom of Saudi Arabia', cat: 'org', def: 'Country abbreviation used for the Saudi plant.' },
   { t: 'CET', full: 'Central European Time', cat: 'org', def: 'Time zone used for the inbox quiet hours.' },
   { t: 'FX', full: 'Foreign Exchange', cat: 'org', def: 'Currency conversion. "FX locking" fixes the rate used for a budget.' },
-  { t: 'EUR / USD / INR / SAR / TRY', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar, Indian rupee, Saudi riyal and Turkish lira. Budgets in the demo are in EUR (€M = millions of euros).' },
+  { t: 'EUR / USD / GBP', full: 'Currency codes', cat: 'org', def: 'Euro, US dollar and pound sterling. The demo data is in EUR (€M = millions of euros); the Currency switch in the sidebar converts figures at illustrative fixed rates (1 EUR = 1.08 USD = 0.85 GBP).', where: 'Sidebar footer' },
   { t: 'GST', full: 'Goods and Services Tax (India)', cat: 'org', def: 'India\'s indirect tax; larger businesses must issue e-invoices through a government portal.' },
   { t: 'ZATCA', full: 'Zakat, Tax and Customs Authority (Saudi Arabia)', cat: 'org', def: 'The Saudi authority that runs the mandatory e-invoicing (FATOORA) programme.' },
 ];
@@ -1859,7 +1860,7 @@ function printPack() {
 
 function packDecisions(scope) {
   const d = [];
-  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push('<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +€1.1M and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.');
+  if (!state.cr042.signed && (scope === 'all' || scope === 'p1')) d.push(`<strong>Approve or reject CR-042</strong>: Westmark Americas S/4HANA re-baseline, +${fmtM(1.1)} and +5 days on open ERP workstreams. Awaiting Programme Director e-signature.`);
   ensureDecisions().filter(x => x.status === 'Pending' && (scope === 'all' || x.progId === scope))
     .forEach(x => d.push(`<strong>${x.id}</strong> (${esc(x.forum)}): ${esc(x.title)}. ${esc(x.why)}`));
   openRaid().filter(r => (scope === 'all' || r.progId === scope) && r.prob * r.impact >= 15).slice(0, 3)
@@ -2405,6 +2406,52 @@ function renderVendors(sel) {
     </div>`;
 }
 // ==================== VENDORS END ====================
+
+// ==================== REGION-CURRENCY START: region filter and display currency ====================
+// Guess: each workstream has one lead region. Workstreams tagged "Global" in the seed data are
+// spread across EU and Americas by ID so both views have work; about one in five stays Global
+// (shared) and appears only under "All regions".
+const REGIONS = { all: 'All regions', EU: 'EU', Americas: 'Americas', ASIA: 'Asia & Middle East', Global: 'Global (shared)' };
+function taskZone(t) {
+  const r = t.region || '';
+  const eu = /EU|EMEA|Europe/.test(r), us = /Americas|\bUS\b|USA/.test(r), asia = /India|KSA|APAC|Saudi/.test(r);
+  if (eu + us + asia === 1) return eu ? 'EU' : us ? 'Americas' : 'ASIA';
+  if (eu + us + asia > 1) return 'Global';
+  const n = parseInt(String(t.id).split('-')[1], 10) || 0;
+  return ['EU', 'EU', 'Americas', 'Americas', 'Global'][n % 5];
+}
+const currentRegion = () => (state.ui.region && REGIONS[state.ui.region] && state.ui.region !== 'Global') ? state.ui.region : 'all';
+const inRegion = t => currentRegion() === 'all' || taskZone(t) === currentRegion();
+
+// Illustrative fixed rates for the demo (EUR is the base currency of the data).
+const CURRENCIES = { EUR: { sym: '€', rate: 1 }, USD: { sym: '$', rate: 1.08 }, GBP: { sym: '£', rate: 0.85 } };
+const currentCcy = () => CURRENCIES[state.ui.ccy] ? state.ui.ccy : 'EUR';
+const ccySym = () => CURRENCIES[currentCcy()].sym;
+
+function setRegion(r) {
+  state.ui.region = r;
+  logAudit(`Region filter set to ${REGIONS[r]}.`);
+  saveState(); renderAll();
+  showToast(r === 'all' ? 'Showing all regions.' : `Showing workstreams led from ${REGIONS[r]}.`);
+}
+function setCurrency(c) {
+  state.ui.ccy = c;
+  saveState(); renderAll();
+  showToast(c === 'EUR' ? 'Figures in euros.' : `Figures shown in ${c} at an illustrative fixed rate.`);
+}
+function renderRegionCcyUI() {
+  const rs = document.getElementById('regionSelect'), cs = document.getElementById('ccySelect');
+  if (rs) rs.innerHTML = ['all', 'EU', 'Americas', 'ASIA'].map(k => `<option value="${k}" ${k === currentRegion() ? 'selected' : ''}>${REGIONS[k]}</option>`).join('');
+  if (cs) cs.innerHTML = Object.keys(CURRENCIES).map(k => `<option value="${k}" ${k === currentCcy() ? 'selected' : ''}>${k} (${CURRENCIES[k].sym})</option>`).join('');
+  document.querySelectorAll('[data-money]').forEach(el => { el.textContent = fmtM(+el.dataset.money, 1); });
+  const chip = document.getElementById('regionChip');
+  if (chip) {
+    const on = currentRegion() !== 'all' || currentCcy() !== 'EUR';
+    chip.classList.toggle('hidden', !on);
+    chip.innerHTML = `${currentRegion() !== 'all' ? `Region: <strong>${esc(REGIONS[currentRegion()])}</strong>` : ''}${currentRegion() !== 'all' && currentCcy() !== 'EUR' ? ' · ' : ''}${currentCcy() !== 'EUR' ? `${currentCcy()} at illustrative fixed rate` : ''}${currentRegion() !== 'all' ? ` <button type="button" onclick="setRegion('all')" class="underline ml-1">Show all</button>` : ''}`;
+  }
+}
+// ==================== REGION-CURRENCY END ====================
 
 // ==================== INIT ====================
 (function stampBuild() {
